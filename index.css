@@ -1673,6 +1673,7 @@ body.dark-mode .node.drop-after {
 .node-text[contenteditable="true"] {
   display: inline-block;     /* 🔑 critical */
   background-color: #ffffff;
+  color: #17352a;
   padding: 4px 8px;
 
   border-radius: 6px;
@@ -1682,6 +1683,11 @@ body.dark-mode .node.drop-after {
   line-height: 1.4;
 
   caret-color: red;          /* ✅ NOW WORKS */
+}
+
+.node.has-note .node-text[contenteditable="true"] {
+  background-color: #ffffff;
+  color: #17352a;
 }
 
 /* prevent ugly resize handles / artifacts */
@@ -3384,6 +3390,50 @@ body.dark-mode .quiz-pyq-tag {
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.node-quiz-menu {
+  position: absolute;
+  z-index: 10001;
+  min-width: 180px;
+  max-width: 260px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.16);
+  overflow: hidden;
+}
+
+.node-quiz-menu button {
+  all: unset;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  color: #1e3a8a;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.node-quiz-menu button:hover {
+  background: #e6f2ff;
+}
+
+body.dark-mode .node-quiz-menu {
+  background: #1e293b;
+  border-color: #0b1220;
+}
+
+body.dark-mode .node-quiz-menu button {
+  color: #93c5fd;
+}
+
+body.dark-mode .node-quiz-menu button:hover {
+  background: #26354d;
 }
 body.dark-mode .quiz-badge {
   background: #1e293b;

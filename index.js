@@ -645,6 +645,9 @@ async function recordStudyAttempt({ type, title, items, score, total }) {
   progress.attempts = progress.attempts.slice(0, 200);
 
   items.forEach(item => {
+    const hasUserAnswer = item.userAnswer !== null && item.userAnswer !== undefined && item.userAnswer !== "";
+    if (!hasUserAnswer) return;
+
     const key = `${type}:${safeName(title || "untitled")}:${item.id}`;
     const previous = progress.reviewItems[key];
     const intervalDays = item.correct
@@ -1767,15 +1770,122 @@ if (!APP_CONFIG.features.pyq || !node.examHistory?.some(e => e.exam)) return "";
   `;
 }
 
-function renderQuizBadge(node) {
-  if (!node || !node.aiQuiz) return "";
+function getNodeQuizzes(node) {
+  if (!node) return [];
 
-  const clickHandler = `onclick="event.stopPropagation(); startNodeQuiz('${node.id}')"`;
-  const title = escapeHtml(node.aiQuiz.quizName || (node.text ? node.text + ' - Quiz' : 'Quiz'));
+  const quizzes = Array.isArray(node.aiQuizzes)
+    ? node.aiQuizzes.filter(quiz => quiz && Array.isArray(quiz.questions))
+    : [];
+
+  if (node.aiQuiz && Array.isArray(node.aiQuiz.questions)) {
+    const legacyId = node.aiQuiz.id || "legacy";
+    if (!quizzes.some(quiz => (quiz.id || "legacy") === legacyId)) {
+      quizzes.unshift({ ...node.aiQuiz, id: legacyId });
+    }
+  }
+
+  return quizzes;
+}
+
+function findNodeQuiz(node, quizId) {
+  const quizzes = getNodeQuizzes(node);
+  if (!quizzes.length) return null;
+  if (!quizId) return quizzes[0];
+  return quizzes.find(quiz => (quiz.id || "legacy") === quizId) || null;
+}
+
+function updateNodeQuiz(node, quizId, updater) {
+  if (!node) return false;
+  const targetId = quizId || "legacy";
+
+  if (node.aiQuiz && (node.aiQuiz.id || "legacy") === targetId) {
+    updater(node.aiQuiz);
+    return true;
+  }
+
+  if (Array.isArray(node.aiQuizzes)) {
+    const quiz = node.aiQuizzes.find(item => (item.id || "") === targetId);
+    if (quiz) {
+      updater(quiz);
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function deleteNodeQuiz(node, quizId) {
+  if (!node) return false;
+  const targetId = quizId || "legacy";
+
+  if (targetId === "legacy" || (node.aiQuiz && (node.aiQuiz.id || "legacy") === targetId)) {
+    delete node.aiQuiz;
+    return true;
+  }
+
+  if (Array.isArray(node.aiQuizzes)) {
+    const originalLength = node.aiQuizzes.length;
+    node.aiQuizzes = node.aiQuizzes.filter(quiz => (quiz.id || "") !== targetId);
+    const deleted = node.aiQuizzes.length !== originalLength;
+    if (!node.aiQuizzes.length) delete node.aiQuizzes;
+    return deleted;
+  }
+
+  return false;
+}
+
+function toggleNodeQuizMenu(event, nodeId) {
+  event.stopPropagation();
+  document.querySelectorAll(".node-quiz-menu").forEach(menu => menu.remove());
+
+  const node = find(currentMap, nodeId);
+  const quizzes = getNodeQuizzes(node);
+  if (!node || !quizzes.length) return;
+
+  if (quizzes.length === 1) {
+    startNodeQuiz(nodeId, quizzes[0].id || "legacy");
+    return;
+  }
+
+  const badge = event.currentTarget;
+  const canvasEl = document.getElementById("canvas");
+  const rect = badge.getBoundingClientRect();
+  const canvasRect = canvasEl.getBoundingClientRect();
+  const menu = document.createElement("div");
+  menu.className = "node-quiz-menu";
+  menu.innerHTML = quizzes.map((quiz, index) => {
+    const id = escapeHtml(quiz.id || (index === 0 && node.aiQuiz ? "legacy" : ""));
+    const title = escapeHtml(quiz.quizName || `${node.text || "Node"} - Quiz ${index + 1}`);
+    return `<button type="button" data-quiz-id="${id}">${title}</button>`;
+  }).join("");
+
+  canvasEl.appendChild(menu);
+  menu.style.left = (rect.left - canvasRect.left + canvasEl.scrollLeft) + "px";
+  menu.style.top = (rect.bottom - canvasRect.top + canvasEl.scrollTop + 4) + "px";
+
+  menu.querySelectorAll("button").forEach(button => {
+    button.onclick = e => {
+      e.stopPropagation();
+      menu.remove();
+      startNodeQuiz(nodeId, button.dataset.quizId);
+    };
+  });
+}
+
+function renderQuizBadge(node) {
+  const quizzes = getNodeQuizzes(node);
+  if (!quizzes.length) return "";
+
+  const clickHandler = quizzes.length === 1
+    ? `onclick="event.stopPropagation(); startNodeQuiz('${node.id}', '${escapeHtml(quizzes[0].id || "legacy")}')"`
+    : `onclick="toggleNodeQuizMenu(event, '${node.id}')"`;
+  const title = quizzes.length === 1
+    ? `Start quiz: ${escapeHtml(quizzes[0].quizName || (node.text ? node.text + ' - Quiz' : 'Quiz'))}`
+    : `${quizzes.length} saved quizzes`;
 
   return `
     <div class="quiz-badge-group">
-      <div class="quiz-badge" ${clickHandler} title="Start quiz: ${title}">
+      <div class="quiz-badge" ${clickHandler} title="${title}">
         🧠 Quiz
       </div>
     </div>
@@ -2174,7 +2284,7 @@ function exportJSON(){
   // Check whether any node in the map has an attached AI quiz
   function hasAnyNodeQuiz(node) {
     if (!node) return false;
-    if (node.aiQuiz) return true;
+    if (node.aiQuiz || (Array.isArray(node.aiQuizzes) && node.aiQuizzes.length)) return true;
     return (node.children || []).some(hasAnyNodeQuiz);
   }
 
@@ -2401,16 +2511,17 @@ async function importMindMapData(data){
   showFlashMessage("✅ Mind map imported");
 }
 
-function startNodeQuiz(nodeId) {
+function startNodeQuiz(nodeId, quizId = null) {
   const node = find(currentMap, nodeId);
-  if (!node || !node.aiQuiz || !Array.isArray(node.aiQuiz.questions)) return;
+  const quiz = findNodeQuiz(node, quizId);
+  if (!quiz || !Array.isArray(quiz.questions)) return;
 
-  const quizData = JSON.parse(JSON.stringify(node.aiQuiz.questions));
-  const timer = node.aiQuiz.timerSeconds !== undefined ? node.aiQuiz.timerSeconds : 600;
-  const mode = node.aiQuiz.quizMode || 'submit';
-  const title = node.aiQuiz.quizName || (node.text ? `${node.text} - Quiz` : 'Quiz');
+  const quizData = JSON.parse(JSON.stringify(quiz.questions));
+  const timer = quiz.timerSeconds !== undefined ? quiz.timerSeconds : 600;
+  const mode = quiz.quizMode || 'submit';
+  const title = quiz.quizName || (node.text ? `${node.text} - Quiz` : 'Quiz');
 
-  showAIQuizModal(quizData, true, null, timer, nodeId, 'en', title, mode);
+  showAIQuizModal(quizData, true, null, timer, nodeId, 'en', title, mode, quiz.id || "legacy");
 }
 
 async function importPreImportedQuiz(fileName){
@@ -2598,6 +2709,7 @@ function measureNodes() {
 function closeMenus(){
   document.querySelectorAll(".menu").forEach(m=>m.style.display="none");
   document.querySelectorAll(".node.menu-open").forEach(node=>node.classList.remove("menu-open"));
+  document.querySelectorAll(".node-quiz-menu").forEach(menu=>menu.remove());
 }
 document.body.onclick=closeMenus;
 
@@ -4108,10 +4220,18 @@ async function generateQuizForNode(id, content, settings = { qsCount: 25, qsDiff
     
     // Save generated quiz on the node (do not add to global saved quizzes list)
     const node = find(currentMap, id);
+    const existingQuizzes = getNodeQuizzes(node);
     const baseName = `${currentMap.text} - ${node ? node.text : 'Quiz'}`;
     let quizName = baseName;
+    let suffix = 2;
+    const existingNames = existingQuizzes.map(quiz => String(quiz.quizName || "").trim().toLowerCase());
+    while (existingNames.includes(quizName.trim().toLowerCase())) {
+      quizName = `${baseName} (${suffix})`;
+      suffix++;
+    }
 
     const quizExport = {
+      id: uid(),
       quizName: quizName,
       mapName: currentMap.text,
       score: `0/${quizData.length}`,
@@ -4122,17 +4242,18 @@ async function generateQuizForNode(id, content, settings = { qsCount: 25, qsDiff
 
     pushHistory();
     if (node) {
-      node.aiQuiz = quizExport;
+      node.aiQuizzes = Array.isArray(node.aiQuizzes) ? node.aiQuizzes : [];
+      node.aiQuizzes.push(quizExport);
     }
     await saveMap(activeId, currentMap.text, currentMap);
     await render();
     showFlashMessage("✅ Quiz saved to node!");
 
-    showAIQuizModal(quizData, true, null, settings.qsTimer, id, defaultLang, quizName, settings.quizMode || 'submit');
+    showAIQuizModal(quizData, true, null, settings.qsTimer, id, defaultLang, quizName, settings.quizMode || 'submit', quizExport.id);
   }
 }
 
-async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, timerSeconds = 600, nodeId = null, defaultLang = 'en', quizTitle = null, quizMode = 'submit') {
+async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, timerSeconds = 600, nodeId = null, defaultLang = 'en', quizTitle = null, quizMode = 'submit', nodeQuizId = null) {
   const existing = document.getElementById('aiQuizModal');
   const existingOverlay = document.getElementById('aiQuizOverlay');
   if (existing) existing.remove();
@@ -4223,7 +4344,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   }
   displayTitle = displayTitle || '🤖 AI Generated Quiz';
 
-  const showDeleteBtn = Boolean(savedQuizId || (nodeId && find(currentMap, nodeId) && find(currentMap, nodeId).aiQuiz));
+  const showDeleteBtn = Boolean(savedQuizId || (nodeId && getNodeQuizzes(find(currentMap, nodeId)).length));
 
   let html = `
   <style>
@@ -4415,9 +4536,10 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
       } else if (nodeId) {
         const node = find(currentMap, nodeId);
         if (!node) return;
-        node.aiQuiz = node.aiQuiz || {};
-        node.aiQuiz.quizMode = quizModeState;
-        node.aiQuiz.questions = quizData;
+        updateNodeQuiz(node, nodeQuizId, quiz => {
+          quiz.quizMode = quizModeState;
+          quiz.questions = quizData;
+        });
         await saveMap(activeId, currentMap.text, currentMap);
       }
     } catch (e) {
@@ -4572,9 +4694,10 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
           }
         } else if (nodeId) {
           const node = find(currentMap, nodeId);
-          if (node && node.aiQuiz && node.aiQuiz.quizName) {
-            exportName = safeName(node.aiQuiz.quizName);
-            actualQuizName = node.aiQuiz.quizName;
+          const quiz = findNodeQuiz(node, nodeQuizId);
+          if (quiz && quiz.quizName) {
+            exportName = safeName(quiz.quizName);
+            actualQuizName = quiz.quizName;
           }
         }
 
@@ -4637,7 +4760,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
         } else if (nodeId) {
           pushHistory();
           const node = find(currentMap, nodeId);
-          if (node && node.aiQuiz) delete node.aiQuiz;
+          deleteNodeQuiz(node, nodeQuizId);
           await saveMap(activeId, currentMap.text, currentMap);
           if (timerInterval) clearInterval(timerInterval);
           modal.remove();
@@ -4736,7 +4859,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
           } else if (nodeId) {
             pushHistory();
             const node = find(currentMap, nodeId);
-            if (node && node.aiQuiz) delete node.aiQuiz;
+            deleteNodeQuiz(node, nodeQuizId);
             await saveMap(activeId, currentMap.text, currentMap);
             modal.remove();
             overlay.remove();
@@ -4769,12 +4892,13 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
         }
       } else if (nodeId) {
         const node = find(currentMap, nodeId);
-        if (node && node.aiQuiz) {
-          retakeQuizData = JSON.parse(JSON.stringify(node.aiQuiz.questions));
-          title = node.aiQuiz.quizName || (node.text ? `${node.text} - Quiz` : (currentMap ? `${currentMap.text} - Quiz` : 'Quiz'));
+        const quiz = findNodeQuiz(node, nodeQuizId);
+        if (quiz) {
+          retakeQuizData = JSON.parse(JSON.stringify(quiz.questions));
+          title = quiz.quizName || (node.text ? `${node.text} - Quiz` : (currentMap ? `${currentMap.text} - Quiz` : 'Quiz'));
         }
       }
-      showAIQuizModal(JSON.parse(JSON.stringify(retakeQuizData)), true, savedQuizId, timerSeconds, nodeId, currentLang, title, quizModeState);
+      showAIQuizModal(JSON.parse(JSON.stringify(retakeQuizData)), true, savedQuizId, timerSeconds, nodeId, currentLang, title, quizModeState, nodeQuizId);
     };
 
   };
@@ -4805,7 +4929,8 @@ async function openProgressDashboard(filterState = {}, options = {}) {
   const selectedDate = filterState.date || localDateKey();
   const progressDate = filterState.progressDate || localDateKey();
   const items = Object.values(progress.reviewItems);
-  const dueItems = items.filter(item => new Date(item.nextReviewAt) <= new Date());
+  const hasUserAnswer = item => item.userAnswer !== null && item.userAnswer !== undefined && item.userAnswer !== "";
+  const dueItems = items.filter(item => hasUserAnswer(item) && new Date(item.nextReviewAt) <= new Date());
   const subjects = [...new Set(items.map(item => item.subject).filter(Boolean))].sort();
   const titles = [...new Set(items.map(item => item.title).filter(Boolean))].sort();
   const isDue = item => new Date(item.nextReviewAt) <= new Date();
@@ -4817,7 +4942,7 @@ async function openProgressDashboard(filterState = {}, options = {}) {
     if (filterState.reviewed === "unreviewed" && item.reviewed) return false;
     return true;
   };
-  const filteredItems = items.filter(item => !item.correct).filter(matchesFilter);
+  const filteredItems = items.filter(item => !item.correct && hasUserAnswer(item)).filter(matchesFilter);
   const dayTodos = progress.todos.filter(todo => todo.date === selectedDate);
   const completedTodos = dayTodos.filter(todo => todo.completed).length;
   const todoProgress = dayTodos.length ? Math.round((completedTodos / dayTodos.length) * 100) : 0;
@@ -4983,7 +5108,7 @@ async function openProgressDashboard(filterState = {}, options = {}) {
     }
     if (action === "focus-due") {
       const dueItems = Object.values(progress.reviewItems)
-        .filter(item => !item.correct && new Date(item.nextReviewAt) <= new Date())
+        .filter(item => !item.correct && hasUserAnswer(item) && new Date(item.nextReviewAt) <= new Date())
         .sort((a, b) => new Date(a.nextReviewAt) - new Date(b.nextReviewAt));
       const target = dueItems[0];
       if (target) return openReviewItem(target);
@@ -4991,7 +5116,7 @@ async function openProgressDashboard(filterState = {}, options = {}) {
     }
     if (action === "focus-weak") {
       const weakItems = Object.values(progress.reviewItems)
-        .filter(item => !item.correct)
+        .filter(item => !item.correct && hasUserAnswer(item))
         .sort((a, b) => (b.mistakeCount || 0) - (a.mistakeCount || 0));
       const target = weakItems[0];
       if (target) {
