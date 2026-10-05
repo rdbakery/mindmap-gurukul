@@ -1442,6 +1442,146 @@ body.dark-mode .study-review-modal .study-review-actions button.save {
   color: #071521;
 }
 
+.study-review-modal {
+  border: 1px solid #d8e0ea;
+  border-top: 0;
+  background: #f8fafc;
+  color: #172033;
+  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.24);
+}
+
+.study-review-header {
+  background: #ffffff;
+  border-bottom: 1px solid #e5eaf0;
+}
+
+.study-review-header h2 {
+  color: #172033;
+}
+
+.study-review-header p {
+  color: #687587;
+}
+
+.study-review-status {
+  background: #eef8f1;
+  border-color: #b8dec3;
+  color: #17663a;
+}
+
+.study-review-question-block,
+.study-answer-grid,
+.study-explanation {
+  margin-left: 28px;
+  margin-right: 28px;
+}
+
+.study-review-question {
+  border: 1px solid #d7e2ee;
+  border-left: 4px solid #4f86c6;
+  background: #ffffff;
+  color: #223049;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+
+.wrong-answer {
+  background: #fff7f8;
+  border-color: #f3b6c1;
+  color: #8f1d34;
+}
+
+.right-answer {
+  background: #f3fbf6;
+  border-color: #9bd7af;
+  color: #17663a;
+}
+
+.study-explanation {
+  background: #ffffff;
+  border-color: #d7e2ee;
+  color: #223049;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+
+.study-review-modal .study-review-actions {
+  background: #ffffff;
+  border-top: 1px solid #e5eaf0;
+}
+
+.study-review-modal .study-review-actions button.save {
+  background: #2578a9;
+  border-color: #2578a9;
+  color: #ffffff;
+}
+
+body.dark-mode .study-review-modal {
+  background: #0f1825;
+  color: #e8eef7;
+  border-color: #2f4258;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.58);
+}
+
+body.dark-mode .study-review-header {
+  background: #162333;
+  border-bottom-color: #2a3d52;
+}
+
+body.dark-mode .study-review-header h2 {
+  color: #edf4ff;
+}
+
+body.dark-mode .study-review-header p {
+  color: #aab8c9;
+}
+
+body.dark-mode .study-review-label {
+  color: #aab8c9;
+}
+
+body.dark-mode .study-review-status {
+  background: #18392d;
+  border-color: #34745d;
+  color: #b9f3ce;
+}
+
+body.dark-mode .study-review-question {
+  background: #17283a;
+  border-color: #38526c;
+  border-left-color: #6aa9dd;
+  color: #e8eef7;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+
+body.dark-mode .wrong-answer {
+  background: #351b25;
+  border-color: #934357;
+  color: #ffd6dd;
+}
+
+body.dark-mode .right-answer {
+  background: #173329;
+  border-color: #3f8b68;
+  color: #c6f6d7;
+}
+
+body.dark-mode .study-explanation {
+  background: #17283a;
+  border-color: #38526c;
+  color: #dbeafe;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+
+body.dark-mode .study-review-modal .study-review-actions {
+  background: #162333;
+  border-top-color: #2a3d52;
+}
+
+body.dark-mode .study-review-modal .study-review-actions button.save {
+  background: #5aa6d1;
+  border-color: #5aa6d1;
+  color: #06131d;
+}
+
 @media (max-width: 700px) {
   .study-review-header,
   .study-review-modal .study-review-actions {
@@ -2319,7 +2459,7 @@ body.dark-mode .node.drop-after {
 /* ===== NOTE VIEWER (PROFESSIONAL UI) ===== */
 .note-viewer {
   position: absolute;
-  width: 420px;
+  width: 720px;
   background: linear-gradient(180deg, #f8fbf6 0%, #eef7ee 100%);
   border-radius: 16px;
   padding: 14px;
@@ -2533,11 +2673,14 @@ body.dark-mode .node.drop-after {
 }
 
 @media (max-width: 768px) {
-  .note-editor,
-  .note-viewer {
+  .note-editor {
     width: 90%;
     left: 5% !important;
     top: 80px !important;
+  }
+
+  .note-viewer {
+    width: 720px;
   }
 }
 

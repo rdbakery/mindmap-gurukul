@@ -2105,9 +2105,10 @@ let top = rect.top - canvasRect.top + canvas.scrollTop;
 
   let arrowClass = "arrow-left";
 
-  // smart flip (note-viewer width is 420px)
-  if (left + 420 > canvas.scrollWidth){
-    left = rect.left - canvasRect.left + canvas.scrollLeft - 420 - 12;
+  // smart flip based on the rendered note-viewer width
+  const viewerWidth = viewer.offsetWidth;
+  if (left + viewerWidth > canvas.scrollWidth){
+    left = rect.left - canvasRect.left + canvas.scrollLeft - viewerWidth - 12;
     arrowClass = "arrow-right";
   }
 
@@ -2133,8 +2134,8 @@ let top = rect.top - canvasRect.top + canvas.scrollTop;
   viewer.querySelector(".copy").onclick = (e) => {
     navigator.clipboard.writeText(node.note || "").then(() => {
       const btn = e.target;
-      btn.textContent = "✅";
-      setTimeout(() => btn.textContent = "❏", 2000);
+      btn.textContent = "✓";
+      setTimeout(() => btn.textContent = "⧉", 2000);
     });
   };
 
