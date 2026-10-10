@@ -2553,7 +2553,7 @@ body.dark-mode .node.drop-after {
   font-size: 14px;
   color: #374151;
   line-height: 1.55;
-  white-space: normal;
+  white-space: pre-wrap;
   word-break: break-word;
   margin: 0;
   padding: 10px 10px 4px;

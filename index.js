@@ -271,9 +271,9 @@ function renderMarkdown(raw) {
   };
 
   lines.forEach((rawLine) => {
-    const line = rawLine.trim();
+    const line = rawLine;
 
-    if (line === '') {
+    if (line.trim() === '') {
       flushParagraph();
       flushList();
       return;
@@ -1335,7 +1335,7 @@ editor.style.top = top + "px";
 
   editor.querySelector(".save").onclick = () => {
     pushHistory();
-    node.note = textarea.value.trim();
+    node.note = textarea.value;
     editor.remove();
     render();
   };
