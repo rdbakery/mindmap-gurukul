@@ -5192,7 +5192,7 @@ function openReviewItem(item) {
   existingOverlay?.remove();
   const overlay = document.createElement("div");
   overlay.id = "studyReviewOverlay";
-  overlay.className = "study-dashboard-overlay";
+  overlay.className = "study-dashboard-overlay study-review-overlay";
   const modal = document.createElement("div");
   modal.id = "studyReviewModal";
   modal.className = "study-review-modal no-animation";
