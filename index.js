@@ -1298,8 +1298,8 @@ const canvasRect = canvasEl.getBoundingClientRect();
 let left = rect.right - canvasRect.left + canvasEl.scrollLeft + 10;
 let top = rect.top - canvasRect.top + canvasEl.scrollTop;
 
-const boxWidth = 420;
-const boxHeight = 260;
+const boxWidth = editor.offsetWidth;
+const boxHeight = editor.offsetHeight;
 let arrowClass = "arrow-left";
 
 // 👉 RIGHT overflow → move left side

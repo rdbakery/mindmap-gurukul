@@ -2374,7 +2374,7 @@ body.dark-mode .node.drop-after {
 /* Textarea */
 .note-editor-textarea {
   width: 100%;
-  min-height: 300px;
+  min-height: min(440px, max(180px, calc(100vh - 260px)));
   resize: vertical;
   padding: 8px 10px;
   border-radius: 8px;
@@ -3065,9 +3065,15 @@ body.dark-mode .node.drop-after {
 
 @media (max-width: 768px) {
   .note-editor {
-    width: 90%;
-    left: 5% !important;
+    width: min(90vw, 560px);
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+    left: 5vw !important;
     top: 80px !important;
+  }
+
+  .note-editor-textarea {
+    min-height: min(440px, max(100px, calc(100vh - 400px)));
   }
 
   .note-viewer {
@@ -3670,7 +3676,7 @@ body.dark-mode .note-viewer-header button:hover {
 }
 
 body.dark-mode .note-editor-textarea {
-  background: #22362d;
+  background: #303030;
   color: #eaf9ef;
   border-color: #4f6c5e;
 }
@@ -3696,6 +3702,31 @@ body.dark-mode .exam-test-footer button:hover,
 body.dark-mode .exam-section-btn:hover {
   background: #333;
   color: #fff;
+}
+
+body.dark-mode .note-editor {
+  border-color: #484848;
+  background: #262626;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+}
+
+body.dark-mode .note-editor-textarea,
+body.dark-mode .note-editor-textarea:focus {
+  border-color: #565656;
+}
+
+body.dark-mode .note-editor-textarea:focus {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12);
+}
+
+body.dark-mode .note-editor-actions button {
+  border-color: #565656;
+  background: #383838;
+}
+
+body.dark-mode .note-editor-actions button:hover {
+  border-color: #686868;
+  background: #414141;
 }
 
 body.dark-mode .api-key-modal {
@@ -4778,4 +4809,141 @@ body.dark-mode #filterBtn:focus-visible {
   border-color: #666666;
   background: #333333;
   color: #e0e0e0;
+}
+
+.note-viewer {
+  box-sizing: border-box;
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #d9dee3;
+  border-radius: 14px;
+  background: #f5f6f7;
+  box-shadow: 0 16px 40px rgba(23, 31, 39, 0.16);
+}
+
+.note-viewer-header {
+  gap: 12px;
+  margin-bottom: 0;
+}
+
+.note-viewer-header span {
+  min-width: 0;
+  color: #28333d;
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.note-viewer-body {
+  min-height: 0;
+  overflow: auto;
+  padding: 15px 17px;
+  border: 1px solid #e0e4e8;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #37414a;
+  font-size: 15px;
+  line-height: 1.7;
+  scrollbar-color: #c5cbd1 transparent;
+  scrollbar-width: thin;
+}
+
+.note-viewer-body h1,
+.note-viewer-body h2,
+.note-viewer-body h3,
+.note-viewer-body h4,
+.note-viewer-body h5,
+.note-viewer-body h6 {
+  margin: 0 0 10px;
+  line-height: 1.4;
+}
+
+.note-viewer-body li {
+  margin-bottom: 4px;
+  line-height: 1.55;
+}
+
+.note-viewer-body blockquote {
+  border-left-color: #c6cbd0;
+  background: #f3f4f5;
+  color: #3d454d;
+}
+
+.note-viewer-body code {
+  background: #f0f1f2;
+  color: #313a42;
+}
+
+.note-viewer-body pre {
+  background: #25282b;
+}
+
+.note-viewer-header button {
+  color: #66717a;
+}
+
+.note-viewer-header button:hover {
+  background: #e8ebee;
+  color: #29333c;
+}
+
+body.dark-mode .note-viewer {
+  border-color: #484848;
+  background: #262626;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52);
+}
+
+body.dark-mode .note-viewer-header span {
+  color: #ededed;
+}
+
+body.dark-mode .note-viewer-body {
+  border-color: #484848;
+  background: #303030;
+  color: #dedede;
+  scrollbar-color: #686868 transparent;
+}
+
+body.dark-mode .note-viewer-body blockquote {
+  border-left-color: #777777;
+  background: #393939;
+  color: #dedede;
+}
+
+body.dark-mode .note-viewer-body code {
+  background: #414141;
+  color: #eeeeee;
+}
+
+body.dark-mode .note-viewer-body pre {
+  background: #222222;
+  color: #dedede;
+}
+
+body.dark-mode .note-viewer-header button {
+  color: #c4c4c4;
+}
+
+body.dark-mode .note-viewer-header button:hover {
+  border-color: #626262;
+  background: #3a3a3a;
+  color: #f0f0f0;
+}
+
+body.dark-mode .note-viewer.arrow-left::before {
+  border-color: transparent #484848 transparent transparent;
+}
+
+body.dark-mode .note-viewer.arrow-left::after {
+  border-color: transparent #262626 transparent transparent;
+}
+
+body.dark-mode .note-viewer.arrow-right::before {
+  border-color: transparent transparent transparent #484848;
+}
+
+body.dark-mode .note-viewer.arrow-right::after {
+  border-color: transparent transparent transparent #262626;
 }
