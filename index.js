@@ -5019,7 +5019,7 @@ async function openProgressDashboard(filterState = {}, options = {}) {
   modal.className = `study-dashboard-modal${options.skipAnimation ? " no-animation" : ""}`;
   modal.innerHTML = `
     <div class="study-dashboard-header">
-      <div><h2>Progress Dashboard</h2><p>Track performance, weak subjects, and scheduled revision.</p></div>
+      <div><span class="study-section-kicker">Learning analytics</span><h2>Progress Dashboard</h2><p>Track performance, weak subjects, and scheduled revision.</p></div>
       <div class="study-dashboard-actions">
         <button type="button" data-dashboard-export title="Export dashboard data">📤 Export JSON</button>
         <label class="import-btn" title="Import dashboard data">📥 Import JSON<input type="file" accept=".json,application/json" data-dashboard-import hidden></label>
