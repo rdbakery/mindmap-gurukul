@@ -4,6 +4,7 @@ if (typeof window.APP_CONFIG === 'undefined') {
   window.APP_CONFIG = { dev: { inspectMode: true }, features: {}, preImportedMaps: [], preImportedQuizzes: [], preImportedTests: [] };
 }
 const APP_CONFIG = window.APP_CONFIG;
+document.documentElement.dataset.watermark = APP_CONFIG.features?.watermark === false ? "off" : "on";
 
 function getGeminiGenerateContentUrl(apiKey) {
   const model = APP_CONFIG.ai?.geminiModel || "gemini-3.6-flash";

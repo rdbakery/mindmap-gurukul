@@ -45,6 +45,24 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+html::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 99997;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='260' viewBox='0 0 360 260'%3E%3Ctext x='40' y='150' transform='rotate(-30 40 150)' fill='%23166534' fill-opacity='.08' font-family='Poppins,sans-serif' font-size='20' font-weight='600'%3Emindmap learners%3C/text%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+html:has(body.dark-mode)::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='260' viewBox='0 0 360 260'%3E%3Ctext x='40' y='150' transform='rotate(-30 40 150)' fill='%23ffffff' fill-opacity='.06' font-family='Poppins,sans-serif' font-size='20' font-weight='600'%3Emindmap learners%3C/text%3E%3C/svg%3E");
+}
+
+html[data-watermark="off"]::after {
+  display: none;
+}
+
 /* Smooth fade effect */
 .node {
   position: absolute;

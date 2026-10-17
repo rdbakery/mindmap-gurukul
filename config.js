@@ -23,6 +23,7 @@ window.APP_CONFIG = {
     importantMarker: true,
     search: true,
     darkMode: true,
+    watermark: true,
     exportImage: false,
     exportPDF: false,
     studyDashboard: true
