@@ -4944,10 +4944,11 @@ async function openProgressDashboard(filterState = {}, options = {}) {
   const existingModal = document.getElementById("studyDashboardModal");
   const progress = await loadStudyProgress();
   const selectedDate = filterState.date || localDateKey();
-  const progressDate = filterState.progressDate || localDateKey();
   const items = Object.values(progress.reviewItems);
   const hasUserAnswer = item => item.userAnswer !== null && item.userAnswer !== undefined && item.userAnswer !== "";
-  const dueItems = items.filter(item => hasUserAnswer(item) && new Date(item.nextReviewAt) <= new Date());
+  const dueItems = items
+    .filter(item => !item.correct && hasUserAnswer(item) && new Date(item.nextReviewAt) <= new Date())
+    .sort((a, b) => new Date(a.nextReviewAt) - new Date(b.nextReviewAt));
   const subjects = [...new Set(items.map(item => item.subject).filter(Boolean))].sort();
   const titles = [...new Set(items.map(item => item.title).filter(Boolean))].sort();
   const isDue = item => new Date(item.nextReviewAt) <= new Date();
@@ -4966,7 +4967,7 @@ async function openProgressDashboard(filterState = {}, options = {}) {
   const attempted = progress.attempts.reduce((sum, attempt) => sum + attempt.attempted, 0);
   const correct = progress.attempts.reduce((sum, attempt) => sum + attempt.correct, 0);
   const accuracy = attempted ? Math.round((correct / attempted) * 100) : 0;
-  const historyAttempts = progress.attempts.filter(attempt => localDateKey(new Date(attempt.date)) === progressDate);
+  const historyAttempts = progress.attempts.filter(attempt => localDateKey(new Date(attempt.date)) === selectedDate);
   const historyAttempted = historyAttempts.reduce((sum, attempt) => sum + Number(attempt.attempted || 0), 0);
   const historyCorrect = historyAttempts.reduce((sum, attempt) => sum + Number(attempt.correct || 0), 0);
   const historyIncorrect = Math.max(historyAttempted - historyCorrect, 0);
@@ -5043,17 +5044,13 @@ async function openProgressDashboard(filterState = {}, options = {}) {
       <div><strong>${accuracy}%</strong><span>Accuracy</span></div>
       <div><strong>${attempted}</strong><span>Questions attempted</span></div>
       <div><strong>${studyStreak(progress.attempts)}</strong><span>Day streak</span></div>
-      <div><strong>${dueItems.length}</strong><span>Due for review</span></div>
+      <button type="button" class="study-due-stat" data-action="focus-due" ${dueItems.length ? "" : "disabled"} aria-label="${dueItems.length} questions due for review"><strong>${dueItems.length}</strong><span>Due for review</span></button>
     </div>
     <div class="study-dashboard-columns">
       <section><h3>Weak Subjects</h3>${weakSubjectRows}</section>
       <section>
         <h3>Previous Progress</h3>
         <div class="study-history-card">
-          <label class="study-history-date">
-            <span>Select date</span>
-            <input type="date" data-progress-date value="${progressDate}">
-          </label>
           <div class="study-history-grid">
             <div><strong>${historyAttempted}</strong><span>Attempted</span></div>
             <div><strong>${historyCorrect}</strong><span>Correct</span></div>
@@ -5137,9 +5134,6 @@ async function openProgressDashboard(filterState = {}, options = {}) {
       return openProgressDashboard({ ...filterState, date: selectedDate });
     }
     if (action === "focus-due") {
-      const dueItems = Object.values(progress.reviewItems)
-        .filter(item => !item.correct && hasUserAnswer(item) && new Date(item.nextReviewAt) <= new Date())
-        .sort((a, b) => new Date(a.nextReviewAt) - new Date(b.nextReviewAt));
       const target = dueItems[0];
       if (target) return openReviewItem(target);
       return openProgressDashboard({ ...filterState });
@@ -5189,9 +5183,6 @@ async function openProgressDashboard(filterState = {}, options = {}) {
     });
   });
   modal.querySelector("[data-day-picker]").onchange = event => openProgressDashboard({ ...filterState, date: event.target.value });
-  modal.querySelector("[data-progress-date]")?.addEventListener("change", event => {
-    openProgressDashboard({ ...filterState, progressDate: event.target.value, date: selectedDate });
-  });
   modal.querySelectorAll("[data-day-shift]").forEach(button => {
     button.onclick = () => openProgressDashboard({ ...filterState, date: shiftDateKey(selectedDate, Number(button.dataset.dayShift)) });
   });
