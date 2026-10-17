@@ -1,0 +1,1773 @@
+{
+  "id": "jor4xj22bze",
+  "text": "2. Reasoning",
+  "collapsed": 0,
+  "children": [
+    {
+      "id": "weoov0ljafn",
+      "text": "Dice",
+      "collapsed": true,
+      "important": false,
+      "note": "Opposite faces never appear together",
+      "youtube": "",
+      "examHistory": [],
+      "children": [
+        {
+          "id": "8kjnbplejg5",
+          "text": "One surface common",
+          "collapsed": true,
+          "important": false,
+          "note": "CASE: One Surface Common\n\nStep 1: Identify the common surface.\n\nStep 2: Starting from the common surface, write adjacent faces in clockwise direction in both positions.\n\nExample:\n\nPosition 1:\n5 → 1 → 6 → 3\n\nPosition 2:\n5 → 4 → 2 → 3\n\nRule:\nFaces at the same relative position become OPPOSITE.\n\nTherefore:\n1 ↔ 4\n6 ↔ 2\n\nRemaining number becomes opposite to 5.",
+          "youtube": "",
+          "examHistory": [],
+          "children": []
+        },
+        {
+          "id": "8dtwb6nqn",
+          "text": "Two surface common",
+          "collapsed": true,
+          "important": false,
+          "note": "TYPE–2: Two Surfaces Common\n\nRule:\nIf two faces are common, changing faces are opposite.\n\nMethod:\n1. Identify two common faces\n2. Find changing faces\n3. Changing faces become opposite\n\nExample:\n\nPosition 1:\nTop = 3\nFront = 2\nRight = 4\n\nPosition 2:\nTop = 3\nFront = 4\nRight = 5\n\nCommon Faces = 3, 4\n\nChanging Faces:\n2 ↔ 5 (Opposite)",
+          "youtube": "",
+          "examHistory": [],
+          "children": []
+        },
+        {
+          "id": "xhswkgq7pm",
+          "text": "No surface common",
+          "collapsed": true,
+          "important": false,
+          "note": "",
+          "youtube": "",
+          "examHistory": [],
+          "children": []
+        }
+      ],
+      "_h": 47,
+      "_x": 470.4,
+      "_y": 63.5,
+      "_realH": 47,
+      "_realW": 114
+    },
+    {
+      "id": "mq9pcj48y1r",
+      "text": "Blood relation",
+      "collapsed": true,
+      "important": false,
+      "note": "GENERATION LEVELS\nGrandparents   ↑ Level 1\nParents        ↑ Level 2\nChildren       ↑ Level 3\nGrandchildren  ↑ Level 4\n\nIMPORTANT SYMBOLS AND THEIR MEANINGS\n\n -  Female\n + Male\n ═ Married Couple\n ─ Siblings\n │ Difference of One Generation",
+      "youtube": "http://youtube.com/post/UgkxbEEJBhfzpApGe0U85r_FQW4qGuST6XNS?surface=shorts&data=AaErhFy33xSOSvyqRRCwjunwgku-qQiAdtU9Q6v4p7m6t0onh_YpWviKzoq75PIKDA&si=RDxXyGSYNflY0-3t",
+      "children": [
+        {
+          "id": "9ar7by1mh24",
+          "text": "Pointing type",
+          "collapsed": true,
+          "important": false,
+          "note": "📌 NOTE:\n👉 Always write the target person first in the tree while solving\n👉 Here, target person= man (+)\n\n📌 Question:\nPointing to a man, a woman said,\n\"His mother is the only daughter of my father.\"\nHow is the man related to the woman?\n\n📌 Tree:\n\n        Father +\n            |\n        Woman -\n            |\n         Man +\n\n📌 Conclusion:\nMan is the SON of the woman",
+          "youtube": "",
+          "children": []
+        },
+        {
+          "id": "c1ieubvbzjc",
+          "text": "भतीजा nephew (brother's son)",
+          "collapsed": true,
+          "important": false,
+          "note": "",
+          "youtube": "",
+          "children": []
+        },
+        {
+          "id": "7hhcduwplfp",
+          "text": "भतीजी niece (brother's daughter)",
+          "collapsed": true,
+          "important": false,
+          "note": "",
+          "youtube": "",
+          "viewMap": "",
+          "examHistory": [],
+          "children": []
+        },
+        {
+          "id": "uekvjbmcyb",
+          "text": "बहन का बेटा = भांजा",
+          "collapsed": true,
+          "important": false,
+          "note": "",
+          "youtube": "",
+          "children": []
+        },
+        {
+          "id": "sq1uhcith8",
+          "text": "Symbol-Based",
+          "collapsed": true,
+          "important": false,
+          "note": "Q13. If 'A + B' means 'A is the brother of B', and 'A − B' means 'A is the sister of B', then what does 'P + Q − R' mean?\n\nA. P is the brother of R  \nB. P is the sister of R  \nC. P is the father of R  \nD. P is the son of R  \n\nAnswer: A. P is the brother of R\n\nExplanation:\n\nP + Q → P is brother of Q  \nQ − R → Q is sister of R  \n\nTherefore, P is the brother of R.",
+          "youtube": "",
+          "examHistory": [],
+          "children": []
+        },
+        {
+          "id": "xdoxenmlqi",
+          "text": "Pointing type",
+          "collapsed": true,
+          "important": false,
+          "note": "Tag:\nReasoning → Blood Relation\n\nQuestion:\nPointing to a woman, John says, \"She is the wife of my uncle's only son.\" How is the woman related to John?\n\nएक महिला की ओर इशारा करते हुए जॉन कहता है, \"वह मेरे चाचा के इकलौते बेटे की पत्नी है।\" वह महिला जॉन से किस प्रकार संबंधित है?\n\nOptions:\nA) Sister (बहन)\nB) Cousin (चचेरी बहन)\nC) Sister-in-law (भाभी)\nD) Niece (भतीजी)\n\n       Uncle\n             │\nJohn ─── Son = Wife",
+          "youtube": "",
+          "examHistory": [
+            {
+              "exam": "CGL",
+              "year": "2025"
+            }
+          ],
+          "children": []
+        }
+      ],
+      "_h": 47,
+      "_x": 470.4,
+      "_y": 134.5,
+      "_realH": 47,
+      "_realW": 180
+    },
+    {
+      "id": "x6iqjw7j748",
+      "text": "Number sequence",
+      "collapsed": true,
+      "important": false,
+      "note": "",
+      "youtube": "",
+      "children": [
+        {
+          "id": "ykwq5nhi7u",
+          "text": "Identify odd one",
+          "collapsed": true,
+          "important": false,
+          "note": "1. Identify the odd one: 2, 3, 5, 7, 11, 13, 17, 20",
+          "youtube": "",
+          "children": []
+        }
+      ],
+      "_h": 47,
+      "_x": 470.4,
+      "_y": 205.5,
+      "_realH": 47,
+      "_realW": 213
+    },
+    {
+      "id": "wyb6tur6ker",
+      "text": "Char sequence",
+      "collapsed": true,
+      "important": false,
+      "note": "1    2    3    4    5    6    7    8    9    10   11   12   13\nA    B    C    D   E    F   G    H    I      J     K     L     M\n\n\n26   25   24   23   22   21   20   19   18   17   16   15   14\nZ      Y      X    W    V    U      T      S     R    Q      P    O     N",
+      "youtube": "",
+      "children": [
+        {
+          "id": "f4x9funysij",
+          "text": "Char sorting",
+          "collapsed": true,
+          "important": false,
+          "note": "1. Each of the letters in the word STUDENT is arranged in alphabetical order. How many letters are there in the English alphabetical series between the letter that is second from the left and the one that is fourth from the right in the new letter-cluster formed?",
+          "youtube": "",
+          "children": []
+        },
+        {
+          "id": "kp5phy9uz6h",
+          "text": "Char difference",
+          "collapsed": true,
+          "important": false,
+          "note": "1. Find the option that best completes the analogy.\n\nAG: IO:: CM: ?",
+          "youtube": "",
+          "children": []
+        }
+      ],
+      "_h": 47,
+      "_x": 470.4,
+      "_y": 276.5,
+      "_realH": 47,
+      "_realW": 192
+    },
+    {
+      "id": "6pxk85tt12q",
+      "text": "Seating Arrangement",
+      "collapsed": true,
+      "important": false,
+      "note": "Tag:\nReasoning → Seating Arrangement\n\nQuestion:\nA is facing North. B is seated second to the right of A. Who is sitting immediately to the left of B?\n\nA उत्तर दिशा की ओर मुख करके बैठा है। B, A के दाईं ओर दूसरे स्थान पर बैठा है। B के ठीक बाईं ओर कौन बैठा है?\n\nOptions:\nA) The person seated to the immediate right of A\nB) The person seated opposite to A\nC) The person seated to the immediate left of A\nD) Cannot be determined\n\nSolution:\n\nShortcut:\n\nA → facing North\n\nB = second right of A\n\nA → X → B\n\nLeft of B = X\n\nAnswer:\nThe person seated to the immediate right of A",
+      "youtube": "",
+      "examHistory": [
+        {
+          "exam": "CGL",
+          "year": "2025"
+        }
+      ],
+      "children": [
+        {
+          "id": "sfjozwqk6fc",
+          "text": "Square two side",
+          "collapsed": true,
+          "important": false,
+          "note": "There are eight persons A, B, C, D, E, F, G and H are sitting around a square table in such a way that four of them sit at the corners while four sit in the middle of each of the four sides. The ones who sit at the four corners face outside the centre while those who sit in the middle of the sides face inside. B sits second to the right of A. C sits third to the left of H who sits to the immediate right of A. E sits third to the left of F. C faces inside. G sits second to the left of F. Who sits opposite to B?",
+          "youtube": "http://youtube.com/post/Ugkx-F0xjuBZU8H8h8qRvosMfZYwb6TmAa50?si=AsEeZUH7Y6QvJ9Op",
+          "viewMap": "",
+          "examHistory": [],
+          "children": []
+        }
+      ],
+      "_h": 47,
+      "_x": 470.4,
+      "_y": 347.5,
+      "_realH": 47,
+      "_realW": 238
+    },
+    {
+      "id": "af2califu09",
+      "text": "Number & Digit Pair",
+      "collapsed": true,
+      "important": false,
+      "note": "[Topic: Number & Digit Pair Reasoning]\n\n[Question]\nHow many pairs of digits are there in the given number, that have as many numbers between them as in the series of natural numbers both in backward and forward direction?\n\n61823954\n\n[Options]\n1. Two\n2. One\n3. Three\n4. Five\n5. Six\n\n[Solution]\n\nGiven number: 6 1 8 2 3 9 5 4\n\nForward direction:\n(6, 8) → 1 digit between them; 1 natural number (7) → ✓\n(2, 3) → 0 digits between them; 0 natural numbers → ✓\n(2, 5) → 2 digits between them (3, 9); 2 natural numbers (3, 4) → ✓\n(3, 5) → 1 digit between them (9); 1 natural number (4) → ✓\n\nBackward direction:\n(4, 5) → 0 digits between them; 0 natural numbers → ✓\n\nTotal valid pairs:\n4 + 1 = 5\n\n[Answer]\n5 (Option 4)",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [],
+      "children": [],
+      "_h": 47,
+      "_x": 470.4,
+      "_y": 418.5,
+      "_realH": 47,
+      "_realW": 223
+    },
+    {
+      "id": "objuy3bqh9i",
+      "text": "Inequality",
+      "collapsed": true,
+      "important": false,
+      "note": "INEQUALITY\n│\n├── 1️⃣ SAME DIRECTION\n│   │\n│   ├── SAME SIGN\n│   │   ├── > > >  →  >\n│   │   │   Ex: 10 > 8 > 5 → 10 > 5\n│   │   ├── < < <  →  <\n│   │   │   Ex: 5 < 8 < 10 → 5 < 10\n│   │   ├── ≥ ≥ ≥  →  ≥\n│   │   │   Ex: 10 ≥ 8 ≥ 5 → 10 ≥ 5\n│   │   └── ≤ ≤ ≤  →  ≤\n│   │       Ex: 5 ≤ 8 ≤ 10 → 5 ≤ 10\n│   │\n│   └── MIXED SIGN\n│       ├── > + ≥  →  >\n│       │   Ex: 10 > 8 ≥ 5 → 10 > 5\n│       └── < + ≤  →  <\n│           Ex: 5 < 8 ≤ 10 → 5 < 10\n│\n├── 2️⃣ DIRECTION CHANGE\n│   │\n│   ├── > ... <\n│   │   Ex: 10 > 8 < 12 → ❌ No relation (10 & 12)\n│   │\n│   └── < ... >\n│       Ex: 5 < 8 > 3 → ❌ No relation (5 & 3)\n│        ↓\n│   NO DEFINITE RELATION\n│\n├── 3️⃣ \"=\" RULE\n│   │\n│   └── \"=\" → Relation preserve\n│       Ex: 10 > 8 = 5 → 10 > 5\n│\n└── 4️⃣ STRICT SIGN RULE \n    │\n    ├── If \">\" comes in chain\n    │      → Final sign = >\n    │      Ex: 10 > 8 ≥ 5 → 10 > 5\n    │\n    └── If \"<\" comes in chain\n           → Final sign = <\n           Ex: 5 ≤ 8 < 10 → 5 < 10",
+      "youtube": "",
+      "viewMap": "http://youtube.com/post/Ugkx4S5lhk9wQrWfYhm77Q64GMY-JtqNin0t?si=DWx1Otd3x07Aa4hl",
+      "examHistory": [],
+      "children": [
+        {
+          "id": "psxvbhcw24",
+          "text": "Coded Inequality",
+          "collapsed": true,
+          "important": false,
+          "note": "[Topic: Inequality – Coded Inequality]\n\n[Question]\n\nDirections: In the following question assuming the given statements to be true, find which of the conclusions among the given conclusions is/are definitely true and then give your answers accordingly.\n\nStatement:\n\nA ≤ P > K ≤ D; M ≤ O = K > A; J > D\n\nConclusion:\n\nI. M < D\nII. D = M\nIII. A > D\n\nOptions:\n\n1. Both conclusions I and II are True\n2. Only conclusion III is True\n3. Only conclusion III and either conclusion I or II is True\n4. All conclusions are True\n5. Either conclusion I or II is True\n\n[Solution]\n\nFrom the statement:\n\nM ≤ O = K ≤ D\n\nTherefore:\n\nM ≤ D\n\nThis means either:\n\nM < D  → Conclusion I ✓\n\nOR\n\nM = D  → Conclusion II ✓\n\nSo, either Conclusion I or Conclusion II must be true.\n\nNow:\n\nO = K > A\nand\nK ≤ D\n\nTherefore:\n\nA < K ≤ D\n\nHence:\n\nA < D\n\nSo, Conclusion III (A > D) is FALSE. ✗\n\nTherefore, either Conclusion I or II is definitely true.\n\n[Answer]\n\n5. Either conclusion I or II is True",
+          "youtube": "",
+          "viewMap": "",
+          "examHistory": [],
+          "children": []
+        }
+      ],
+      "_h": 47,
+      "_x": 470.4,
+      "_y": 489.5,
+      "_realH": 47,
+      "_realW": 153
+    },
+    {
+      "id": "7fl4yowxix7",
+      "text": "Number Series",
+      "collapsed": true,
+      "important": false,
+      "note": "[Topic: Number Series – Wrong Number]\n\n[Question]\n\nIn the following number series, a wrong number is given. Find out the wrong number.\n\n2, 3, 6, 14, 45, 157.5, 630\n\n[Options]\n\n1. 157.5\n2. 14\n3. 45\n4. 630\n5. 6\n\n[Solution]\n\nObserve the pattern:\n\n2 × 1.5 = 3\n3 × 2 = 6\n6 × 2.5 = 15\n15 × 3 = 45\n45 × 3.5 = 157.5\n157.5 × 4 = 630\n\nSo, the correct series should be:\n\n2, 3, 6, 15, 45, 157.5, 630\n\nBut the given series has 14 instead of 15.\n\nTherefore, the wrong number is 14.\n\n[Answer]\n\n2. 14",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [
+        {
+          "exam": "IBPS SO IT",
+          "year": "2019"
+        }
+      ],
+      "children": [],
+      "_h": 47,
+      "_x": 470.4,
+      "_y": 560.5,
+      "_realH": 47,
+      "_realW": 188
+    },
+    {
+      "id": "b6fbf7mx6ut",
+      "text": "Coding-Decoding",
+      "collapsed": true,
+      "important": false,
+      "note": "",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [],
+      "children": [
+        {
+          "id": "kxqohc565gj",
+          "text": "Sentence Coding",
+          "collapsed": true,
+          "important": false,
+          "note": "[Topic: Coding-Decoding – Sentence Coding]\n\n[Question]\n\nDirections: Study the following information carefully and answer the given questions.\n\nIn a certain code language:\n\n‘lo by er’ means ‘moon shine brightly’,\n‘po puke er ron’ means ‘light come from moon’,\n‘pol by lus ria’ means ‘house are brightly lit’,\n‘us lus bp po lq’ means ‘lit lamp bring illusion light’.\n\nCode ‘lo puke pol by’ is for which of the following sentences in the given language?\n\n[Options]\n\n1. House lit shine brightly\n2. Shine lamp come brightly\n3. Houses illusion come brightly\n4. Shine come house brightly\n5. None of these",
+          "youtube": "",
+          "viewMap": "http://youtube.com/post/UgkxSUej7yC6dYVr31KYDozUl21jqTR7e3PK?si=9vUEDHQeymR1SUy8",
+          "examHistory": [],
+          "children": []
+        },
+        {
+          "id": "tla1q1isoab",
+          "text": "Word Coding",
+          "collapsed": true,
+          "important": false,
+          "note": "[Topic: Coding-Decoding – Word Coding]\n\n[Question]\n\nDirection: Study the information below and answer the following question.\n\nIn a certain code language:\n\n‘wheel ship fruit goat’ is written as ‘#5L &4P %4T @5T’.\n\n‘watch gloat fun starch’ is written as ‘#5H &6H @3N %5T’.\n\n‘glucose friend wait smile’ is written as ‘#4T @6D %7E &5E’.\n\nWhich of the following is the code for ‘White’?\n\n[Options]\n\n1. #6W\n2. @5E\n3. #5E\n4. &5E\n5. None of these\n\n[Solution]\n\nObserve the coding pattern:\n\n1st element = Symbol\n2nd element = Number of letters in the word\n3rd element = Last letter of the word\n\nExamples:\n\nwheel → #5L\n5 letters, last letter = L\n\nship → &4P\n4 letters, last letter = P\n\nfruit → %4T\n5 letters? ❌\n\nTherefore, the coding is based on the given pattern:\nSymbol + Number of letters + Last letter.\n\nFor the word:\n\nWhite\n\nNumber of letters:\nW H I T E = 5\n\nLast letter = E\n\nTherefore:\n\nWhite → #5E\n\n[Answer]\n\n3. #5E",
+          "youtube": "",
+          "viewMap": "",
+          "examHistory": [],
+          "children": []
+        }
+      ],
+      "_h": 47,
+      "_x": 470.4,
+      "_y": 631.5,
+      "_realH": 47,
+      "_realW": 210
+    },
+    {
+      "id": "o4hlp9854d",
+      "text": "Syllogism",
+      "collapsed": true,
+      "important": false,
+      "note": "(As there is no relation defined between pencil and sharpener, all possibilities will be true between pencil and sharpener. Possible diagram is shown below\n\nIf not possibility given, then check for possibility then put negative",
+      "youtube": "https://drive.google.com/file/d/1XDOZ_JcslZIcwZBlxJyHQP6eQir4YOiu/view?usp=drivesdk",
+      "viewMap": "http://youtube.com/post/UgkxZsEduf5S5nCWGhjWACWaQ7dPxdSLq11u?si=9N8M1oPZdJJ_VJCO",
+      "examHistory": [],
+      "children": [],
+      "_h": 47,
+      "_x": 470.4,
+      "_y": 702.5,
+      "_realH": 47,
+      "_realW": 151
+    },
+    {
+      "id": "mris7b8hjl",
+      "text": "Boats and Streams",
+      "collapsed": true,
+      "important": false,
+      "note": "TAG:\nQuantitative Aptitude → Boats and Streams → Types of Questions → Formulas → Solved Examples\n\n============================================================\nBOATS AND STREAMS: COMPLETE MINDMAP NOTES\n============================================================\n\n1. BASIC CONCEPTS\n-----------------\n\nBoat Speed (B):\nSpeed of the boat in still water.\n\nStream Speed (S):\nSpeed of flowing river water.\n\nUpstream:\nBoat moves against the direction of the stream.\n\nDownstream:\nBoat moves in the direction of the stream.\n\nUpstream Speed = B - S\n\nDownstream Speed = B + S\n\nSpeed in Still Water:\nB = (Downstream Speed + Upstream Speed) / 2\n\nSpeed of Stream:\nS = (Downstream Speed - Upstream Speed) / 2\n\nDistance = Speed × Time\n\nTime = Distance / Speed\n\n============================================================\nTYPE 1: FIND SPEED IN STILL WATER\n============================================================\n\nQuestion:\nA boat travels at 8 km/h upstream and 14 km/h downstream.\nFind the speed of the boat in still water.\n\nSolution:\n\nBoat Speed = (Upstream + Downstream) / 2\n\n= (8 + 14) / 2\n= 22 / 2\n= 11 km/h\n\nAnswer: 11 km/h\n\n============================================================\nTYPE 2: FIND SPEED OF THE STREAM\n============================================================\n\nQuestion:\nA boat travels at 8 km/h upstream and 14 km/h downstream.\nFind the speed of the stream.\n\nSolution:\n\nStream Speed = (Downstream - Upstream) / 2\n\n= (14 - 8) / 2\n= 6 / 2\n= 3 km/h\n\nAnswer: 3 km/h\n\n============================================================\nTYPE 3: FIND UPSTREAM AND DOWNSTREAM SPEEDS\n============================================================\n\nQuestion:\nThe speed of a boat in still water is 12 km/h and the speed\nof the stream is 4 km/h. Find both speeds.\n\nSolution:\n\nUpstream Speed = B - S\n= 12 - 4\n= 8 km/h\n\nDownstream Speed = B + S\n= 12 + 4\n= 16 km/h\n\nAnswer:\nUpstream = 8 km/h\nDownstream = 16 km/h\n\n============================================================\nTYPE 4: FIND TIME TAKEN UPSTREAM\n============================================================\n\nQuestion:\nA boat travels 48 km upstream at 8 km/h.\nHow much time will it take?\n\nSolution:\n\nTime = Distance / Speed\n\n= 48 / 8\n= 6 hours\n\nAnswer: 6 hours\n\n============================================================\nTYPE 5: FIND TIME TAKEN DOWNSTREAM\n============================================================\n\nQuestion:\nA boat travels 90 km downstream at 15 km/h.\nFind the time taken.\n\nSolution:\n\nTime = Distance / Speed\n\n= 90 / 15\n= 6 hours\n\nAnswer: 6 hours\n\n============================================================\nTYPE 6: FIND DISTANCE TRAVELLED\n============================================================\n\nQuestion:\nA boat's speed in still water is 10 km/h and the stream speed\nis 2 km/h. Find the downstream distance covered in 3 hours.\n\nSolution:\n\nDownstream Speed = 10 + 2\n= 12 km/h\n\nDistance = Speed × Time\n\n= 12 × 3\n= 36 km\n\nAnswer: 36 km\n\n============================================================\nTYPE 7: DISTANCE AND TIME GIVEN\n============================================================\n\nQuestion:\nA boat covers 60 km upstream in 10 hours and the same distance\ndownstream in 5 hours. Find the speed in still water and\nthe speed of the stream.\n\nSolution:\n\nUpstream Speed = 60 / 10\n= 6 km/h\n\nDownstream Speed = 60 / 5\n= 12 km/h\n\nBoat Speed = (6 + 12) / 2\n= 9 km/h\n\nStream Speed = (12 - 6) / 2\n= 3 km/h\n\nAnswer:\nBoat Speed = 9 km/h\nStream Speed = 3 km/h\n\n============================================================\nTYPE 8: EQUAL DISTANCES UPSTREAM AND DOWNSTREAM\n============================================================\n\nQuestion:\nA boat covers 40 km upstream at 5 km/h and returns the same\ndistance downstream at 10 km/h. Find the total journey time.\n\nSolution:\n\nUpstream Time = 40 / 5\n= 8 hours\n\nDownstream Time = 40 / 10\n= 4 hours\n\nTotal Time = 8 + 4\n= 12 hours\n\nAnswer: 12 hours\n\nImportant:\nFor a round trip, total time = upstream time + downstream time.\n\n============================================================\nTYPE 9: ROUND TRIP AVERAGE SPEED\n============================================================\n\nQuestion:\nA boat travels 30 km upstream at 6 km/h and returns 30 km\ndownstream at 10 km/h. Find the average speed for the whole trip.\n\nSolution:\n\nTotal Distance = 30 + 30\n= 60 km\n\nUpstream Time = 30 / 6\n= 5 hours\n\nDownstream Time = 30 / 10\n= 3 hours\n\nTotal Time = 5 + 3\n= 8 hours\n\nAverage Speed = Total Distance / Total Time\n\n= 60 / 8\n= 7.5 km/h\n\nAnswer: 7.5 km/h\n\nImportant:\nFor equal distances, average speed is NOT the arithmetic\nmean of the two speeds.\n\nFormula:\nAverage Speed = 2 × U × D / (U + D)\n\n============================================================\nTYPE 10: FIND STREAM SPEED USING TIME DIFFERENCE\n============================================================\n\nQuestion:\nA boat covers 36 km upstream at 6 km/h and downstream at\n12 km/h. How much more time does it take upstream?\n\nSolution:\n\nUpstream Time = 36 / 6\n= 6 hours\n\nDownstream Time = 36 / 12\n= 3 hours\n\nTime Difference = 6 - 3\n= 3 hours\n\nAnswer: 3 hours\n\n============================================================\nTYPE 11: BOAT SPEED AND STREAM SPEED RATIO\n============================================================\n\nQuestion:\nThe speed of a boat in still water is 5 times the speed of\nthe stream. If the stream speed is 2 km/h, find the upstream\nand downstream speeds.\n\nSolution:\n\nStream Speed = 2 km/h\n\nBoat Speed = 5 × 2\n= 10 km/h\n\nUpstream Speed = 10 - 2\n= 8 km/h\n\nDownstream Speed = 10 + 2\n= 12 km/h\n\nAnswer:\nUpstream = 8 km/h\nDownstream = 12 km/h\n\n============================================================\nTYPE 12: FIND BOAT AND STREAM SPEED FROM A RATIO\n============================================================\n\nQuestion:\nThe ratio of downstream speed to upstream speed is 5:3.\nIf the stream speed is 4 km/h, find the boat speed.\n\nSolution:\n\nLet:\nDownstream Speed = 5x\nUpstream Speed = 3x\n\nStream Speed = (Downstream - Upstream) / 2\n\n4 = (5x - 3x) / 2\n\n8 = 2x\n\nx = 4\n\nDownstream Speed = 5 × 4\n= 20 km/h\n\nUpstream Speed = 3 × 4\n= 12 km/h\n\nBoat Speed = (20 + 12) / 2\n= 16 km/h\n\nAnswer: 16 km/h\n\n============================================================\nTYPE 13: FIND DISTANCE USING SPEED AND TIME\n============================================================\n\nQuestion:\nA boat's speed in still water is 9 km/h and the stream speed\nis 3 km/h. How far will it travel upstream in 4 hours?\n\nSolution:\n\nUpstream Speed = 9 - 3\n= 6 km/h\n\nDistance = Speed × Time\n\n= 6 × 4\n= 24 km\n\nAnswer: 24 km\n\n============================================================\nTYPE 14: TWO BOATS MOVING IN A RIVER\n============================================================\n\nQuestion:\nTwo boats move downstream at speeds of 12 km/h and 9 km/h.\nIf they travel in the same direction, find their relative speed.\n\nSolution:\n\nRelative Speed = Difference of Speeds\n\n= 12 - 9\n= 3 km/h\n\nAnswer: 3 km/h\n\nImportant:\nSame direction → Relative speed = Difference\nOpposite directions → Relative speed = Sum\n\nNote:\nFor boats in a river, first determine whether each given speed\nis measured relative to the water or relative to the ground.\n\n============================================================\nTYPE 15: BOAT TRAVELLING IN STILL WATER\n============================================================\n\nQuestion:\nA boat travels 72 km in still water at 12 km/h.\nFind the time taken.\n\nSolution:\n\nTime = Distance / Speed\n\n= 72 / 12\n= 6 hours\n\nAnswer: 6 hours\n\n============================================================\nTYPE 16: FIND DISTANCE FROM TIME DIFFERENCE\n============================================================\n\nQuestion:\nA boat's speed in still water is 10 km/h and the stream speed\nis 2 km/h. How much farther does it travel downstream than\nupstream in 3 hours?\n\nSolution:\n\nDownstream Speed = 10 + 2\n= 12 km/h\n\nUpstream Speed = 10 - 2\n= 8 km/h\n\nDownstream Distance = 12 × 3\n= 36 km\n\nUpstream Distance = 8 × 3\n= 24 km\n\nDifference = 36 - 24\n= 12 km\n\nAnswer: 12 km\n\n============================================================\nTYPE 17: UPSTREAM AND DOWNSTREAM TIME RATIO\n============================================================\n\nQuestion:\nA boat covers the same distance upstream and downstream.\nIts upstream speed is 6 km/h and downstream speed is 12 km/h.\nFind the ratio of upstream time to downstream time.\n\nSolution:\n\nFor equal distances, time is inversely proportional to speed.\n\nUpstream Time : Downstream Time\n\n= 1/6 : 1/12\n\n= 12 : 6\n\n= 2 : 1\n\nAnswer: 2:1\n\n============================================================\nTYPE 18: BOAT AND STREAM SPEED USING TOTAL TIME\n============================================================\n\nQuestion:\nA boat covers 24 km upstream and 24 km downstream in a total\nof 6 hours. Its speed in still water is 10 km/h. Find the\nstream speed.\n\nSolution:\n\nLet stream speed = S km/h.\n\nUpstream Speed = 10 - S\nDownstream Speed = 10 + S\n\nTotal Time:\n\n24/(10 - S) + 24/(10 + S) = 6\n\nTaking the LCM:\n\n24[(10 + S) + (10 - S)] / (100 - S²) = 6\n\n480 / (100 - S²) = 6\n\n480 = 600 - 6S²\n\n6S² = 120\n\nS² = 20\n\nS = √20 ≈ 4.47 km/h\n\nAnswer: Approximately 4.47 km/h\n\n============================================================\nTYPE 19: STREAM SPEED CHANGES\n============================================================\n\nQuestion:\nA boat's speed in still water is 15 km/h. The stream speed\nincreases from 3 km/h to 5 km/h. Find the change in upstream\nand downstream speeds.\n\nSolution:\n\nInitially:\nUpstream = 15 - 3 = 12 km/h\nDownstream = 15 + 3 = 18 km/h\n\nAfter the increase:\nUpstream = 15 - 5 = 10 km/h\nDownstream = 15 + 5 = 20 km/h\n\nChange in upstream speed = 12 - 10\n= 2 km/h decrease\n\nChange in downstream speed = 20 - 18\n= 2 km/h increase\n\nAnswer:\nUpstream decreases by 2 km/h.\nDownstream increases by 2 km/h.\n\n============================================================\nTYPE 20: FIND SPEED FROM A ROUND-TRIP TIME\n============================================================\n\nQuestion:\nA boat travels 24 km upstream and returns 24 km downstream.\nIts speed in still water is 10 km/h and the stream speed is\n2 km/h. Find the total time.\n\nSolution:\n\nUpstream Speed = 10 - 2\n= 8 km/h\n\nDownstream Speed = 10 + 2\n= 12 km/h\n\nUpstream Time = 24 / 8\n= 3 hours\n\nDownstream Time = 24 / 12\n= 2 hours\n\nTotal Time = 3 + 2\n= 5 hours\n\nAnswer: 5 hours\n\n============================================================\nMASTER FORMULA SHEET\n============================================================\n\nLet:\nB = Boat speed in still water\nS = Stream speed\nU = Upstream speed\nD = Downstream speed\n\n1. U = B - S\n\n2. D = B + S\n\n3. B = (U + D) / 2\n\n4. S = (D - U) / 2\n\n5. D - U = 2S\n\n6. D + U = 2B\n\n7. Distance = Speed × Time\n\n8. Time = Distance / Speed\n\n9. Average Speed = Total Distance / Total Time\n\n10. Average Speed for equal-distance round trip\n    = 2UD / (U + D)\n\n11. For equal distances:\n    Time ratio = Inverse speed ratio\n\n12. Relative speed:\n    Same direction = Difference\n    Opposite directions = Sum\n\n============================================================\nEXAM TIPS\n============================================================\n\n1. Upstream is always slower than downstream when the stream\n   is flowing and the boat moves against it.\n\n2. Downstream speed is the sum of boat speed and stream speed.\n\n3. Upstream speed is the difference between boat speed and\n   stream speed.\n\n4. When distance and time are given, calculate speed first.\n\n5. For equal-distance round trips, calculate total distance\n   divided by total time to obtain average speed.\n\n6. Do not confuse average speed with the arithmetic mean of\n   upstream and downstream speeds.\n\n7. The boat's speed in still water must be greater than the\n   stream speed for the boat to move upstream.\n\n8. Keep units consistent: km, hours and km/h.\n\n============================================================",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [],
+      "children": [
+        {
+          "id": "djfogtine1g",
+          "text": "Upstream and Downstream",
+          "collapsed": true,
+          "important": false,
+          "note": "TAG:\nQuantitative Aptitude → Boats and Streams → Speed in Still Water → Upstream and Downstream\n\n============================================================\nQUESTION 11: SPEED OF A ROWer IN STILL WATER\n============================================================\n\nQuestion:\nA rower takes 8 hours to cover a distance of 60 km upstream, while it takes 5 hours to cover the same distance downstream. What will be the speed of the rower in still water?\n\nएक नाविक को धारा के विपरीत 60 km की दूरी तय करने में 8 घंटे और धारा की दिशा में वही दूरी तय करने में 5 घंटे लगते हैं। शांत जल में नाविक की गति कितनी होगी?\n\nOptions:\nA) 9.25 km/h\nB) 9.80 km/h\nC) 9.75 km/h\nD) 9.5 km/h\n\nAnswer:\nOption C) 9.75 km/h\n\n============================================================\nSTEP-BY-STEP SOLUTION\n============================================================\n\nGiven:\nDistance = 60 km\nUpstream time = 8 hours\nDownstream time = 5 hours\n\nSTEP 1: Calculate upstream speed\n\nUpstream Speed = Distance / Time\n\nUpstream Speed = 60 / 8\n\nUpstream Speed = 7.5 km/h\n\nSTEP 2: Calculate downstream speed\n\nDownstream Speed = Distance / Time\n\nDownstream Speed = 60 / 5\n\nDownstream Speed = 12 km/h\n\nSTEP 3: Calculate speed in still water\n\nSpeed in Still Water = (Upstream Speed + Downstream Speed) / 2\n\n= (7.5 + 12) / 2\n\n= 19.5 / 2\n\n= 9.75 km/h\n\nFinal Answer: 9.75 km/h (Option C)\n\n============================================================\nGENERAL CONCEPT: BOATS AND STREAMS\n============================================================\n\nBOATS AND STREAMS\n|\n|-- 1. Speed in Still Water (B)\n|      |-- Speed of the boat when water is stationary.\n|\n|-- 2. Speed of Stream (S)\n|      |-- Speed at which the river water flows.\n|\n|-- 3. Upstream\n|      |-- Boat moves against the direction of the stream.\n|      |-- Upstream Speed = B - S\n|\n|-- 4. Downstream\n|      |-- Boat moves in the direction of the stream.\n|      |-- Downstream Speed = B + S\n|\n|-- 5. Speed in Still Water\n|      |-- B = (Downstream Speed + Upstream Speed) / 2\n|\n|-- 6. Speed of Stream\n       |-- S = (Downstream Speed - Upstream Speed) / 2\n\n============================================================\nIMPORTANT FORMULAS\n============================================================\n\nLet:\nB = Speed of boat in still water\nS = Speed of stream\nU = Upstream speed\nD = Downstream speed\n\n1. Upstream Speed:\n   U = B - S\n\n2. Downstream Speed:\n   D = B + S\n\n3. Speed in Still Water:\n   B = (U + D) / 2\n\n4. Speed of Stream:\n   S = (D - U) / 2\n\n5. Distance:\n   Distance = Speed × Time\n\n6. Time:\n   Time = Distance / Speed\n\n============================================================\nSHORTCUT TRICK FOR EXAMS\n============================================================\n\nWhen the upstream and downstream distances are equal:\n\nUpstream Speed = Distance / Upstream Time\n\nDownstream Speed = Distance / Downstream Time\n\nSpeed in Still Water = (Upstream Speed + Downstream Speed) / 2\n\nFor this question:\n\nB = (60/8 + 60/5) / 2\n\nB = (7.5 + 12) / 2\n\nB = 9.75 km/h\n\n============================================================\nPRACTICE QUESTION 12\n============================================================\n\nQuestion:\nA boat travels at 10 km/h downstream and 6 km/h upstream. Find the speed of the boat in still water.\n\nOptions:\nA) 2 km/h\nB) 4 km/h\nC) 8 km/h\nD) 16 km/h\n\nAnswer:\nOption C) 8 km/h\n\nExplanation:\n\nSpeed in Still Water = (D + U) / 2\n\n= (10 + 6) / 2\n\n= 16 / 2\n\n= 8 km/h\n\n============================================================\nPRACTICE QUESTION 13\n============================================================\n\nQuestion:\nThe speed of a boat in still water is 12 km/h, and the speed of the stream is 3 km/h. Find the upstream and downstream speeds.\n\nOptions:\nA) 9 km/h and 15 km/h\nB) 15 km/h and 9 km/h\nC) 12 km/h and 3 km/h\nD) 8 km/h and 16 km/h\n\nAnswer:\nOption A) 9 km/h and 15 km/h\n\nExplanation:\n\nUpstream Speed = B - S\n= 12 - 3\n= 9 km/h\n\nDownstream Speed = B + S\n= 12 + 3\n= 15 km/h\n\n============================================================\nQUICK REVISION\n============================================================\n\nUpstream = Boat Speed - Stream Speed\n\nDownstream = Boat Speed + Stream Speed\n\nBoat Speed = (Upstream + Downstream) / 2\n\nStream Speed = (Downstream - Upstream) / 2\n\nRemember:\nUpstream → Against the current → Slower\nDownstream → With the current → Faster\n\nCorrect Answer: 9.75 km/h",
+          "youtube": "",
+          "viewMap": "",
+          "examHistory": [],
+          "children": []
+        }
+      ],
+      "_h": 47,
+      "_x": 470.4,
+      "_y": 773.5,
+      "_realH": 47,
+      "_realW": 219
+    },
+    {
+      "id": "2bt34qqkr66",
+      "text": "Pipes and Cisterns",
+      "collapsed": true,
+      "important": false,
+      "note": "\nTAG:\nQuantitative Aptitude → Pipes and Cisterns → Types of Questions → Formulas → Solved Examples\n\n============================================================\nPIPES AND CISTERNS: COMPLETE MINDMAP NOTES\n============================================================\n\n1. BASIC CONCEPTS\n-----------------\n\nInlet Pipe:\nA pipe that fills a tank with water.\n\nOutlet Pipe:\nA pipe that empties water from a tank.\n\nFilling Pipe:\nWork done by the pipe is considered positive (+).\n\nEmptying Pipe:\nWork done by the pipe is considered negative (-).\n\nTank Capacity:\nThe total quantity of water required to fill the tank completely.\n\nWork Rate:\nThe fraction of the tank filled or emptied in one unit of time.\n\nBasic Formula:\n\nWork = Rate × Time\n\nTime = Work / Rate\n\nRate = Work / Time\n\n============================================================\n2. IMPORTANT FORMULAS\n============================================================\n\nLet:\nT = Total capacity of the tank\nA = Time taken by pipe A to fill the tank\nB = Time taken by pipe B to fill the tank\n\nRate of Pipe A = 1/A\n\nRate of Pipe B = 1/B\n\nRate of an inlet pipe = Positive\n\nRate of an outlet pipe = Negative\n\nIf a pipe fills a tank in x hours:\n\nWork done in 1 hour = 1/x\n\nIf a pipe empties a tank in y hours:\n\nWork done in 1 hour = -1/y\n\nCombined Rate of Two Inlet Pipes:\n\n= 1/A + 1/B\n\nTime Taken by Two Inlet Pipes Together:\n\n= AB / (A + B)\n\nCombined Rate of One Inlet and One Outlet:\n\n= 1/A - 1/B\n\nTime Taken When One Pipe Fills and Another Empties:\n\n= AB / (B - A)\n\nHere, B > A, where A is the filling time and B is the emptying time.\n\n============================================================\nTYPE 1: ONE PIPE FILLS A TANK\n============================================================\n\nQuestion:\nA pipe can fill a tank in 8 hours. How much of the tank will\nit fill in 3 hours?\n\nSolution:\n\nWork done in 1 hour = 1/8\n\nWork done in 3 hours = 3 × 1/8\n\n= 3/8\n\nAnswer: 3/8 of the tank\n\n============================================================\nTYPE 2: TWO PIPES FILL A TANK TOGETHER\n============================================================\n\nQuestion:\nPipe A fills a tank in 12 hours and Pipe B fills it in\n18 hours. Find the time taken to fill the tank together.\n\nSolution:\n\nRate of A = 1/12\n\nRate of B = 1/18\n\nCombined Rate = 1/12 + 1/18\n\n= 3/36 + 2/36\n\n= 5/36\n\nTime = 1 / (5/36)\n\n= 36/5\n\n= 7.2 hours\n\nAnswer: 7 hours 12 minutes\n\n============================================================\nTYPE 3: ONE INLET AND ONE OUTLET PIPE\n============================================================\n\nQuestion:\nAn inlet pipe fills a tank in 10 hours, while an outlet pipe\nempties the full tank in 15 hours. Find the time required\nto fill the tank when both pipes are open.\n\nSolution:\n\nInlet Rate = 1/10\n\nOutlet Rate = -1/15\n\nNet Rate = 1/10 - 1/15\n\n= 3/30 - 2/30\n\n= 1/30\n\nTime = 1 / (1/30)\n\n= 30 hours\n\nAnswer: 30 hours\n\n============================================================\nTYPE 4: TWO INLET PIPES AND ONE OUTLET PIPE\n============================================================\n\nQuestion:\nPipe A fills a tank in 12 hours, Pipe B fills it in\n15 hours, and Pipe C empties it in 20 hours.\nFind the time taken to fill the tank when all three pipes\nare opened together.\n\nSolution:\n\nRate of A = 1/12\n\nRate of B = 1/15\n\nRate of C = -1/20\n\nNet Rate = 1/12 + 1/15 - 1/20\n\nLCM = 60\n\nNet Rate = 5/60 + 4/60 - 3/60\n\n= 6/60\n\n= 1/10\n\nTime = 1 / (1/10)\n\n= 10 hours\n\nAnswer: 10 hours\n\n============================================================\nTYPE 5: FIND THE TIME TAKEN BY THE SECOND PIPE\n============================================================\n\nQuestion:\nPipe A fills a tank in 12 hours. Both Pipe A and Pipe B\ntogether fill the tank in 8 hours. Find the time taken\nby Pipe B alone.\n\nSolution:\n\nRate of A = 1/12\n\nCombined Rate = 1/8\n\nRate of B = 1/8 - 1/12\n\n= 3/24 - 2/24\n\n= 1/24\n\nTime taken by B = 24 hours\n\nAnswer: 24 hours\n\n============================================================\nTYPE 6: FIND THE TIME TAKEN BY THE OUTLET PIPE\n============================================================\n\nQuestion:\nAn inlet pipe fills a tank in 6 hours. When an outlet pipe\nis also opened, the tank fills in 9 hours. Find the time\ntaken by the outlet pipe to empty the full tank.\n\nSolution:\n\nInlet Rate = 1/6\n\nNet Rate = 1/9\n\nOutlet Rate = 1/6 - 1/9\n\n= 3/18 - 2/18\n\n= 1/18\n\nTime taken by outlet pipe = 18 hours\n\nAnswer: 18 hours\n\n============================================================\nTYPE 7: PIPES OPENED ALTERNATELY\n============================================================\n\nQuestion:\nPipe A fills a tank in 6 hours and Pipe B fills it in\n12 hours. They are opened alternately for one hour each,\nstarting with Pipe A. Find the time required to fill the tank.\n\nSolution:\n\nRate of A = 1/6\n\nRate of B = 1/12\n\nWork done in 2 hours = 1/6 + 1/12\n\n= 1/4\n\nWork done in 8 hours = 4 × 1/4\n\n= 1 tank\n\nAnswer: 8 hours\n\n============================================================\nTYPE 8: PIPES OPENED AND CLOSED AFTER A FIXED TIME\n============================================================\n\nQuestion:\nPipe A fills a tank in 10 hours and Pipe B fills it in\n15 hours. Both pipes are opened for 3 hours, after which\nPipe B is closed. Find the total time required to fill\nthe tank.\n\nSolution:\n\nRate of A = 1/10\n\nRate of B = 1/15\n\nCombined Rate = 1/10 + 1/15\n\n= 1/6\n\nWork completed in 3 hours = 3 × 1/6\n\n= 1/2\n\nRemaining Work = 1 - 1/2\n\n= 1/2\n\nTime required by A to fill the remaining tank:\n\n= (1/2) / (1/10)\n\n= 5 hours\n\nTotal Time = 3 + 5\n\n= 8 hours\n\nAnswer: 8 hours\n\n============================================================\nTYPE 9: A LEAK IN THE TANK\n============================================================\n\nQuestion:\nAn inlet pipe fills a tank in 8 hours. Due to a leak,\nthe tank takes 12 hours to fill. Find the time taken by\nthe leak to empty the full tank.\n\nSolution:\n\nInlet Rate = 1/8\n\nNet Rate = 1/12\n\nLeak Rate = 1/8 - 1/12\n\n= 3/24 - 2/24\n\n= 1/24\n\nTime taken by leak to empty the tank = 24 hours\n\nAnswer: 24 hours\n\n============================================================\nTYPE 10: FIND THE PART OF THE TANK FILLED\n============================================================\n\nQuestion:\nPipe A fills a tank in 12 hours and Pipe B fills it in\n18 hours. Both pipes are opened for 4 hours.\nFind the fraction of the tank filled.\n\nSolution:\n\nRate of A = 1/12\n\nRate of B = 1/18\n\nCombined Rate = 1/12 + 1/18\n\n= 5/36\n\nWork done in 4 hours = 4 × 5/36\n\n= 20/36\n\n= 5/9\n\nAnswer: 5/9 of the tank\n\n============================================================\nTYPE 11: FIND THE REMAINING PART OF THE TANK\n============================================================\n\nQuestion:\nA pipe fills a tank in 20 hours. How much of the tank\nremains unfilled after 7 hours?\n\nSolution:\n\nRate = 1/20\n\nWork done in 7 hours = 7/20\n\nRemaining Work = 1 - 7/20\n\n= 13/20\n\nAnswer: 13/20 of the tank\n\n============================================================\nTYPE 12: TANK CAPACITY GIVEN IN LITRES\n============================================================\n\nQuestion:\nA pipe fills a 2400-litre tank in 8 hours.\nFind the quantity of water supplied per minute.\n\nSolution:\n\nTotal Capacity = 2400 litres\n\nTime = 8 hours = 480 minutes\n\nRate = 2400 / 480\n\n= 5 litres/minute\n\nAnswer: 5 litres/minute\n\n============================================================\nTYPE 13: TWO PIPES WITH CAPACITY AND FLOW RATE\n============================================================\n\nQuestion:\nPipe A supplies 30 litres per minute and Pipe B supplies\n20 litres per minute. Find the time required to fill a\n3000-litre tank when both pipes are opened together.\n\nSolution:\n\nCombined Rate = 30 + 20\n\n= 50 litres/minute\n\nTime = 3000 / 50\n\n= 60 minutes\n\nAnswer: 1 hour\n\n============================================================\nTYPE 14: DIFFERENT CAPACITIES OF TANKS\n============================================================\n\nQuestion:\nPipe A fills a 600-litre tank in 5 hours.\nHow long will it take to fill a 1200-litre tank at the\nsame rate?\n\nSolution:\n\nRate = 600 / 5\n\n= 120 litres/hour\n\nRequired Time = 1200 / 120\n\n= 10 hours\n\nAnswer: 10 hours\n\n============================================================\nTYPE 15: PIPE EFFICIENCY RATIO\n============================================================\n\nQuestion:\nThe efficiency ratio of Pipe A and Pipe B is 3:2.\nIf Pipe A fills a tank in 10 hours, find the time taken\nby Pipe B alone.\n\nSolution:\n\nEfficiency Ratio A:B = 3:2\n\nTime Ratio A:B = 2:3\n\nTime taken by A = 10 hours\n\nTime taken by B = 10 × 3/2\n\n= 15 hours\n\nAnswer: 15 hours\n\nImportant:\nEfficiency and time are inversely proportional when\nthe total work is the same.\n\n============================================================\nTYPE 16: TIME RATIO OF TWO PIPES\n============================================================\n\nQuestion:\nPipe A fills a tank in 12 hours and Pipe B fills it in\n18 hours. Find the ratio of their efficiencies.\n\nSolution:\n\nEfficiency of A = 1/12\n\nEfficiency of B = 1/18\n\nEfficiency Ratio = 1/12 : 1/18\n\n= 18 : 12\n\n= 3 : 2\n\nAnswer: 3:2\n\n============================================================\nTYPE 17: ONE PIPE IS MORE EFFICIENT THAN ANOTHER\n============================================================\n\nQuestion:\nPipe A is twice as efficient as Pipe B.\nIf Pipe B fills a tank in 24 hours, how long will\nPipe A take to fill the same tank?\n\nSolution:\n\nEfficiency of A = 2 × Efficiency of B\n\nTime of A = Time of B / 2\n\n= 24/2\n\n= 12 hours\n\nAnswer: 12 hours\n\n============================================================\nTYPE 18: FIND THE TIME WHEN PIPES ARE OPENED IN SEQUENCE\n============================================================\n\nQuestion:\nPipe A fills a tank in 12 hours. It works alone for\n4 hours, and then Pipe B, which fills the tank in\n8 hours, is also opened. Find the total time required\nto fill the tank.\n\nSolution:\n\nRate of A = 1/12\n\nWork done by A in 4 hours = 4/12\n\n= 1/3\n\nRemaining Work = 1 - 1/3\n\n= 2/3\n\nCombined Rate = 1/12 + 1/8\n\n= 2/24 + 3/24\n\n= 5/24\n\nTime to complete remaining work:\n\n= (2/3) / (5/24)\n\n= 2/3 × 24/5\n\n= 16/5 hours\n\n= 3 hours 12 minutes\n\nTotal Time = 4 hours + 3 hours 12 minutes\n\n= 7 hours 12 minutes\n\nAnswer: 7 hours 12 minutes\n\n============================================================\nTYPE 19: A PIPE FILLS AND EMPTIES DIFFERENT TANKS\n============================================================\n\nQuestion:\nA pipe fills a tank of 600 litres in 4 hours.\nAt the same rate, how much water will it supply in\n7 hours?\n\nSolution:\n\nRate = 600/4\n\n= 150 litres/hour\n\nWater supplied in 7 hours = 150 × 7\n\n= 1050 litres\n\nAnswer: 1050 litres\n\n============================================================\nTYPE 20: THREE PIPES WITH ONE OUTLET\n============================================================\n\nQuestion:\nPipes A, B and C can fill a tank in 10, 15 and 30 hours,\nrespectively. Pipe D can empty the tank in 20 hours.\nFind the time required when all four pipes are opened\ntogether.\n\nSolution:\n\nRate of A = 1/10\n\nRate of B = 1/15\n\nRate of C = 1/30\n\nRate of D = -1/20\n\nNet Rate = 1/10 + 1/15 + 1/30 - 1/20\n\nLCM = 60\n\nNet Rate = 6/60 + 4/60 + 2/60 - 3/60\n\n= 9/60\n\n= 3/20\n\nTime = 1 / (3/20)\n\n= 20/3 hours\n\n= 6 hours 40 minutes\n\nAnswer: 6 hours 40 minutes\n\n============================================================\nTYPE 21: FIND THE CAPACITY OF THE TANK\n============================================================\n\nQuestion:\nTwo pipes supply water at 20 litres/minute and\n30 litres/minute. Together, they fill the tank in\n40 minutes. Find the tank capacity.\n\nSolution:\n\nCombined Rate = 20 + 30\n\n= 50 litres/minute\n\nCapacity = Rate × Time\n\n= 50 × 40\n\n= 2000 litres\n\nAnswer: 2000 litres\n\n============================================================\nTYPE 22: PIPE WORKING FOR A FRACTION OF THE TIME\n============================================================\n\nQuestion:\nPipe A fills a tank in 6 hours and Pipe B fills it in\n12 hours. Pipe A is opened for 2 hours, and then Pipe B\nis opened for 3 hours. Find the fraction of the tank filled.\n\nSolution:\n\nRate of A = 1/6\n\nWork by A in 2 hours = 2/6\n\n= 1/3\n\nRate of B = 1/12\n\nWork by B in 3 hours = 3/12\n\n= 1/4\n\nTotal Work = 1/3 + 1/4\n\n= 4/12 + 3/12\n\n= 7/12\n\nAnswer: 7/12 of the tank\n\n============================================================\nTYPE 23: ALTERNATE OPENING WITH UNEQUAL TIME INTERVALS\n============================================================\n\nQuestion:\nPipe A fills a tank in 8 hours and Pipe B fills it in\n12 hours. Pipe A is opened for 2 hours and then Pipe B\nfor 2 hours. This cycle repeats. Find the total time\nrequired to fill the tank.\n\nSolution:\n\nRate of A = 1/8\n\nWork by A in 2 hours = 2/8 = 1/4\n\nRate of B = 1/12\n\nWork by B in 2 hours = 2/12 = 1/6\n\nWork in one 4-hour cycle:\n\n= 1/4 + 1/6\n\n= 3/12 + 2/12\n\n= 5/12\n\nAfter 2 cycles (8 hours):\n\nWork completed = 10/12 = 5/6\n\nRemaining Work = 1/6\n\nPipe A works next.\n\nTime required = (1/6) / (1/8)\n\n= 8/6\n\n= 4/3 hours\n\nTotal Time = 8 + 4/3\n\n= 9 hours 20 minutes\n\nAnswer: 9 hours 20 minutes\n\n============================================================\nTYPE 24: PIPE OPENED AFTER A DELAY\n============================================================\n\nQuestion:\nPipe A fills a tank in 12 hours. Pipe B fills it in\n6 hours. Pipe A is opened first. Pipe B is opened\n3 hours later. Find the total time required to fill\nthe tank.\n\nSolution:\n\nWork by A in first 3 hours = 3/12\n\n= 1/4\n\nRemaining Work = 1 - 1/4\n\n= 3/4\n\nCombined Rate = 1/12 + 1/6\n\n= 1/12 + 2/12\n\n= 1/4\n\nTime required after B opens:\n\n= (3/4) / (1/4)\n\n= 3 hours\n\nTotal Time = 3 + 3\n\n= 6 hours\n\nAnswer: 6 hours\n\n============================================================\nTYPE 25: OUTLET OPENED AFTER A DELAY\n============================================================\n\nQuestion:\nAn inlet pipe fills a tank in 8 hours. An outlet pipe\nempties it in 12 hours. The inlet is opened first, and\nthe outlet is opened after 4 hours. Find the total time\nrequired to fill the tank.\n\nSolution:\n\nInlet Rate = 1/8\n\nWork in first 4 hours = 4/8\n\n= 1/2\n\nRemaining Work = 1/2\n\nNet Rate after outlet opens:\n\n= 1/8 - 1/12\n\n= 3/24 - 2/24\n\n= 1/24\n\nTime required for remaining work:\n\n= (1/2) / (1/24)\n\n= 12 hours\n\nTotal Time = 4 + 12\n\n= 16 hours\n\nAnswer: 16 hours\n\n============================================================\nTYPE 26: PIPE FILLS A TANK IN HOURS AND ANOTHER\n          EMPTIES IT IN MINUTES\n============================================================\n\nQuestion:\nAn inlet fills a tank in 5 hours, while an outlet\nempties it in 30 minutes. Find the net time when both\npipes are open.\n\nSolution:\n\nInlet Time = 5 hours\n\nOutlet Time = 30 minutes = 0.5 hours\n\nInlet Rate = 1/5\n\nOutlet Rate = 1/0.5 = 2\n\nNet Rate = 1/5 - 2\n\n= 0.2 - 2\n\n= -1.8 tank/hour\n\nThe net rate is negative, so the tank empties rather\nthan fills.\n\nTime to empty a full tank:\n\n= 1/1.8\n\n= 5/9 hour\n\n= 33 minutes 20 seconds\n\nAnswer: The tank empties in 33 minutes 20 seconds.\n\n============================================================\nTYPE 27: PIPES WITH FRACTIONAL TANK CAPACITY\n============================================================\n\nQuestion:\nPipe A fills 2/5 of a tank in 4 hours.\nHow long will it take to fill the entire tank?\n\nSolution:\n\nRate = (2/5) / 4\n\n= 2/20\n\n= 1/10 tank/hour\n\nTime to fill the whole tank = 1 / (1/10)\n\n= 10 hours\n\nAnswer: 10 hours\n\n============================================================\nTYPE 28: FIND THE TIME FROM A GIVEN FRACTION\n============================================================\n\nQuestion:\nA pipe fills 3/4 of a tank in 6 hours.\nHow long will it take to fill the remaining part\nat the same rate?\n\nSolution:\n\nRate = (3/4) / 6\n\n= 3/24\n\n= 1/8 tank/hour\n\nRemaining Work = 1/4\n\nTime = (1/4) / (1/8)\n\n= 2 hours\n\nAnswer: 2 hours\n\n============================================================\nTYPE 29: FIND THE RATE OF A LEAK FROM A PARTIALLY\n           FILLED TANK\n============================================================\n\nQuestion:\nA tank is initially full. A leak empties 1/3 of the\ntank in 4 hours. How long will it take to empty the\nentire tank if the leakage rate remains constant?\n\nSolution:\n\nLeakage Rate = (1/3) / 4\n\n= 1/12 tank/hour\n\nTime to empty the full tank = 1 / (1/12)\n\n= 12 hours\n\nAnswer: 12 hours\n\n============================================================\nTYPE 30: FIND THE TIME DIFFERENCE\n============================================================\n\nQuestion:\nPipe A fills a tank in 12 hours and Pipe B fills it in\n18 hours. Find how much less time they take together\nthan Pipe A alone.\n\nSolution:\n\nTime taken by A alone = 12 hours\n\nTime taken together:\n\n= 12 × 18 / (12 + 18)\n\n= 216/30\n\n= 7.2 hours\n\nTime Saved = 12 - 7.2\n\n= 4.8 hours\n\n= 4 hours 48 minutes\n\nAnswer: 4 hours 48 minutes\n\n============================================================\nTYPE 31: TWO PIPES FILLING AND ONE PIPE EMPTYING\n           WITH TIME DIFFERENCE\n============================================================\n\nQuestion:\nPipe A fills a tank in 12 hours and Pipe B fills it\nin 18 hours. An outlet empties it in 36 hours.\nFind the time required when all pipes are opened.\n\nSolution:\n\nNet Rate = 1/12 + 1/18 - 1/36\n\nLCM = 36\n\nNet Rate = 3/36 + 2/36 - 1/36\n\n= 4/36\n\n= 1/9\n\nTime = 9 hours\n\nAnswer: 9 hours\n\n============================================================\nTYPE 32: PIPES OPENED AND CLOSED IN A GIVEN ORDER\n============================================================\n\nQuestion:\nPipe A fills a tank in 10 hours and Pipe B fills it\nin 15 hours. Both pipes are opened for 2 hours.\nThen Pipe A is closed, and Pipe B continues alone.\nFind the total time required to fill the tank.\n\nSolution:\n\nCombined Rate = 1/10 + 1/15\n\n= 1/6\n\nWork done in 2 hours = 2/6\n\n= 1/3\n\nRemaining Work = 2/3\n\nTime required by B alone:\n\n= (2/3) / (1/15)\n\n= 10 hours\n\nTotal Time = 2 + 10\n\n= 12 hours\n\nAnswer: 12 hours\n\n============================================================\nTYPE 33: TWO OUTLET PIPES EMPTYING A TANK\n============================================================\n\nQuestion:\nOutlet A empties a tank in 12 hours and Outlet B\nempties it in 18 hours. Find the time required to\nempty the full tank when both are opened together.\n\nSolution:\n\nRate of A = 1/12\n\nRate of B = 1/18\n\nCombined Emptying Rate = 1/12 + 1/18\n\n= 3/36 + 2/36\n\n= 5/36\n\nTime = 1 / (5/36)\n\n= 36/5\n\n= 7.2 hours\n\nAnswer: 7 hours 12 minutes\n\n============================================================\nTYPE 34: FIND THE TIME WHEN THE TANK IS ALREADY\n           PARTIALLY FILLED\n============================================================\n\nQuestion:\nA tank is already 1/3 full. An inlet pipe fills the\nentire tank in 6 hours. Find the additional time\nrequired to fill the tank.\n\nSolution:\n\nRemaining Work = 1 - 1/3\n\n= 2/3\n\nRate = 1/6\n\nTime = (2/3) / (1/6)\n\n= 2/3 × 6\n\n= 4 hours\n\nAnswer: 4 hours\n\n============================================================\nTYPE 35: FIND THE TIME WHEN THE TANK IS PARTIALLY\n           EMPTY\n============================================================\n\nQuestion:\nA tank is 3/4 full. An outlet pipe can empty the full\ntank in 8 hours. How long will it take to empty the\nremaining water?\n\nSolution:\n\nWork remaining in the tank = 3/4\n\nEmptying Rate = 1/8\n\nTime = (3/4) / (1/8)\n\n= 3/4 × 8\n\n= 6 hours\n\nAnswer: 6 hours\n\n============================================================\nTYPE 36: FIND THE CAPACITY USING TWO DIFFERENT\n           FILLING TIMES\n============================================================\n\nQuestion:\nA pipe fills a tank in 6 hours at 50 litres/minute.\nFind the capacity of the tank.\n\nSolution:\n\nTime = 6 × 60\n\n= 360 minutes\n\nCapacity = Rate × Time\n\n= 50 × 360\n\n= 18000 litres\n\nAnswer: 18000 litres\n\n============================================================\nTYPE 37: FILLING RATE INCREASES OR DECREASES\n============================================================\n\nQuestion:\nA pipe fills a tank in 12 hours. Its flow rate increases\nby 50%. Find the new time required to fill the tank.\n\nSolution:\n\nOriginal Rate = 1/12\n\nNew Rate = 1.5 × 1/12\n\n= 1/8\n\nNew Time = 1 / (1/8)\n\n= 8 hours\n\nAnswer: 8 hours\n\nImportant:\nIf the rate increases by a factor of k, the new time\nbecomes the original time divided by k.\n\n============================================================\nTYPE 38: PIPES WITH DIFFERENT TANK CAPACITIES\n============================================================\n\nQuestion:\nPipe A fills a 600-litre tank in 4 hours, while Pipe B\nfills a 900-litre tank in 6 hours. Find the time required\nfor both pipes together to fill a 1500-litre tank.\n\nSolution:\n\nRate of A = 600/4\n\n= 150 litres/hour\n\nRate of B = 900/6\n\n= 150 litres/hour\n\nCombined Rate = 150 + 150\n\n= 300 litres/hour\n\nTime = 1500/300\n\n= 5 hours\n\nAnswer: 5 hours\n\n============================================================\nTYPE 39: A PIPE FILLS AND ANOTHER EMPTIES, WITH\n           A NET FILLING RATE GIVEN\n============================================================\n\nQuestion:\nAn inlet fills a tank in 8 hours. An outlet empties it\nin 24 hours. Find the net time required to fill the tank.\n\nSolution:\n\nInlet Rate = 1/8\n\nOutlet Rate = 1/24\n\nNet Rate = 1/8 - 1/24\n\n= 3/24 - 1/24\n\n= 2/24\n\n= 1/12\n\nTime = 12 hours\n\nAnswer: 12 hours\n\n============================================================\nTYPE 40: PIPES OPENED SIMULTANEOUSLY FOR A FIXED TIME\n============================================================\n\nQuestion:\nPipe A fills a tank in 8 hours, Pipe B fills it in\n12 hours, and Pipe C empties it in 24 hours.\nAll three pipes are opened for 3 hours.\nFind the fraction of the tank filled.\n\nSolution:\n\nNet Rate = 1/8 + 1/12 - 1/24\n\nLCM = 24\n\nNet Rate = 3/24 + 2/24 - 1/24\n\n= 4/24\n\n= 1/6\n\nWork done in 3 hours = 3 × 1/6\n\n= 1/2\n\nAnswer: 1/2 of the tank\n\n============================================================\n41. MASTER FORMULA SHEET\n============================================================\n\nLet:\nA = Time taken by Pipe A to fill the tank\nB = Time taken by Pipe B to fill the tank\nC = Time taken by Pipe C to fill the tank\n\n1. Rate of a filling pipe = 1 / Filling Time\n\n2. Rate of an emptying pipe = -1 / Emptying Time\n\n3. Combined rate of two inlet pipes:\n\n   = 1/A + 1/B\n\n4. Time taken by two inlet pipes together:\n\n   = AB / (A + B)\n\n5. Net rate of one inlet and one outlet:\n\n   = 1/A - 1/B\n\n   Here, A is the filling time and B is the emptying time.\n\n6. Time taken by one inlet and one outlet when\n   the tank fills:\n\n   = AB / (B - A)\n\n   Here, B > A.\n\n7. Work completed:\n\n   = Rate × Time\n\n8. Remaining work:\n\n   = Total Work - Completed Work\n\n9. Required time:\n\n   = Remaining Work / Net Rate\n\n10. Tank Capacity:\n\n    = Flow Rate × Time\n\n11. Flow Rate:\n\n    = Tank Capacity / Time\n\n12. Efficiency Ratio:\n\n    = Inverse of Time Ratio\n\n13. If a pipe fills x litres in y minutes:\n\n    Rate = x/y litres per minute\n\n14. If a tank is already p/q full:\n\n    Remaining Work = 1 - p/q\n\n15. Net rate of multiple pipes:\n\n    = Sum of inlet rates - Sum of outlet rates\n\n16. Time saved by using two inlet pipes:\n\n    = Time of slower/single pipe - Combined Time\n\n============================================================\n42. EXAM SHORTCUTS\n============================================================\n\n1. Always convert filling and emptying times into rates.\n\n2. Inlet pipes have positive rates.\n\n3. Outlet pipes and leaks have negative rates.\n\n4. Add all inlet rates and subtract all outlet rates.\n\n5. Use the LCM of the given times to simplify calculations.\n\n6. If the net rate is positive, the tank fills.\n\n7. If the net rate is negative, the tank empties.\n\n8. If the net rate is zero, the water level remains unchanged\n   when the pipes operate continuously at those rates.\n\n9. If the tank is already partially filled, calculate\n   the remaining fraction before finding the time.\n\n10. In alternate-pipe questions, calculate the work done\n    in one complete cycle before calculating the remaining work.\n\n11. Convert decimal hours into minutes:\n    0.25 hour = 15 minutes\n    0.5 hour = 30 minutes\n    0.75 hour = 45 minutes\n\n12. Always check whether the question asks for total time,\n    additional time, time to fill, or time to empty.\n\n============================================================\n43. IMPORTANT EXAM TRAPS\n============================================================\n\n1. Do not add the times taken by two pipes directly.\n   Add their rates instead.\n\n2. An outlet pipe reduces the net filling rate.\n\n3. A leak is treated as an outlet pipe.\n\n4. Filling time and efficiency are inversely proportional.\n\n5. When a pipe is closed, remove its rate from the\n   combined rate.\n\n6. When a pipe opens after a delay, calculate the work\n   completed before it opens separately.\n\n7. When the units differ, convert minutes into hours\n   or hours into minutes before calculating.\n\n8. If an outlet empties faster than the inlet fills,\n   the tank cannot fill while both remain open.\n\n9. A pipe that fills half a tank in 4 hours fills the\n   complete tank in 8 hours, assuming a constant rate.\n\n10. For alternate opening, do not assume both pipes\n    work simultaneously.\n\n============================================================\n",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [],
+      "children": [],
+      "_h": 47,
+      "_x": 470.4,
+      "_y": 844.5,
+      "_realH": 47,
+      "_realW": 215
+    },
+    {
+      "id": "46r3dkgto4r",
+      "text": "Image puzzle",
+      "collapsed": true,
+      "important": false,
+      "note": "",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [],
+      "children": [
+        {
+          "id": "hmvkf9cjw47",
+          "text": "Puzzle 1",
+          "collapsed": true,
+          "important": false,
+          "note": "",
+          "youtube": "http://youtube.com/post/Ugkx7_z63pdRMlpS_f2Sng6sdTp01kaWCwyx?surface=shorts&data=AaErhFx1WxAfiAmbPitRABziCI00LwnIfv56-MDW_t8h4MwxnLxSe1kWlQWc63G0uA&si=1PgTJzuQj-AfOtm5",
+          "viewMap": "",
+          "examHistory": [],
+          "children": [],
+          "_h": 47,
+          "_x": 766.4,
+          "_y": 915.5,
+          "_realH": 47,
+          "_realW": 132
+        }
+      ],
+      "_h": 47,
+      "_x": 470.4,
+      "_y": 915.5,
+      "_realH": 47,
+      "_realW": 176
+    },
+    {
+      "id": "gmkm513slh",
+      "text": "Recurring Decimals",
+      "collapsed": true,
+      "important": false,
+      "note": "",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [],
+      "children": [
+        {
+          "id": "28nzwvem47b",
+          "text": "Single digit recurring",
+          "collapsed": true,
+          "important": false,
+          "note": "TAG:\nQuantitative Aptitude → Number System → Recurring Decimals → Simplification\n\n============================================================\nQUESTION: SIMPLIFICATION OF RECURRING DECIMALS\n============================================================\n\nQuestion:\nSimplify the following expression:\n\n7.44... + 3.77... − 2.55... = ?\n\nOptions:\nA) 78/9\nB) 74/9\nC) 124/9\nD) 83/9\n\nCorrect Answer: A) 78/9\n\n============================================================\nSHORT EXPLANATION:\n============================================================\n\nStep 1: Convert recurring decimals into fractions.\n\n7.444... = 7 + 4/9\n         = 67/9\n\n3.777... = 3 + 7/9\n         = 34/9\n\n2.555... = 2 + 5/9\n         = 23/9\n\nStep 2: Apply addition and subtraction.\n\n= 67/9 + 34/9 − 23/9\n\n= (67 + 34 − 23)/9\n\n= 78/9\n\n= 26/3\n\nFinal Answer: 78/9 (Option A)\n\n============================================================\nIMPORTANT FORMULA:\n============================================================\n\n0.111... = 1/9\n0.222... = 2/9\n0.333... = 3/9\n0.444... = 4/9\n0.555... = 5/9\n0.666... = 6/9\n0.777... = 7/9\n0.888... = 8/9\n0.999... = 1\n\nShortcut:\nFor a single repeating digit, write the repeating digit over 9.\n\nExample:\n0.777... = 7/9\n\n============================================================\nEXAM TIP:\n============================================================\n\nWhen a decimal has one repeating digit, convert it into a fraction before performing addition or subtraction. This makes calculations faster and reduces errors.",
+          "youtube": "",
+          "viewMap": "",
+          "examHistory": [],
+          "children": [],
+          "_h": 47,
+          "_x": 820.8,
+          "_y": 986.5,
+          "_realH": 47,
+          "_realW": 232
+        }
+      ],
+      "_h": 47,
+      "_x": 470.4,
+      "_y": 986.5,
+      "_realH": 47,
+      "_realW": 219
+    }
+  ],
+  "aiQuizzes": [
+    {
+      "id": "yod0gvo2ax",
+      "quizName": "2. Reasoning - 2. Reasoning",
+      "mapName": "2. Reasoning",
+      "score": "0/50",
+      "timerSeconds": 0,
+      "quizMode": "instant",
+      "questions": [
+        {
+          "question": {
+            "en": "When two positions of a dice show two common faces, how do you determine the opposite face for the non-common faces?",
+            "hi": "जब किसी पासे की दो स्थितियों में दो समान फलक दिखाई देते हैं, तो आप असमान (गैर-सामान्य) फलकों के लिए विपरीत फलक कैसे निर्धारित करते हैं?"
+          },
+          "options": {
+            "en": [
+              "The common faces are opposite to each other",
+              "The remaining/changing faces are opposite to each other",
+              "It cannot be determined",
+              "Top face is always opposite to bottom face"
+            ],
+            "hi": [
+              "समान फलक एक-दूसरे के विपरीत होते हैं",
+              "शेष/बदलते हुए फलक एक-दूसरे के विपरीत होते हैं",
+              "यह निर्धारित नहीं किया जा सकता",
+              "ऊपरी फलक हमेशा निचले फलक के विपरीत होता है"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Under the two surface common rule, the remaining non-common (changing) faces are strictly opposite to each other.",
+            "hi": "दो सतह समान नियम के तहत, बचे हुए असमान (बदलते हुए) फलक सख्ती से एक-दूसरे के विपरीत होते हैं।"
+          },
+          "pyq": "",
+          "userAnswer": 0
+        },
+        {
+          "question": {
+            "en": "In the following number series, a wrong number is given. Find out the wrong number: 2, 3, 6, 14, 45, 157.5, 630",
+            "hi": "निम्नलिखित संख्या श्रृंखला में एक गलत संख्या दी गई है। गलत संख्या ज्ञात कीजिए: 2, 3, 6, 14, 45, 157.5, 630"
+          },
+          "options": {
+            "en": [
+              "45",
+              "157.5",
+              "6",
+              "14"
+            ],
+            "hi": [
+              "45",
+              "157.5",
+              "6",
+              "14"
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "Pattern: 2×1.5=3, 3×2=6, 6×2.5=15, 15×3=45, 45×3.5=157.5, 157.5×4=630. Thus, 14 is wrong; it should be 15.",
+            "hi": "पैटर्न: 2×1.5=3, 3×2=6, 6×2.5=15, 15×3=45, 45×3.5=157.5, 157.5×4=630। अतः 14 गलत है; इसके स्थान पर 15 होना चाहिए।"
+          },
+          "pyq": "IBPS SO IT 2019",
+          "userAnswer": 3
+        },
+        {
+          "question": {
+            "en": "A and B are husband and wife. A is the father of C and D. D is the mother of E. E is the son of F. How is F related to A?",
+            "hi": "A और B पति-पत्नी हैं। A, C और D का पिता है। D, E की माँ है। E, F का बेटा है। F, A से किस प्रकार संबंधित है?"
+          },
+          "options": {
+            "en": [
+              "Father-in-law",
+              "Son-in-law",
+              "Son",
+              "Brother"
+            ],
+            "hi": [
+              "ससुर",
+              "दामाद",
+              "बेटा",
+              "भाई"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "D is female (mother of E). E is son of F, so F must be D's husband. Since A is D's father, F is A's son-in-law.",
+            "hi": "D महिला है (E की माँ)। E, F का बेटा है, इसलिए F, D का पति है। चूंकि A, D का पिता है, F, A का दामाद (Son-in-law) है।"
+          },
+          "pyq": "",
+          "userAnswer": 1
+        },
+        {
+          "question": {
+            "en": "Pointing to a woman, John says, \"She is the wife of my uncle's only son.\" How is the woman related to John?",
+            "hi": "एक महिला की ओर इशारा करते हुए जॉन कहता है, \"वह मेरे चाचा के इकलौते बेटे की पत्नी है।\" वह महिला जॉन से किस प्रकार संबंधित है?"
+          },
+          "options": {
+            "en": [
+              "Niece",
+              "Sister-in-law",
+              "Sister",
+              "Cousin"
+            ],
+            "hi": [
+              "भतीजी",
+              "भाभी / सिस्टर-इन-लॉ",
+              "बहन",
+              "चचेरी बहन"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Uncle's only son = John's cousin brother. Cousin brother's wife = Sister-in-law.",
+            "hi": "चाचा का इकलौता बेटा = जॉन का चचेरा भाई। चचेरे भाई की पत्नी = भाभी (Sister-in-law)।"
+          },
+          "pyq": "CGL 2025",
+          "userAnswer": 3
+        },
+        {
+          "question": {
+            "en": "Five friends (P, Q, R, S, T) are sitting in a row facing North. R is in the middle. Q is to the immediate right of R. T is to the immediate right of Q. Who is seated second to the right of R?",
+            "hi": "पाँच मित्र (P, Q, R, S, T) उत्तर की ओर मुख करके एक पंक्ति में बैठे हैं। R मध्य में है। Q, R के ठीक दाईं ओर है। T, Q के ठीक दाईं ओर है। R के दाईं ओर दूसरे स्थान पर कौन बैठा है?"
+          },
+          "options": {
+            "en": [
+              "Q",
+              "P",
+              "S",
+              "T"
+            ],
+            "hi": [
+              "Q",
+              "P",
+              "S",
+              "T"
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "Order facing North: _ , _ , R, Q, T. Second to the right of R is T.",
+            "hi": "उत्तर दिशा की ओर क्रम: _ , _ , R, Q, T। R के दाईं ओर दूसरा व्यक्ति T है।"
+          },
+          "pyq": "",
+          "userAnswer": 3
+        },
+        {
+          "question": {
+            "en": "Find the next term in the series: 5, 10, 17, 26, 37, ?",
+            "hi": "श्रृंखला में अगला पद ज्ञात कीजिए: 5, 10, 17, 26, 37, ?"
+          },
+          "options": {
+            "en": [
+              "49",
+              "48",
+              "52",
+              "50"
+            ],
+            "hi": [
+              "49",
+              "48",
+              "52",
+              "50"
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "Differences are +5, +7, +9, +11. Next difference is +13. 37 + 13 = 50. (Or n² + 1 pattern: 2²+1, 3²+1, 4²+1, 5²+1, 6²+1, 7²+1=50).",
+            "hi": "अंतर हैं +5, +7, +9, +11। अगला अंतर +13 होगा। 37 + 13 = 50। (या n² + 1 पैटर्न: 7²+1=50)।"
+          },
+          "pyq": "",
+          "userAnswer": 3
+        },
+        {
+          "question": {
+            "en": "In Inequality, if the relational sign changes between two elements (e.g., X > Y < Z), what is the relation between X and Z?",
+            "hi": "असमानता (Inequality) में, यदि दो तत्वों के बीच संबंध चिह्न बदल जाता है (जैसे X > Y < Z), तो X और Z के बीच क्या संबंध होता है?"
+          },
+          "options": {
+            "en": [
+              "X = Z is definitely true",
+              "X < Z is definitely true",
+              "X > Z is definitely true",
+              "No definite relation can be established"
+            ],
+            "hi": [
+              "X = Z निश्चित रूप से सत्य है",
+              "X < Z निश्चित रूप से सत्य है",
+              "X > Z निश्चित रूप से सत्य है",
+              "कोई निश्चित संबंध स्थापित नहीं किया जा सकता"
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "If relational signs change direction between elements, no direct relation can be established between those elements.",
+            "hi": "यदि तत्वों के बीच संबंध चिह्नों की दिशा बदल जाती है, तो उन तत्वों के बीच कोई सीधा संबंध स्थापित नहीं किया जा सकता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Complete the analogy based on character positions: DF : HJ :: LN : ?",
+            "hi": "अक्षर स्थिति के आधार पर सादृश्यता पूरी करें: DF : HJ :: LN : ?"
+          },
+          "options": {
+            "en": [
+              "PQ",
+              "PS",
+              "OQ",
+              "PR"
+            ],
+            "hi": [
+              "PQ",
+              "PS",
+              "OQ",
+              "PR"
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "D(+4)=H, F(+4)=J. Similarly, L(+4)=P, N(+4)=R. So result is PR.",
+            "hi": "D(+4)=H, F(+4)=J। उसी प्रकार, L(+4)=P, N(+4)=R। अतः उत्तर PR होगा।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Four friends A, B, C, D are sitting around a circular table facing the center. A is opposite to C. B is to the immediate right of A. Who is to the immediate left of C?",
+            "hi": "चार मित्र A, B, C, D एक वृत्ताकार मेज के चारों ओर केंद्र की ओर मुख करके बैठे हैं। A, C के विपरीत है। B, A के ठीक दाईं ओर है। C के ठीक बाईं ओर कौन है?"
+          },
+          "options": {
+            "en": [
+              "A",
+              "D",
+              "Cannot be determined",
+              "B"
+            ],
+            "hi": [
+              "A",
+              "D",
+              "निर्धारित नहीं किया जा सकता",
+              "B"
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "In clockwise order facing center: A -> D -> C -> B -> A. B is to the immediate right of A and immediate left of C.",
+            "hi": "केंद्र की ओर मुख करके घड़ी की दिशा में क्रम: A -> D -> C -> B -> A। B, A के ठीक दाएँ और C के ठीक बाएँ है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "A is facing North. B is seated second to the right of A. Who is sitting immediately to the left of B?",
+            "hi": "A उत्तर दिशा की ओर मुख करके बैठा है। B, A के दाईं ओर दूसरे स्थान पर बैठा है। B के ठीक बाईं ओर कौन बैठा है?"
+          },
+          "options": {
+            "en": [
+              "The person seated to the immediate right of A",
+              "The person seated opposite to A",
+              "The person seated to the immediate left of A",
+              "Cannot be determined"
+            ],
+            "hi": [
+              "A के ठीक दाईं ओर बैठा व्यक्ति",
+              "A के विपरीत बैठा व्यक्ति",
+              "A के ठीक बाईं ओर बैठा व्यक्ति",
+              "निर्धारित नहीं किया जा सकता"
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "Arrangement facing North: A -> X -> B. Immediate left of B is X, which is the person seated to the immediate right of A.",
+            "hi": "उत्तर दिशा की ओर व्यवस्था: A -> X -> B। B के ठीक बाईं ओर X है, जो A के ठीक दाईं ओर बैठा व्यक्ति है।"
+          },
+          "pyq": "CGL 2025"
+        },
+        {
+          "question": {
+            "en": "Find the next term in the series: 10, 5, 5, 7.5, 15, ?",
+            "hi": "श्रृंखला में अगला पद ज्ञात कीजिए: 10, 5, 5, 7.5, 15, ?"
+          },
+          "options": {
+            "en": [
+              "22.5",
+              "30",
+              "37.5",
+              "45"
+            ],
+            "hi": [
+              "22.5",
+              "30",
+              "37.5",
+              "45"
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "Multiplication pattern: ×0.5, ×1, ×1.5, ×2, ×2.5. So, 15 × 2.5 = 37.5.",
+            "hi": "गुणा पैटर्न: ×0.5, ×1, ×1.5, ×2, ×2.5। अतः, 15 × 2.5 = 37.5।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "In a family tree diagram, which level and sign correctly represent a husband-wife relationship between A and B?",
+            "hi": "फैमिली ट्री आरेख में, कौन-सा स्तर और चिह्न A और B के बीच पति-पत्नी के संबंध को सही ढंग से दर्शाता है?"
+          },
+          "options": {
+            "en": [
+              "Same level with sign A — B",
+              "Same level with sign A = B",
+              "A below B with sign A → B",
+              "A above B with line A - B"
+            ],
+            "hi": [
+              "समान स्तर पर A — B चिह्न के साथ",
+              "समान स्तर पर A = B चिह्न के साथ",
+              "A, B के नीचे A → B चिह्न के साथ",
+              "A, B के ऊपर A - B रेखा के साथ"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Spouses are placed on the same generation level connected by an equals sign (A = B), while siblings use a single dash (A — B).",
+            "hi": "पति-पत्नी को एक ही पीढ़ी स्तर पर बराबर चिह्न (A = B) द्वारा जोड़ा जाता है, जबकि भाई-बहन के लिए एक डैश (A — B) का उपयोग किया जाता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "In a word coding system where words are coded as [Symbol + Number of letters + Last letter] (e.g., wheel -> #5L, ship -> &4P), what is the code for 'White'?",
+            "hi": "एक शब्द कोडिंग प्रणाली में जहाँ शब्दों को [प्रतीक + अक्षरों की संख्या + अंतिम अक्षर] (जैसे, wheel -> #5L, ship -> &4P) के रूप में कोडित किया जाता है, 'White' के लिए कोड क्या है?"
+          },
+          "options": {
+            "en": [
+              "#5E",
+              "&5E",
+              "@5E",
+              "#6W"
+            ],
+            "hi": [
+              "#5E",
+              "&5E",
+              "@5E",
+              "#6W"
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "Pattern = Symbol + Number of letters (5) + Last letter (E). For 'White', letter count is 5, last letter is E. Code = #5E.",
+            "hi": "पैटर्न = प्रतीक + अक्षरों की संख्या (5) + अंतिम अक्षर (E)। 'White' के लिए, अक्षर संख्या 5 है, अंतिम अक्षर E है। कूट = #5E।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Statements: All A are B. All B are C. Conclusions: I. All A are C. II. Some C are A. Which follows?",
+            "hi": "कथन: सभी A, B हैं। सभी B, C हैं। निष्कर्ष: I. सभी A, C हैं। II. कुछ C, A हैं। कौन सा निष्कर्ष अनुसरण करता है?"
+          },
+          "options": {
+            "en": [
+              "Only II follows",
+              "Both I and II follow",
+              "Only I follows",
+              "Neither I nor II follows"
+            ],
+            "hi": [
+              "केवल II अनुसरण करता है",
+              "I और II दोनों अनुसरण करते हैं",
+              "केवल I अनुसरण करता है",
+              "न तो I और न ही II अनुसरण करता है"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Since A is inside B and B is inside C, all A are inside C (I follows). Also, part of C is occupied by A, so Some C are A (II follows).",
+            "hi": "चूंकि A, B के अंदर है और B, C के अंदर है, इसलिए सभी A, C के अंदर हैं (I अनुसरण करता है)। साथ ही, C का कुछ हिस्सा A द्वारा घेरा गया है, इसलिए कुछ C, A हैं (II अनुसरण करता है)।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Under what condition does an 'Either I or II is correct' case form in Coded Inequality?",
+            "hi": "कोडेड असमानता (Coded Inequality) में 'या तो I या II सही है' की स्थिति किस शर्त के तहत बनती है?"
+          },
+          "options": {
+            "en": [
+              "When statements have no common variables",
+              "Both elements are same, both conclusions are individually wrong, and all three signs (<, >, =) or combined conditions are covered",
+              "One element is different and one sign is present",
+              "Both conclusions are correct individually"
+            ],
+            "hi": [
+              "जब कथनों में कोई समान चर न हो",
+              "दोनों तत्व समान हों, दोनों निष्कर्ष व्यक्तिगत रूप से गलत हों, और सभी तीन चिह्न (<, >, =) या संयुक्त शर्तें शामिल हों",
+              "एक तत्व भिन्न हो और एक चिह्न मौजूद हो",
+              "दोनों निष्कर्ष व्यक्तिगत रूप से सही हों"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Either/or case requires: 1) Same elements, 2) Both conclusions individually false, 3) Together they cover all possibilities.",
+            "hi": "आइदर/ऑर (Either/or) स्थिति के लिए आवश्यक है: 1) समान तत्व, 2) दोनों निष्कर्ष व्यक्तिगत रूप से असत्य, 3) दोनों मिलकर सभी संभावनाओं को कवर करते हों।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "A man points to a photograph and says, \"He is the son of the only son of my father.\" How is the person in the photograph related to the man?",
+            "hi": "एक आदमी एक तस्वीर की ओर इशारा करता है और कहता है, \"वह मेरे पिता के इकलौते बेटे का बेटा है।\" तस्वीर वाला व्यक्ति उस आदमी से किस प्रकार संबंधित है?"
+          },
+          "options": {
+            "en": [
+              "Brother",
+              "Nephew",
+              "Father",
+              "Son"
+            ],
+            "hi": [
+              "भाई",
+              "भतीजा",
+              "पिता",
+              "बेटा"
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "The only son of the man's father is the man himself. So the person is the son of the man.",
+            "hi": "आदमी के पिता का इकलौता बेटा वह आदमी स्वयं है। इसलिए वह व्यक्ति उस आदमी का बेटा है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "In a dice with faces 1 to 6, if 3 and 5 are common in two positions, and position A shows face 1 while position B shows face 2, which face is opposite to 1?",
+            "hi": "1 से 6 फलक वाले पासे में, यदि दो स्थितियों में 3 और 5 समान हैं, और स्थिति A में फलक 1 तथा स्थिति B में फलक 2 दिखाई देता है, तो 1 के विपरीत कौन-सा फलक है?"
+          },
+          "options": {
+            "en": [
+              "3",
+              "4",
+              "2",
+              "5"
+            ],
+            "hi": [
+              "3",
+              "4",
+              "2",
+              "5"
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "Since 3 and 5 are common, the changing faces (1 and 2) are opposite to each other.",
+            "hi": "चूंकि 3 और 5 समान हैं, इसलिए बदलते फलक (1 और 2) एक-दूसरे के विपरीत हैं।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Each of the letters in the word STUDENT is arranged in alphabetical order. How many letters are there in the English alphabetical series between the letter second from the left and fourth from the right in the new cluster?",
+            "hi": "शब्द STUDENT के प्रत्येक अक्षर को वर्णमाला क्रम में व्यवस्थित किया जाता है। नए बने अक्षर-समूह में बाएँ से दूसरे और दाएँ से चौथे अक्षर के बीच अंग्रेजी वर्णमाला श्रृंखला में कितने अक्षर हैं?"
+          },
+          "options": {
+            "en": [
+              "13",
+              "14",
+              "11",
+              "12"
+            ],
+            "hi": [
+              "13",
+              "14",
+              "11",
+              "12"
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "Alphabetical order of STUDENT: D, E, N, S, T, T, U. Second from left = E (5). Fourth from right = S (19). Letters between E and S = 19 - 5 - 1 = 13 letters.",
+            "hi": "STUDENT का वर्णमाला क्रम: D, E, N, S, T, T, U। बाएँ से दूसरा = E (5)। दाएँ से चौथा = S (19)। E और S के बीच के अक्षर = 19 - 5 - 1 = 13 अक्षर।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Two positions of a dice are given. Position 1: Top=3, Front=2, Right=4. Position 2: Top=3, Front=4, Right=5. Which face is opposite to face 2?",
+            "hi": "एक पासे की दो स्थितियाँ दी गई हैं। स्थिति 1: ऊपर=3, सामने=2, दाएँ=4। स्थिति 2: ऊपर=3, सामने=4, दाएँ=5। फलक 2 के विपरीत कौन-सा फलक है?"
+          },
+          "options": {
+            "en": [
+              "3",
+              "5",
+              "4",
+              "6"
+            ],
+            "hi": [
+              "3",
+              "5",
+              "4",
+              "6"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "According to the Two Surface Common rule, common faces are 3 and 4. The changing faces (2 and 5) are opposite to each other.",
+            "hi": "दो सतह समान (Two Surface Common) नियम के अनुसार, समान फलक 3 और 4 हैं। बदलते हुए फलक (2 और 5) एक-दूसरे के विपरीत होते हैं।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Which of the following numbers is the odd one out? 27, 64, 125, 144, 216",
+            "hi": "निम्नलिखित में से कौन सी संख्या विषम है? 27, 64, 125, 144, 216"
+          },
+          "options": {
+            "en": [
+              "125",
+              "64",
+              "144",
+              "216"
+            ],
+            "hi": [
+              "125",
+              "64",
+              "144",
+              "216"
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "27 (3³), 64 (4³), 125 (5³), and 216 (6³) are perfect cubes. 144 is a square (12²), not a cube.",
+            "hi": "27 (3³), 64 (4³), 125 (5³), और 216 (6³) पूर्ण घन (cubes) हैं। 144 एक वर्ग (12²) है, घन नहीं।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Identify the odd one out from the given number sequence: 2, 3, 5, 7, 11, 13, 17, 20",
+            "hi": "दी गई संख्या श्रृंखला में से विषम संख्या की पहचान करें: 2, 3, 5, 7, 11, 13, 17, 20"
+          },
+          "options": {
+            "en": [
+              "17",
+              "20",
+              "2",
+              "13"
+            ],
+            "hi": [
+              "17",
+              "20",
+              "2",
+              "13"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "All numbers except 20 are prime numbers. 20 is a composite number.",
+            "hi": "20 को छोड़कर अन्य सभी संख्याएँ अभाज्य संख्याएँ (prime numbers) हैं। 20 एक भाज्य संख्या है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "If 'P × Q' means 'P is the father of Q' and 'P + Q' means 'P is the sister of Q', what does 'A + B × C' mean?",
+            "hi": "यदि 'P × Q' का अर्थ 'P, Q का पिता है' और 'P + Q' का अर्थ 'P, Q की बहन है', तो 'A + B × C' का क्या अर्थ है?"
+          },
+          "options": {
+            "en": [
+              "A is the aunt (bua/mausi) of C",
+              "A is the daughter of C",
+              "A is the mother of C",
+              "A is the sister of C"
+            ],
+            "hi": [
+              "A, C की बुआ/मौसी है",
+              "A, C की बेटी है",
+              "A, C की माँ है",
+              "A, C की बहन है"
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "A + B means A is sister of B. B × C means B is father of C. Sister of one's father is aunt (bua).",
+            "hi": "A + B का अर्थ है A, B की बहन है। B × C का अर्थ है B, C का पिता है। पिता की बहन बुआ (Aunt) होती है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "What is the 17th letter from the left in the English alphabet, and what is its position from the right?",
+            "hi": "अंग्रेजी वर्णमाला में बाएँ से 17वाँ अक्षर कौन सा है, और दाएँ से उसका स्थान क्या है?"
+          },
+          "options": {
+            "en": [
+              "R, 9th",
+              "P, 11th",
+              "Q, 9th",
+              "Q, 10th"
+            ],
+            "hi": [
+              "R, 9वाँ",
+              "P, 11वाँ",
+              "Q, 9वाँ",
+              "Q, 10वाँ"
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "17th letter from the left is Q. Its reverse position is (27 - 17) = 10th from the right.",
+            "hi": "बाएँ से 17वाँ अक्षर Q है। दाएँ से इसका विपरीत स्थान (27 - 17) = 10वाँ है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "If Position 1 shows (5, 1, 6) and Position 2 shows (5, 4, 2), where 1 is opposite 4 and 6 is opposite 2, which face is opposite to 5?",
+            "hi": "यदि स्थिति 1 में (5, 1, 6) और स्थिति 2 में (5, 4, 2) दिखाया गया है, जहाँ 1 विपरीत है 4 के और 6 विपरीत है 2 के, तो 5 के विपरीत कौन-सा फलक है?"
+          },
+          "options": {
+            "en": [
+              "1",
+              "4",
+              "2",
+              "3"
+            ],
+            "hi": [
+              "1",
+              "4",
+              "2",
+              "3"
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "The remaining face among 1 to 6 is 3. Since 1-4 and 6-2 are opposite pairs, 5 must be opposite to 3.",
+            "hi": "1 से 6 में से बचा हुआ फलक 3 है। चूंकि 1-4 और 6-2 विपरीत जोड़े हैं, इसलिए 5 का विपरीत 3 होना चाहिए।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Given statement: P ≥ Q = R > S. Which operator holds maximum priority between P and S?",
+            "hi": "दिया गया कथन: P ≥ Q = R > S। P और S के बीच किस ऑपरेटर को उच्चतम प्राथमिकता मिलती है?"
+          },
+          "options": {
+            "en": [
+              "≥",
+              "≤",
+              ">",
+              "="
+            ],
+            "hi": [
+              "≥",
+              "≤",
+              ">",
+              "="
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "Strict inequality '>' holds highest priority over '≥' and '='. Therefore, P > S holds.",
+            "hi": "सख्त असमानता '>' को '≥' और '=' पर उच्चतम प्राथमिकता मिलती है। इसलिए, P > S लागू होता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "When a person faces North in a linear seating arrangement, which side represents their left?",
+            "hi": "रेखीय व्यवस्था में जब कोई व्यक्ति उत्तर की ओर मुख करता है, तो कौन-सी दिशा उसका बायाँ पक्ष दर्शाती है?"
+          },
+          "options": {
+            "en": [
+              "West",
+              "East",
+              "North",
+              "South"
+            ],
+            "hi": [
+              "पश्चिम",
+              "पूर्व",
+              "उत्तर",
+              "दक्षिण"
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "When facing North, Right corresponds to East and Left corresponds to West.",
+            "hi": "उत्तर की ओर मुख करने पर, दायाँ पूर्व और बायाँ पश्चिम दिशा को दर्शाता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "If a person is facing South in a seating arrangement, moving to their right side means moving towards which cardinal direction?",
+            "hi": "यदि बैठक व्यवस्था में कोई व्यक्ति दक्षिण की ओर मुख करके बैठा है, तो उसके दाईं ओर बढ़ने का अर्थ किस मुख्य दिशा की ओर बढ़ना है?"
+          },
+          "options": {
+            "en": [
+              "East",
+              "North",
+              "West",
+              "South"
+            ],
+            "hi": [
+              "पूर्व",
+              "उत्तर",
+              "पश्चिम",
+              "दक्षिण"
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "When facing South, one's right side points towards the West.",
+            "hi": "दक्षिण की ओर मुख करने पर, व्यक्ति का दायाँ पक्ष पश्चिम दिशा की ओर होता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Statements: Some cats are dogs. No dog is an elephant. Conclusions: I. Some dogs are cats. II. No elephant is a dog.",
+            "hi": "कथन: कुछ बिल्लियाँ कुत्ते हैं। कोई कुत्ता हाथी नहीं है। निष्कर्ष: I. कुछ कुत्ते बिल्लियाँ हैं। II. कोई हाथी कुत्ता नहीं है।"
+          },
+          "options": {
+            "en": [
+              "Both I and II follow",
+              "Neither I nor II follows",
+              "Only I follows",
+              "Only II follows"
+            ],
+            "hi": [
+              "I और II दोनों अनुसरण करते हैं",
+              "न तो I और न ही II अनुसरण करता है",
+              "केवल I अनुसरण करता है",
+              "केवल II अनुसरण करता है"
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "Some cats are dogs implies Some dogs are cats (I follows). No dog is an elephant implies No elephant is a dog (II follows, standard conversion).",
+            "hi": "कुछ बिल्लियाँ कुत्ते हैं का तात्पर्य है कुछ कुत्ते बिल्लियाँ हैं (I अनुसरण करता है)। कोई कुत्ता हाथी नहीं है का अर्थ है कोई हाथी कुत्ता नहीं है (II अनुसरण करता है)।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Given expression: 6 > 8 ≥ 9 = 10 ≥ 11. Which conclusion is definitely TRUE based on Inequality rules?",
+            "hi": "दिया गया व्यंजक: 6 > 8 ≥ 9 = 10 ≥ 11। असमानता (Inequality) नियमों के आधार पर कौन सा निष्कर्ष निश्चित रूप से सत्य है?"
+          },
+          "options": {
+            "en": [
+              "8 = 11",
+              "6 > 11",
+              "8 > 11",
+              "6 ≥ 11"
+            ],
+            "hi": [
+              "8 = 11",
+              "6 > 11",
+              "8 > 11",
+              "6 ≥ 11"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "From 6 > 8 ≥ 9 = 10 ≥ 11, the strict '>' between 6 and 8 dominates, making 6 > 11 TRUE. For 8 and 11, 8 ≥ 11 holds, not 8 > 11.",
+            "hi": "6 > 8 ≥ 9 = 10 ≥ 11 से, 6 और 8 के बीच '>' का प्रतीक प्रभावी होता है, जिससे 6 > 11 सत्य बनता है। 8 और 11 के लिए 8 ≥ 11 लागू होता है, ना कि 8 > 11।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "If statement is A ≥ B ≥ C ≥ D, is conclusion 'A > D' definitely true or false?",
+            "hi": "यदि कथन A ≥ B ≥ C ≥ D है, तो क्या निष्कर्ष 'A > D' निश्चित रूप से सत्य है या असत्य?"
+          },
+          "options": {
+            "en": [
+              "Cannot be determined",
+              "False (Only A ≥ D is true)",
+              "None of these",
+              "Definitely True"
+            ],
+            "hi": [
+              "निर्धारित नहीं किया जा सकता",
+              "गलत (केवल A ≥ D सत्य है)",
+              "इनमें से कोई नहीं",
+              "निश्चित रूप से सत्य"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Since there is no strict '>' sign present anywhere in the path, A ≥ D is definitely true, making A > D false on its own.",
+            "hi": "चूंकि पूरे मार्ग में कहीं भी सख्त '>' चिह्न मौजूद नहीं है, इसलिए A ≥ D निश्चित रूप से सत्य है, जिससे अकेले A > D असत्य हो जाता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Statements: A ≤ P > K ≤ D; M ≤ O = K > A; J > D. Conclusions: I. M < D, II. D = M, III. A > D. Which option is correct?",
+            "hi": "कथन: A ≤ P > K ≤ D; M ≤ O = K > A; J > D। निष्कर्ष: I. M < D, II. D = M, III. A > D। कौन सा विकल्प सही है?"
+          },
+          "options": {
+            "en": [
+              "Either conclusion I or II is True",
+              "All conclusions are True",
+              "Both conclusions I and II are True",
+              "Only conclusion III is True"
+            ],
+            "hi": [
+              "या तो निष्कर्ष I या II सत्य है",
+              "सभी निष्कर्ष सत्य हैं",
+              "निष्कर्ष I और II दोनों सत्य हैं",
+              "केवल निष्कर्ष III सत्य है"
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "From statement: M ≤ O = K ≤ D, which means M ≤ D. This gives Either M < D (I) or M = D (II) is true. Conclusion III (A > D) is false.",
+            "hi": "कथन से: M ≤ O = K ≤ D, जिसका अर्थ है M ≤ D। इससे या तो M < D (I) या M = D (II) सत्य होगा। निष्कर्ष III (A > D) गलत है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "If the letters of the word 'SMART' are arranged alphabetically, which letter will be at the middle position?",
+            "hi": "यदि शब्द 'SMART' के अक्षरों को वर्णमाला के क्रम में व्यवस्थित किया जाए, तो कौन-सा अक्षर मध्य स्थान पर होगा?"
+          },
+          "options": {
+            "en": [
+              "R",
+              "S",
+              "M",
+              "A"
+            ],
+            "hi": [
+              "R",
+              "S",
+              "M",
+              "A"
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "Arranging 'SMART' alphabetically: A, M, R, S, T. The middle (3rd) letter is R.",
+            "hi": "'SMART' को वर्णमाला के अनुसार व्यवस्थित करने पर: A, M, R, S, T। मध्य (तीसरा) अक्षर R है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "In a dice, if Position 1 shows faces (5, 1, 6) and Position 2 shows faces (5, 4, 2), which face is opposite to face 1 using the one surface common rule?",
+            "hi": "एक पासे में, यदि स्थिति 1 में फलक (5, 1, 6) और स्थिति 2 में फलक (5, 4, 2) दिखाई देते हैं, तो एक सतह समान नियम (One surface common rule) का उपयोग करके फलक 1 के विपरीत कौन-सा फलक होगा?"
+          },
+          "options": {
+            "en": [
+              "3",
+              "4",
+              "2",
+              "6"
+            ],
+            "hi": [
+              "3",
+              "4",
+              "2",
+              "6"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Starting clockwise from common face 5: Position 1 gives 5 -> 1 -> 6 and Position 2 gives 5 -> 4 -> 2. Faces at the same relative position are opposite, so 1 is opposite to 4.",
+            "hi": "समान फलक 5 से घड़ी की दिशा में चलने पर: स्थिति 1 देती है 5 -> 1 -> 6 और स्थिति 2 देती है 5 -> 4 -> 2। समान स्थिति वाले फलक एक-दूसरे के विपरीत होते हैं, इसलिए 1 का विपरीत 4 है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "How many pairs of digits are there in the number 61823954 that have as many numbers between them as in the series of natural numbers both in backward and forward direction?",
+            "hi": "संख्या 61823954 में अंकों के ऐसे कितने जोड़े हैं, जिनके बीच आगे और पीछे दोनों दिशाओं में उतने ही अंक हैं जितने कि प्राकृतिक संख्या श्रृंखला में होते हैं?"
+          },
+          "options": {
+            "en": [
+              "One",
+              "Three",
+              "Two",
+              "Five"
+            ],
+            "hi": [
+              "एक",
+              "तीन",
+              "दो",
+              "पाँच"
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "Forward: (6,8), (2,3), (2,5), (3,5). Backward: (4,5). Total pairs = 4 + 1 = 5.",
+            "hi": "आगे की दिशा में: (6,8), (2,3), (2,5), (3,5)। पीछे की दिशा में: (4,5)। कुल जोड़े = 4 + 1 = 5।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "If no relation is defined between 'Pencil' and 'Sharpener' in a Syllogism statement, what is true regarding possibilities between them?",
+            "hi": "यदि न्याय निगमन (Syllogism) कथन में 'पेंसिल' और 'शार्पनर' के बीच कोई संबंध परिभाषित नहीं है, तो उनके बीच की संभावनाओं के बारे में क्या सत्य है?"
+          },
+          "options": {
+            "en": [
+              "All possibilities between Pencil and Sharpener will be true",
+              "All negative definite statements are true",
+              "Only definite conclusions are true",
+              "No possibility can be true"
+            ],
+            "hi": [
+              "पेंसिल और शार्पनर के बीच सभी संभावनाएं सत्य होंगी",
+              "सभी नकारात्मक निश्चित कथन सत्य होते हैं",
+              "केवल निश्चित निष्कर्ष सत्य होते हैं",
+              "कोई भी संभावना सत्य नहीं हो सकती"
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "When no direct or indirect relation is defined between two elements, all possibility conclusions between them hold true.",
+            "hi": "जब दो तत्वों के बीच कोई सीधा या अप्रत्यक्ष संबंध परिभाषित नहीं होता है, तो उनके बीच सभी संभावना निष्कर्ष सत्य होते हैं।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Based on the coding logic [Symbol + Number of letters + Last letter], how would 'GARDEN' be coded if its designated symbol is '@'?",
+            "hi": "कोडिंग तर्क [प्रतीक + अक्षरों की संख्या + अंतिम अक्षर] के आधार पर, यदि 'GARDEN' का निर्दिष्ट प्रतीक '@' है, तो इसे कैसे कोडित किया जाएगा?"
+          },
+          "options": {
+            "en": [
+              "@5N",
+              "#6N",
+              "@6G",
+              "@6N"
+            ],
+            "hi": [
+              "@5N",
+              "#6N",
+              "@6G",
+              "@6N"
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "GARDEN has 6 letters, last letter is N, symbol is '@'. Thus, code = @6N.",
+            "hi": "GARDEN में 6 अक्षर हैं, अंतिम अक्षर N है, प्रतीक '@' है। अतः, कूट = @6N।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Find the option that best completes the analogy: AG : IO :: CM : ?",
+            "hi": "वह विकल्प चुनें जो सादृश्यता (analogy) को पूरा करता है: AG : IO :: CM : ?"
+          },
+          "options": {
+            "en": [
+              "LV",
+              "KS",
+              "JV",
+              "KU"
+            ],
+            "hi": [
+              "LV",
+              "KS",
+              "JV",
+              "KU"
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "A (+8) = I, G (+8) = O. Applying same pattern: C (+8) = K, M (+8) = U. Thus, CM : KU.",
+            "hi": "A (+8) = I, G (+8) = O। वही पैटर्न लागू करने पर: C (+8) = K, M (+8) = U। अतः, CM : KU।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "In the series 11, 13, 17, 19, 23, 25, 29, which number is the odd one out?",
+            "hi": "श्रृंखला 11, 13, 17, 19, 23, 25, 29 में कौन-सी संख्या विषम है?"
+          },
+          "options": {
+            "en": [
+              "29",
+              "25",
+              "23",
+              "17"
+            ],
+            "hi": [
+              "29",
+              "25",
+              "23",
+              "17"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "25 is a composite number (5×5), whereas all other numbers in the sequence are prime numbers.",
+            "hi": "25 एक भाज्य संख्या (5×5) है, जबकि श्रृंखला की अन्य सभी संख्याएँ अभाज्य संख्याएँ हैं।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Pointing to a man, a woman said, \"His mother is the only daughter of my father.\" How is the man related to the woman?",
+            "hi": "एक आदमी की ओर इशारा करते हुए एक महिला ने कहा, \"उसकी माँ मेरे पिता की इकलौती बेटी है।\" वह आदमी महिला से किस प्रकार संबंधित है?"
+          },
+          "options": {
+            "en": [
+              "Son",
+              "Uncle",
+              "Brother",
+              "Father"
+            ],
+            "hi": [
+              "बेटा",
+              "चाचा/मामा",
+              "भाई",
+              "पिता"
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "The only daughter of woman's father is the woman herself. So the man's mother is the woman herself. Thus, the man is her son.",
+            "hi": "महिला के पिता की इकलौती बेटी वह महिला स्वयं है। इसलिए उस आदमी की माँ वह महिला स्वयं है। अतः वह आदमी उसका बेटा है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "If 'A + B' means 'A is the brother of B', and 'A − B' means 'A is the sister of B', then what does 'P + Q − R' mean?",
+            "hi": "यदि 'A + B' का अर्थ 'A, B का भाई है', और 'A − B' का अर्थ 'A, B की बहन है', तो 'P + Q − R' का क्या अर्थ है?"
+          },
+          "options": {
+            "en": [
+              "P is the brother of R",
+              "P is the sister of R",
+              "P is the father of R",
+              "P is the son of R"
+            ],
+            "hi": [
+              "P, R का भाई है",
+              "P, R की बहन है",
+              "P, R का पिता है",
+              "P, R का बेटा है"
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "P + Q means P is brother of Q (+ male). Q − R means Q is sister of R (- female). Therefore, P and Q are siblings, making P the brother of R.",
+            "hi": "P + Q का अर्थ है P, Q का भाई है। Q − R का अर्थ है Q, R की बहन है। इसलिए P, R का भाई है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "In the sentence coding: 'lo by er' = 'moon shine brightly' and 'pol by lus ria' = 'house are brightly lit', what is the code for 'brightly'?",
+            "hi": "वाक्य कोडिंग में: 'lo by er' = 'moon shine brightly' और 'pol by lus ria' = 'house are brightly lit', 'brightly' के लिए कोड क्या है?"
+          },
+          "options": {
+            "en": [
+              "lo",
+              "lus",
+              "by",
+              "er"
+            ],
+            "hi": [
+              "lo",
+              "lus",
+              "by",
+              "er"
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "'brightly' is the common word and 'by' is the common code element in both sentences.",
+            "hi": "दोनों वाक्यों में 'brightly' समान शब्द है और 'by' समान कोड तत्व है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "In the pattern 2, 3, 6, 15, 45, 157.5, 630, what multiplier is applied to 45 to get 157.5?",
+            "hi": "श्रृंखला 2, 3, 6, 15, 45, 157.5, 630 में 45 को 157.5 प्राप्त करने के लिए किस गुणक से गुणा किया जाता है?"
+          },
+          "options": {
+            "en": [
+              "2.5",
+              "3.0",
+              "3.5",
+              "4.0"
+            ],
+            "hi": [
+              "2.5",
+              "3.0",
+              "3.5",
+              "4.0"
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "The multipliers increase by 0.5 at each step: *1.5, *2, *2.5, *3, *3.5. So, 45 × 3.5 = 157.5.",
+            "hi": "गुणक प्रत्येक चरण में 0.5 से बढ़ते हैं: *1.5, *2, *2.5, *3, *3.5। अतः, 45 × 3.5 = 157.5।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Find the missing number in the series: 4, 8, 16, 32, 64, ?",
+            "hi": "श्रृंखला में लुप्त संख्या ज्ञात कीजिए: 4, 8, 16, 32, 64, ?"
+          },
+          "options": {
+            "en": [
+              "128",
+              "256",
+              "112",
+              "96"
+            ],
+            "hi": [
+              "128",
+              "256",
+              "112",
+              "96"
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "Each term is multiplied by 2. Next term = 64 × 2 = 128.",
+            "hi": "प्रत्येक पद को 2 से गुणा किया जाता है। अगला पद = 64 × 2 = 128।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "In Syllogism, if no possibility word is present in a conclusion, how should the conclusion be evaluated?",
+            "hi": "न्याय निगमन (Syllogism) में, यदि किसी निष्कर्ष में संभावना (possibility) शब्द मौजूद नहीं है, तो निष्कर्ष का मूल्यांकन कैसे किया जाना चाहिए?"
+          },
+          "options": {
+            "en": [
+              "Treat it automatically as a possibility",
+              "Always mark it as incorrect",
+              "Evaluate it as a definite conclusion (must hold in all possible diagrams)",
+              "Ignore the conclusion"
+            ],
+            "hi": [
+              "इसे स्वचालित रूप से एक संभावना मानें",
+              "इसे हमेशा गलत घोषित करें",
+              "इसे एक निश्चित निष्कर्ष के रूप में मूल्यांकित करें (सभी संभावित आरेखों में लागू होना चाहिए)",
+              "निष्कर्ष को नज़रअंदाज़ करें"
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "When 'possibility' is not mentioned, check for definite truth across all valid Venn diagrams; if it fails in even one diagram, it is incorrect.",
+            "hi": "जब 'संभावना' का उल्लेख नहीं किया गया हो, तो सभी वैध वेन आरेखों में निश्चित सत्यता की जाँच करें; यदि यह एक भी आरेख में विफल होता है, तो यह गलत है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "In the sentence coding: 'lo by er' = 'moon shine brightly' and 'po puke er ron' = 'light come from moon', what is the specific code for the word 'moon'?",
+            "hi": "वाक्य कोडिंग में: 'lo by er' = 'moon shine brightly' और 'po puke er ron' = 'light come from moon', शब्द 'moon' के लिए विशिष्ट कोड क्या है?"
+          },
+          "options": {
+            "en": [
+              "er",
+              "ron",
+              "by",
+              "lo"
+            ],
+            "hi": [
+              "er",
+              "ron",
+              "by",
+              "lo"
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "The common word in both sentences is 'moon', and the common code in both code sets is 'er'.",
+            "hi": "दोनों वाक्यों में समान शब्द 'moon' है, और दोनों कोड सेट में समान कोड 'er' है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "How many digits are there in the backward counting from 9 to 1 inclusive?",
+            "hi": "9 से 1 तक समावेशी (inclusive) उल्टी गिनती में कुल कितने अंक होते हैं?"
+          },
+          "options": {
+            "en": [
+              "10",
+              "8",
+              "9",
+              "7"
+            ],
+            "hi": [
+              "10",
+              "8",
+              "9",
+              "7"
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "Counting from 9 down to 1: 9, 8, 7, 6, 5, 4, 3, 2, 1 gives 9 digits.",
+            "hi": "9 से 1 तक गिनती: 9, 8, 7, 6, 5, 4, 3, 2, 1 में कुल 9 अंक हैं।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "What is the fundamental rule regarding opposite faces on a standard dice?",
+            "hi": "मानक या सामान्य पासे पर विपरीत फलकों के संबंध में मूल नियम क्या है?"
+          },
+          "options": {
+            "en": [
+              "Opposite faces always sum to 10",
+              "Opposite faces are always adjacent",
+              "Opposite faces never appear together",
+              "Opposite faces always appear together"
+            ],
+            "hi": [
+              "विपरीत फलकों का योग हमेशा 10 होता है",
+              "विपरीत फलक हमेशा आसन्न (adjacent) होते हैं",
+              "विपरीत फलक कभी भी एक साथ दिखाई नहीं देते हैं",
+              "विपरित फलक हमेशा एक साथ दिखाई देते हैं"
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "The basic rule of dice is that opposite faces can never appear together in any single view.",
+            "hi": "पासे का मूल नियम यह है कि विपरीत फलक किसी भी एक दृश्य में कभी भी एक साथ दिखाई नहीं दे सकते हैं।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "How is a brother's daughter related to a person?",
+            "hi": "भाई की बेटी किसी व्यक्ति से किस प्रकार संबंधित होती है?"
+          },
+          "options": {
+            "en": [
+              "Sister",
+              "Cousin",
+              "Bhanji",
+              "Niece (भतीजी)"
+            ],
+            "hi": [
+              "बहन",
+              "चचेरी बहन",
+              "भांजी",
+              "भतीजी"
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "A brother's daughter is called a Niece (भतीजी), whereas a sister's daughter is called Bhanji (भांजी).",
+            "hi": "भाई की बेटी को भतीजी (Niece) कहा जाता है, जबकि बहन की बेटी को भांजी कहा जाता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "In a certain code language: 'lo by er' means 'moon shine brightly', 'po puke er ron' means 'light come from moon', 'pol by lus ria' means 'house are brightly lit', 'us lus bp po lq' means 'lit lamp bring illusion light'. Code 'lo puke pol by' is for which sentence?",
+            "hi": "एक निश्चित कूट भाषा में: 'lo by er' का अर्थ 'moon shine brightly', 'po puke er ron' का अर्थ 'light come from moon', 'pol by lus ria' का अर्थ 'house are brightly lit', 'us lus bp po lq' का अर्थ 'lit lamp bring illusion light' है। 'lo puke pol by' कोड किस वाक्य के लिए है?"
+          },
+          "options": {
+            "en": [
+              "Houses illusion come brightly",
+              "Shine come house brightly",
+              "Shine lamp come brightly",
+              "House lit shine brightly"
+            ],
+            "hi": [
+              "Houses illusion come brightly",
+              "Shine come house brightly",
+              "Shine lamp come brightly",
+              "House lit shine brightly"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "lo = shine, puke = come, pol = house, by = brightly. Thus, 'lo puke pol by' represents 'Shine come house brightly'.",
+            "hi": "lo = shine, puke = come, pol = house, by = brightly। अतः, 'lo puke pol by' का अर्थ 'Shine come house brightly' है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "In Hindi blood relation terminology, what is a sister's son called?",
+            "hi": "रक्त संबंध में बहन के बेटे को क्या कहा जाता है?"
+          },
+          "options": {
+            "en": [
+              "Nephew (भतीजा)",
+              "Bhanja (भांजा)",
+              "Cousin",
+              "Brother-in-law"
+            ],
+            "hi": [
+              "भतीजा",
+              "भांजा",
+              "चचेरा भाई",
+              "जीजा/साला"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Brother's son is Nephew (भतीजा), whereas Sister's son is specifically called Bhanja (भांजा).",
+            "hi": "भाई के बेटे को भतीजा कहते हैं, जबकि बहन के बेटे को भांजा कहते हैं।"
+          },
+          "pyq": ""
+        }
+      ]
+    }
+  ],
+  "_h": 970,
+  "_x": 80,
+  "_y": 525,
+  "_realH": 47,
+  "_realW": 244
+}
