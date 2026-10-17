@@ -4940,7 +4940,8 @@ function closeProgressDashboard() {
 
 async function openProgressDashboard(filterState = {}, options = {}) {
   if (!APP_CONFIG.features.studyDashboard) return;
-  closeProgressDashboard();
+  const existingOverlay = document.getElementById("studyDashboardOverlay");
+  const existingModal = document.getElementById("studyDashboardModal");
   const progress = await loadStudyProgress();
   const selectedDate = filterState.date || localDateKey();
   const progressDate = filterState.progressDate || localDateKey();
@@ -5021,27 +5022,22 @@ async function openProgressDashboard(filterState = {}, options = {}) {
     </div>
   `).join("") || `<div class="study-empty">Your mistake notebook is empty.</div>`;
 
-  const overlay = document.createElement("div");
-  overlay.id = "studyDashboardOverlay";
-  overlay.className = "study-dashboard-overlay";
-  overlay.onclick = event => {
-    if (event.target === overlay) closeProgressDashboard();
-  };
-  document.body.appendChild(overlay);
+  const overlay = existingOverlay || document.createElement("div");
+  if (!existingOverlay) {
+    overlay.id = "studyDashboardOverlay";
+    overlay.className = "study-dashboard-overlay";
+    overlay.onclick = event => {
+      if (event.target === overlay) closeProgressDashboard();
+    };
+    document.body.appendChild(overlay);
+  }
 
-  const modal = document.createElement("div");
-  modal.id = "studyDashboardModal";
-  modal.className = `study-dashboard-modal${options.skipAnimation ? " no-animation" : ""}`;
-  modal.innerHTML = `
-    <div class="study-dashboard-header">
-      <div><span class="study-section-kicker">Learning analytics</span><h2>Progress Dashboard</h2><p>Track performance, weak subjects, and scheduled revision.</p></div>
-      <div class="study-dashboard-actions">
-        <button type="button" data-dashboard-export title="Export dashboard data">📤 Export JSON</button>
-        <label class="import-btn" title="Import dashboard data">📥 Import JSON<input type="file" accept=".json,application/json" data-dashboard-import hidden></label>
-        <button class="study-close-btn" data-action="close" title="Close">✖</button>
-      </div>
-    </div>
-    <div class="study-dashboard-content">
+  const modal = existingModal || document.createElement("div");
+  if (!existingModal) {
+    modal.id = "studyDashboardModal";
+    modal.className = `study-dashboard-modal${options.skipAnimation ? " no-animation" : ""}`;
+  }
+  const dashboardContentMarkup = `
     <div class="study-stat-grid">
       <div><strong>${progress.attempts.length}</strong><span>Attempts</span></div>
       <div><strong>${accuracy}%</strong><span>Accuracy</span></div>
@@ -5098,8 +5094,26 @@ async function openProgressDashboard(filterState = {}, options = {}) {
       </div>
       ${reviewRows}
     </section>
-    </div>
   `;
+  if (existingModal) {
+    const content = modal.querySelector(".study-dashboard-content");
+    const scrollTop = content.scrollTop;
+    content.innerHTML = dashboardContentMarkup;
+    content.scrollTop = scrollTop;
+  } else {
+    modal.innerHTML = `
+      <div class="study-dashboard-header">
+        <div><span class="study-section-kicker">Learning analytics</span><h2>Progress Dashboard</h2><p>Track performance, weak subjects, and scheduled revision.</p></div>
+        <div class="study-dashboard-actions">
+          <button type="button" data-dashboard-export title="Export dashboard data">📤 Export JSON</button>
+          <label class="import-btn" title="Import dashboard data">📥 Import JSON<input type="file" accept=".json,application/json" data-dashboard-import hidden></label>
+          <button class="study-close-btn" data-action="close" title="Close">✖</button>
+        </div>
+      </div>
+      <div class="study-dashboard-content">${dashboardContentMarkup}</div>
+    `;
+    document.body.appendChild(modal);
+  }
   modal.onclick = async event => {
     const button = event.target.closest("[data-action]");
     const todoButton = event.target.closest("[data-todo-action]");
@@ -5152,7 +5166,6 @@ async function openProgressDashboard(filterState = {}, options = {}) {
     }
     openProgressDashboard();
   };
-  document.body.appendChild(modal);
   modal.querySelector("[data-dashboard-export]").onclick = exportStudyDashboard;
   modal.querySelector("[data-dashboard-import]").onchange = importStudyDashboard;
   const selectAll = modal.querySelector("[data-review-select-all]");
