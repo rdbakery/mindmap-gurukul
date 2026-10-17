@@ -54,6 +54,18 @@ const safeName = n => {
   const cleaned = String(n || "mindmap").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
   return cleaned || "export";
 };
+const istFilenameTimestamp = (date = new Date()) => {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(date).map(({ type, value }) => [type, value]));
+  return `${parts.day}-${parts.month}-${parts.year}_${parts.hour}-${parts.minute}_IST`;
+};
 
 function resetQuizState() {
   quizMode = false;
@@ -2291,7 +2303,7 @@ function exportJSON(){
 
   const hasQuiz = hasAnyNodeQuiz(exportData);
 
-  const filenameBase = safeName(currentMap.text) || 'mindmap';
+  const filenameBase = `${safeName(currentMap.text)}_${istFilenameTimestamp()}`;
   const filename = hasQuiz ? `${filenameBase}_with_quiz.json` : `${filenameBase}.json`;
 
   const b=new Blob([JSON.stringify(exportData,null,2)],{type:"application/json"});
@@ -2604,6 +2616,7 @@ async function importTestData(data, fileName = ""){
 
 function exportPNG() {
   const SCALE = 2;
+  const filenameBase = `${safeName(currentMap.text)}_${istFilenameTimestamp()}`;
 
   const fullHeight = Math.max(
     canvas.scrollHeight,
@@ -2629,7 +2642,7 @@ function exportPNG() {
   }).then(c => {
     const a = document.createElement("a");
     a.href = c.toDataURL("image/png");
-    a.download = `${safeName(currentMap.text)}.png`;
+    a.download = `${filenameBase}.png`;
     a.click();
   });
 }
@@ -2637,6 +2650,7 @@ function exportPNG() {
 
 
 function exportPDF() {
+  const filenameBase = `${safeName(currentMap.text)}_${istFilenameTimestamp()}`;
   html2canvas(canvas, {
     backgroundColor: "#ffffff",
     scale: 1.5,        // keep reasonable
@@ -2691,7 +2705,7 @@ function exportPDF() {
       y += tileHeight;
     }
 
-    pdf.save(`${safeName(currentMap.text)}.pdf`);
+    pdf.save(`${filenameBase}.pdf`);
   });
 }
 
