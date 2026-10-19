@@ -1,0 +1,3814 @@
+{
+  "id": "eov3x39q697",
+  "text": "3. English",
+  "collapsed": false,
+  "children": [
+    {
+      "id": "ulwmpas29fn",
+      "text": "Active ⬌ Passive Voice",
+      "collapsed": true,
+      "important": false,
+      "note": "ACTIVE ↔ PASSIVE VOICE\n│\n├── PRESENT\n│   │\n│   ├── Simple\n│   │   Active   → Sub + V1(s/es) + Obj\n│   │              She writes a letter\n│   │   Passive  → Obj + is/am/are + V3 + by + Sub\n│   │              A letter is written by her\n│   │\n│   ├── Continuous\n│   │   Active   → Sub + is/am/are + V1+ing + Obj\n│   │              He is playing cricket\n│   │   Passive  → Obj + is/am/are + being + V3 + by + Sub\n│   │              Cricket is being played by him\n│   │\n│   ├── Perfect\n│   │   Active   → Sub + has/have + V3 + Obj\n│   │              They have completed the work\n│   │   Passive  → Obj + has/have + been + V3 + by + Sub\n│   │              The work has been completed by them\n│   │\n│   └── Perfect Continuous ❌\n│       She has been studying for 2 hours\n│       (No Passive possible)\n│\n├── PAST\n│   │\n│   ├── Simple\n│   │   Active   → Sub + V2 + Obj\n│   │              He wrote a letter\n│   │   Passive  → Obj + was/were + V3 + by + Sub\n│   │              A letter was written by him\n│   │\n│   ├── Continuous\n│   │   Active   → Sub + was/were + V1+ing + Obj\n│   │              She was reading a book\n│   │   Passive  → Obj + was/were + being + V3 + by + Sub\n│   │              A book was being read by her\n│   │\n│   ├── Perfect\n│   │   Active   → Sub + had + V3 + Obj\n│   │              They had finished the task\n│   │   Passive  → Obj + had + been + V3 + by + Sub\n│   │              The task had been finished by them\n│   │\n│   └── Perfect Continuous ❌\n│       He had been working for 2 hours\n│       (No Passive possible)\n│\n├── FUTURE\n│   │\n│   ├── Simple\n│   │   Active   → Sub + will/shall + V1 + Obj\n│   │              They will visit the museum\n│   │   Passive  → Obj + will/shall + be + V3 + by + Sub\n│   │              The museum will be visited by them\n│   │\n│   ├── Continuous ❌\n│   │   She will be cooking dinner\n│   │   (No Passive possible)\n│   │\n│   ├── Perfect\n│   │   Active   → Sub + will/shall + have + V3 + Obj\n│   │              He will have completed the work\n│   │   Passive  → Obj + will/shall + have + been + V3 + by + Sub\n│   │              The work will have been completed by him\n│   │\n│   └── Perfect Continuous ❌\n│       They will have been traveling\n│       (No Passive possible)\n│\n└── RULE\n    ├── Object → Subject\n    ├── Use V3 (Past Participle)\n    ├── Add helping verb (is/am/are/was/were/been)\n    └── by + subject (optional sometimes)",
+      "youtube": "",
+      "children": [],
+      "_h": 47,
+      "_x": 432,
+      "_y": 63.5,
+      "_realH": 47,
+      "_realW": 246
+    },
+    {
+      "id": "h5whyw2ojhm",
+      "text": "Direct → Indirect",
+      "collapsed": true,
+      "important": false,
+      "note": "NARRATION (DIRECT → INDIRECT)\n│\n├── 1. STRUCTURE\n│   ├── Reporting Verb → He said\n│   ├── Quoted Speech → \"I am fine\"\n│   └── Indirect → He said that he was fine\n│\n├── 2. TENSE CHANGE (Only if Reporting Verb is Past)\n│   │\n│   ├── Present → Past\n│   │   \"I am happy\" → was happy\n│   │\n│   ├── Present Continuous → Past Continuous\n│   │   \"I am playing\" → was playing\n│   │\n│   ├── Present Perfect → Past Perfect\n│   │   \"I have done\" → had done\n│   │\n│   ├── Simple Past → Past Perfect\n│   │   \"I went\" → had gone\n│   │\n│   ├── Past Perfect → No Change\n│   │   \"I had finished\" → had finished\n│   │\n│   └── Future (will) → would\n│       \"I will go\" → would go\n│\n├── 3. PRONOUN CHANGE\n│   │\n│   ├── I → He/She\n│   ├── You → I/He/She/They\n│   ├── We → They\n│   ├── My → His/Her\n│   └── Our → Their\n│\n│   \"I love my dog\"\n│   → He said that he loved his dog\n│\n├── 4. TIME / PLACE CHANGE\n│   │\n│   ├── Today → That day\n│   ├── Tomorrow → The next day\n│   ├── Yesterday → The previous day\n│   ├── Now → Then\n│   ├── Here → There\n│   └── This → That\n│\n│   \"I will go tomorrow\"\n│   → He said that he would go the next day\n│\n├── 5. SENTENCE TYPES (MOST IMPORTANT)\n│   │\n│   ├── (A) ASSERTIVE (STATEMENTS)\n│   │   ├── said → said that\n│   │   └── Example:\n│   │       \"I am happy\"\n│   │       → He said that he was happy\n│   │\n│   ├── (B) NEGATIVE STATEMENTS\n│   │   ├── Keep \"not\"\n│   │   └── Example:\n│   │       \"I do not like tea\"\n│   │       → She said that she did not like tea\n│   │\n│   ├── (C) INTERROGATIVE (QUESTIONS)\n│   │   │\n│   │   ├── YES/NO\n│   │   │   ├── Use if / whether\n│   │   │   └── Remove question format\n│   │   │\n│   │   │   \"Do you play?\"\n│   │   │   → He asked if I played\n│   │   │\n│   │   ├── WH- QUESTIONS\n│   │   │   ├── Keep WH word\n│   │   │   └── Statement form\n│   │   │\n│   │   │   \"Where are you going?\"\n│   │   │   → He asked where I was going\n│   │\n│   ├── (D) IMPERATIVE (ORDER / REQUEST / ADVICE)\n│   │   │\n│   │   ├── said to → told / requested / advised / ordered\n│   │   ├── Use → to + V1\n│   │   └── Negative → not to + V1\n│   │\n│   │   ├── Examples:\n│   │   │   \"Sit down\"\n│   │   │   → He told me to sit down\n│   │   │\n│   │   │   \"Please help me\"\n│   │   │   → She requested me to help her\n│   │   │\n│   │   │   \"Take rest\"\n│   │   │   → Doctor advised me to take rest\n│   │\n│   │   ├── NEGATIVE IMPERATIVE \n│   │   │   \"Don't + V1\" → not to + V1\n│   │   │\n│   │   │   \"Don't wear this watch\"\n│   │   │   → He told me not to wear that watch\n│   │   │\n│   │   │   ❌ to not wear\n│   │   │   ❌ that not to\n│   │   │   ✔ not to wear\n│   │\n│   ├── (E) EXCLAMATORY (EMOTION)\n│   │   │\n│   │   ├── Remove \"!\"\n│   │   ├── Use → exclaimed with joy/sorrow/surprise\n│   │   └── Use \"that\"\n│   │\n│   │   ├── Examples:\n│   │   │   \"What a beautiful place!\"\n│   │   │   → He exclaimed that it was a very beautiful place\n│   │   │\n│   │   │   \"Hurrah! We won\"\n│   │   │   → She exclaimed with joy that they had won\n│   │\n│   ├── (F) OPTATIVE (WISH / PRAYER)\n│   │   │\n│   │   ├── Use → wished / prayed\n│   │   └── Use \"that\"\n│   │\n│   │   ├── Examples:\n│   │   │   \"May you succeed\"\n│   │   │   → He wished that I might succeed\n│   │   │\n│   │   │   \"God bless you\"\n│   │   │   → She prayed that God might bless me\n│\n├── 6. PRONOUN CASE\n│   │\n│   ├── 1st → I, We → me, us\n│   ├── 2nd → You → you\n│   └── 3rd → He/She/They → him/her/them\n│\n└── 7. COMMON RULES\n    ├── Remove quotes (\" \")\n    ├── Use connectors → that / if / WH\n    ├── Change pronoun\n    ├── Change tense (if needed)\n    └── Change time/place words",
+      "youtube": "",
+      "children": [
+        {
+          "id": "pkidof4uj0k",
+          "text": "Direct speech",
+          "collapsed": true,
+          "important": false,
+          "note": "Exact words are written inside quotation marks.\nExample: He said, \"I am happy.\"",
+          "youtube": "",
+          "examHistory": [],
+          "children": [
+            {
+              "id": "8qzkz9o44pt",
+              "text": "if/whether",
+              "collapsed": true,
+              "important": false,
+              "note": "Tag:\nEnglish → Direct & Indirect Speech\n\nQuestion:\nA sentence is provided in direct speech. From the four given options, choose the one that most accurately conveys the sentence in its corresponding indirect speech.\n\nDirect Speech:\nHe asked me, \"Have you done your homework?\"\n\nप्रत्यक्ष कथन:\nउसने मुझसे पूछा, \"क्या तुमने अपना गृहकार्य कर लिया है?\"\n\nOptions:\nA) He asked me if I had done my homework.\nB) He asked me have I done my homework.\nC) He asked me whether I have done my homework.\nD) He asked me whether had I done my homework.\n\nAnswer:\nA) He asked me if I had done my homework.\n\nShortcut:\nYes/No Question → asked + if/whether + Subject + had + V3",
+              "youtube": "",
+              "viewMap": "",
+              "examHistory": [
+                {
+                  "exam": "CGL",
+                  "year": "2025"
+                }
+              ],
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "mgxpddc00sh",
+          "text": "Indirect speech",
+          "collapsed": true,
+          "important": false,
+          "note": "The same idea is reported without quotation marks.\nExample: He said that he was happy.",
+          "youtube": "",
+          "examHistory": [],
+          "children": [
+            {
+              "id": "zfzjt1lz4q",
+              "text": "would → will",
+              "collapsed": true,
+              "important": false,
+              "note": "Tag:\nEnglish → Direct & Indirect Speech\n\nQuestion:\nA sentence is provided in indirect speech. From the four given options, choose the one that most accurately conveys the sentence in its corresponding direct speech.\n\nIndirect Speech:\nHe said that he would join the meeting after lunch.\n\nOptions:\nA) \"I will join the meeting after lunch,\" he said.\nB) \"I would join the meeting after lunch,\" he said.\nC) \"I shall join the meeting after lunch,\" he said.\nD) \"I can join the meeting after lunch,\" he said.\n\nAnswer:\nA) \"I will join the meeting after lunch,\" he said.\n\nShortcut:\nwould → will (Direct Speech)",
+              "youtube": "",
+              "viewMap": "",
+              "examHistory": [],
+              "children": []
+            }
+          ]
+        }
+      ],
+      "_h": 47,
+      "_x": 432,
+      "_y": 134.5,
+      "_realH": 47,
+      "_realW": 200
+    },
+    {
+      "id": "1hofxd18ydy",
+      "text": "Gerund vs Infinitive vs Causative",
+      "collapsed": true,
+      "important": false,
+      "note": "GERUND vs INFINITIVE vs CAUSATIVE\n│\n├── GERUND (V + ing)\n│\n│   ├── Use\n│   │   ├── Habit / Experience\n│   │   ├── Enjoyment\n│   │   ├── Real or completed action\n│   │   └── After prepositions\n│   │\n│   ├── Structure\n│   │   └── Verb + ing\n│   │\n│   ├── Important Rule\n│   │   └── After preposition → always V+ing\n│   │\n│   ├── Common Verbs\n│   │   ├── enjoy\n│   │   ├── avoid\n│   │   ├── finish\n│   │   ├── suggest\n│   │   └── keep\n│   │\n│   ├── Examples\n│   │   ├── She is fond of reading.\n│   │   ├── He is good at playing football.\n│   │   └── I enjoy playing cricket.\n│\n├── INFINITIVE (to + V1)\n│\n│   ├── Use\n│   │   ├── Purpose\n│   │   ├── Intention / Decision\n│   │   ├── Future action\n│   │   └── After adjectives\n│   │\n│   ├── Structure\n│   │   └── to + V1\n│   │\n│   ├── Common Verbs\n│   │   ├── want\n│   │   ├── decide\n│   │   ├── plan\n│   │   ├── hope\n│   │   └── promise\n│   │\n│   ├── Examples\n│   │   ├── I am happy to see you.\n│   │   ├── He went to market to buy fruits.\n│   │   └── I want to go home.\n│\n├── CAUSATIVE VERBS\n│\n│   ├── Meaning\n│   │   └── Make or cause someone to do something\n│   │\n│   ├── Bare Infinitive (Without \"to\")\n│   │   ├── Verbs → make, let\n│   │   ├── help → V1 / to + V1\n│   │   ├── Structure → Subject + Verb + Object + V1\n│   │   └── Examples\n│   │       ├── He made me do it.\n│   │       ├── She let me go.\n│   │       └── She helped me (to) complete the work.\n│   │\n│   └── To-Infinitive\n│       ├── Verbs → tell, ask, allow, force, advise\n│       ├── Structure → Subject + Verb + Object + to + V1\n│       └── Examples\n│           ├── He told me to go.\n│           └── The teacher allowed him to enter.\n│\n├── Important Exam Confusions\n│   ├── Stop smoking = quit habit\n│   ├── Stop to smoke = stop another work to smoke\n│   ├── Remember locking = memory of past action\n│   └── Remember to lock = future action reminder\n│\n└── Quick Difference\n    ├── Gerund → Experience / Habit / After preposition\n    ├── Infinitive → Purpose / Plan / Future\n    └── Causative → Make others perform action",
+      "youtube": "",
+      "children": [],
+      "aiQuiz": {
+        "quizName": "3. English - Gerund vs Infinitive vs Causative",
+        "mapName": "3. English",
+        "score": "0/50",
+        "timerSeconds": 600,
+        "quizMode": "submit",
+        "questions": [
+          {
+            "question": {
+              "en": "Select the correct form of the verb to complete the sentence: 'She is looking forward to _______ her old friends at the reunion.'",
+              "hi": "वाक्य को पूरा करने के लिए क्रिया का सही रूप चुनें: 'She is looking forward to _______ her old friends at the reunion.'"
+            },
+            "options": {
+              "en": [
+                "meet",
+                "meeting",
+                "to meet",
+                "met"
+              ],
+              "hi": [
+                "meet",
+                "meeting",
+                "to meet",
+                "met"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "The phrase 'look forward to' is followed by a Gerund (V+ing) because 'to' here functions as a preposition, not part of an infinitive.",
+              "hi": "'look forward to' वाक्यांश के बाद Gerund (V+ing) का प्रयोग होता है क्योंकि यहाँ 'to' एक preposition के रूप में कार्य करता है, न कि infinitive के भाग के रूप में।"
+            },
+            "pyq": "SSC CGL 2021"
+          },
+          {
+            "question": {
+              "en": "Identify the correct sentence using a causative verb:",
+              "hi": "प्रेरणार्थक क्रिया (causative verb) का उपयोग करने वाले सही वाक्य की पहचान करें:"
+            },
+            "options": {
+              "en": [
+                "The teacher made the students to clean the classroom.",
+                "The teacher made the students clean the classroom.",
+                "The teacher made the students cleaning the classroom.",
+                "The teacher made to clean the students the classroom."
+              ],
+              "hi": [
+                "The teacher made the students to clean the classroom.",
+                "The teacher made the students clean the classroom.",
+                "The teacher made the students cleaning the classroom.",
+                "The teacher made to clean the students the classroom."
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "The causative verb 'make' in active voice takes a Bare Infinitive (V1 without 'to'). The structure is: Subject + make + Object + V1.",
+              "hi": "Active voice में causative verb 'make' के साथ Bare Infinitive (बिना 'to' के V1) का प्रयोग होता है। संरचना है: Subject + make + Object + V1।"
+            },
+            "pyq": "SSC CHSL 2020"
+          },
+          {
+            "question": {
+              "en": "Choose the correct option: 'He stopped _______ because he wanted to live a healthy life.'",
+              "hi": "सही विकल्प चुनें: 'He stopped _______ because he wanted to live a healthy life.'"
+            },
+            "options": {
+              "en": [
+                "to smoke",
+                "smoking",
+                "smoke",
+                "to smoking"
+              ],
+              "hi": [
+                "to smoke",
+                "smoking",
+                "smoke",
+                "to smoking"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "'Stop + Gerund (V+ing)' means quitting or stopping a regular habit/action completely. 'Stop + Infinitive (to + V1)' means pausing an action in order to do something else.",
+              "hi": "'Stop + Gerund (V+ing)' का अर्थ आदत या कार्य को पूरी तरह से बंद/छोड़ देना होता है। 'Stop + Infinitive (to + V1)' का अर्थ किसी अन्य कार्य को करने के लिए रुकना होता है।"
+            },
+            "pyq": "SSC CGL 2019"
+          },
+          {
+            "question": {
+              "en": "In the sentence 'He was made _______ the whole document again', which option is correct?",
+              "hi": "वाक्य 'He was made _______ the whole document again' में कौन सा विकल्प सही है?"
+            },
+            "options": {
+              "en": [
+                "rewrite",
+                "to rewrite",
+                "rewriting",
+                "rewritten"
+              ],
+              "hi": [
+                "rewrite",
+                "to rewrite",
+                "rewriting",
+                "rewritten"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "When the causative verb 'make' is used in the Passive Voice, it is followed by a to-infinitive (to + V1).",
+              "hi": "जब causative verb 'make' का प्रयोग Passive Voice में होता है, तो इसके बाद to-infinitive (to + V1) का प्रयोग किया जाता है।"
+            },
+            "pyq": "SSC CGL 2022"
+          },
+          {
+            "question": {
+              "en": "Fill in the blank with the appropriate form: 'The doctor advised him _______ fried food.'",
+              "hi": "उपयुक्त रूप से रिक्त स्थान भरें: 'The doctor advised him _______ fried food.'"
+            },
+            "options": {
+              "en": [
+                "avoiding",
+                "to avoid",
+                "avoid",
+                "to avoiding"
+              ],
+              "hi": [
+                "avoiding",
+                "to avoid",
+                "avoid",
+                "to avoiding"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "Verbs like 'advise', 'tell', 'allow', and 'ask' take the structure: Subject + Verb + Object + to + V1.",
+              "hi": "'advise', 'tell', 'allow', और 'ask' जैसी क्रियाएँ निम्न संरचना लेती हैं: Subject + Verb + Object + to + V1।"
+            },
+            "pyq": "CDS 2021"
+          },
+          {
+            "question": {
+              "en": "Select the option that correctly completes the sentence: 'She is fond of _______ classical music.'",
+              "hi": "सही विकल्प चुनें जो वाक्य को पूरा करता है: 'She is fond of _______ classical music.'"
+            },
+            "options": {
+              "en": [
+                "listen",
+                "to listen",
+                "listening",
+                "listened"
+              ],
+              "hi": [
+                "listen",
+                "to listen",
+                "listening",
+                "listened"
+              ]
+            },
+            "answer": 2,
+            "explanation": {
+              "en": "A verb following a preposition (here, 'of') must always be in the Gerund form (V + ing).",
+              "hi": "Preposition (यहाँ 'of') के बाद आने वाली क्रिया हमेशा Gerund (V + ing) रूप में होनी चाहिए।"
+            },
+            "pyq": "SSC MTS 2020"
+          },
+          {
+            "question": {
+              "en": "Fill in the blank: 'My father let me _______ his car for the weekend trip.'",
+              "hi": "रिक्त स्थान भरें: 'My father let me _______ his car for the weekend trip.'"
+            },
+            "options": {
+              "en": [
+                "to drive",
+                "driving",
+                "drive",
+                "drove"
+              ],
+              "hi": [
+                "to drive",
+                "driving",
+                "drive",
+                "drove"
+              ]
+            },
+            "answer": 2,
+            "explanation": {
+              "en": "The causative verb 'let' is always followed by an object and a Bare Infinitive (V1 without 'to').",
+              "hi": "Causative verb 'let' के बाद हमेशा Object और Bare Infinitive (बिना 'to' के V1) का प्रयोग होता है।"
+            },
+            "pyq": "SSC CPO 2020"
+          },
+          {
+            "question": {
+              "en": "Choose the correct sentence:",
+              "hi": "सही वाक्य चुनें:"
+            },
+            "options": {
+              "en": [
+                "I remembered to lock the door before leaving, so the house was safe.",
+                "I remembered locking the door before leaving, so I went back to lock it.",
+                "I remembered to lock the door yesterday after I arrived at work.",
+                "I remembered lock the door before leaving."
+              ],
+              "hi": [
+                "I remembered to lock the door before leaving, so the house was safe.",
+                "I remembered locking the door before leaving, so I went back to lock it.",
+                "I remembered to lock the door yesterday after I arrived at work.",
+                "I remembered lock the door before leaving."
+              ]
+            },
+            "answer": 0,
+            "explanation": {
+              "en": "'Remember + to + V1' means remembering to perform an action in the future or before doing it. 'Remember + V-ing' refers to having a memory of a past action.",
+              "hi": "'Remember + to + V1' का अर्थ है भविष्य में या करने से पहले किसी कार्य को याद रखना। 'Remember + V-ing' का अर्थ अतीत की किसी घटना की याद होना है।"
+            },
+            "pyq": "NDA 2020"
+          },
+          {
+            "question": {
+              "en": "Fill in the blank: 'He came here with a view to _______ a new business.'",
+              "hi": "रिक्त स्थान भरें: 'He came here with a view to _______ a new business.'"
+            },
+            "options": {
+              "en": [
+                "start",
+                "starting",
+                "to start",
+                "started"
+              ],
+              "hi": [
+                "start",
+                "starting",
+                "to start",
+                "started"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "The phrase 'with a view to' ends in a preposition and is followed by a Gerund (V + ing).",
+              "hi": "'with a view to' वाक्यांश एक preposition पर समाप्त होता है और इसके बाद Gerund (V + ing) आता है।"
+            },
+            "pyq": "SSC CGL 2020"
+          },
+          {
+            "question": {
+              "en": "Identify the option that correctly completes the sentence: 'She helped me _______ the heavy boxes.'",
+              "hi": "वाक्य को सही ढंग से पूरा करने वाले विकल्प की पहचान करें: 'She helped me _______ the heavy boxes.'"
+            },
+            "options": {
+              "en": [
+                "carry",
+                "to carry",
+                "carrying",
+                "Both A and B"
+              ],
+              "hi": [
+                "carry",
+                "to carry",
+                "carrying",
+                "A और B दोनों"
+              ]
+            },
+            "answer": 3,
+            "explanation": {
+              "en": "The verb 'help' can be followed by either a Bare Infinitive (V1) or a To-Infinitive (to + V1). Both 'carry' and 'to carry' are correct.",
+              "hi": "Verb 'help' के बाद Bare Infinitive (V1) या To-Infinitive (to + V1) दोनों का प्रयोग किया जा सकता है। 'carry' और 'to carry' दोनों सही हैं।"
+            },
+            "pyq": "RRB NTPC 2021"
+          },
+          {
+            "question": {
+              "en": "Complete the sentence: 'You should avoid _______ late at night.'",
+              "hi": "वाक्य पूरा करें: 'You should avoid _______ late at night.'"
+            },
+            "options": {
+              "en": [
+                "to eat",
+                "eating",
+                "eat",
+                "eaten"
+              ],
+              "hi": [
+                "to eat",
+                "eating",
+                "eat",
+                "eaten"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "The verb 'avoid' is directly followed by a Gerund (V + ing).",
+              "hi": "Verb 'avoid' के तुरंत बाद Gerund (V + ing) का प्रयोग होता है।"
+            },
+            "pyq": "SSC CHSL 2021"
+          },
+          {
+            "question": {
+              "en": "Which of the following verbs is always followed directly by an Infinitive (to + V1)?",
+              "hi": "निम्नलिखित में से किस क्रिया के बाद सीधे Infinitive (to + V1) का प्रयोग होता है?"
+            },
+            "options": {
+              "en": [
+                "enjoy",
+                "decide",
+                "avoid",
+                "finish"
+              ],
+              "hi": [
+                "enjoy",
+                "decide",
+                "avoid",
+                "finish"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "'Decide' takes an infinitive (e.g., decide to go), whereas 'enjoy', 'avoid', and 'finish' take gerunds.",
+              "hi": "'Decide' के साथ infinitive (जैसे, decide to go) का प्रयोग होता है, जबकि 'enjoy', 'avoid', और 'finish' के साथ gerund का प्रयोग होता है।"
+            },
+            "pyq": ""
+          },
+          {
+            "question": {
+              "en": "Select the correct sentence:",
+              "hi": "सही वाक्य का चयन करें:"
+            },
+            "options": {
+              "en": [
+                "He is used to wake up early in the morning.",
+                "He is used to waking up early in the morning.",
+                "He used to waking up early in the morning.",
+                "He is used to woke up early in the morning."
+              ],
+              "hi": [
+                "He is used to wake up early in the morning.",
+                "He is used to waking up early in the morning.",
+                "He used to waking up early in the morning.",
+                "He is used to woke up early in the morning."
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "'Be + used to' denotes habituation/accustomed state and is followed by a Gerund (V + ing). Simple 'used to' without 'be' denotes past habit and is followed by V1.",
+              "hi": "'Be + used to' आदत/अभ्यस्त होने का बोध कराता है और इसके बाद Gerund (V + ing) आता है। बिना 'be' के केवल 'used to' अतीत की आदत दर्शाता है और इसके बाद V1 आता है।"
+            },
+            "pyq": "SSC CGL 2018"
+          },
+          {
+            "question": {
+              "en": "Choose the sentence that correctly uses the infinitive of purpose:",
+              "hi": "उद्देश्य के infinitive (infinitive of purpose) का सही उपयोग करने वाले वाक्य को चुनें:"
+            },
+            "options": {
+              "en": [
+                "He went to the market for buying vegetables.",
+                "He went to the market to buy vegetables.",
+                "He went to the market for to buy vegetables.",
+                "He went to the market buying vegetables."
+              ],
+              "hi": [
+                "He went to the market for buying vegetables.",
+                "He went to the market to buy vegetables.",
+                "He went to the market for to buy vegetables.",
+                "He went to the market buying vegetables."
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "To express reason or purpose of an action, we use the To-Infinitive (to + V1), not 'for + V-ing'.",
+              "hi": "किसी क्रिया के कारण या उद्देश्य को व्यक्त करने के लिए To-Infinitive (to + V1) का उपयोग किया जाता है, 'for + V-ing' का नहीं।"
+            },
+            "pyq": "CDS 2019"
+          },
+          {
+            "question": {
+              "en": "Fill in the blank: 'The manager got the report _______ by the assistant.'",
+              "hi": "रिक्त स्थान भरें: 'The manager got the report _______ by the assistant.'"
+            },
+            "options": {
+              "en": [
+                "prepare",
+                "to prepare",
+                "prepared",
+                "preparing"
+              ],
+              "hi": [
+                "prepare",
+                "to prepare",
+                "prepared",
+                "preparing"
+              ]
+            },
+            "answer": 2,
+            "explanation": {
+              "en": "When causative 'get' is used in passive sense (get + something + V3), past participle (V3) is used: Subject + get + Object (thing) + V3.",
+              "hi": "जब causative 'get' का प्रयोग passive अर्थ में होता है (get + वस्तु + V3), तो Past Participle (V3) का प्रयोग होता है: Subject + get + Object (वस्तु) + V3।"
+            },
+            "pyq": "SSC CGL 2020"
+          },
+          {
+            "question": {
+              "en": "Complete the sentence: 'Would you mind _______ the window?'",
+              "hi": "वाक्य पूरा करें: 'Would you mind _______ the window?'"
+            },
+            "options": {
+              "en": [
+                "to open",
+                "opening",
+                "open",
+                "opened"
+              ],
+              "hi": [
+                "to open",
+                "opening",
+                "open",
+                "opened"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "The phrase 'Would you mind' is always followed by a Gerund (V + ing).",
+              "hi": "'Would you mind' वाक्यांश के बाद हमेशा Gerund (V + ing) का प्रयोग होता है।"
+            },
+            "pyq": "SSC CHSL 2019"
+          },
+          {
+            "question": {
+              "en": "Fill in the blank: 'They agreed _______ us with the project.'",
+              "hi": "रिक्त स्थान भरें: 'They agreed _______ us with the project.'"
+            },
+            "options": {
+              "en": [
+                "helping",
+                "to help",
+                "help",
+                "helped"
+              ],
+              "hi": [
+                "helping",
+                "to help",
+                "help",
+                "helped"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "The verb 'agree' takes an Infinitive (to + V1) after it.",
+              "hi": "Verb 'agree' के बाद Infinitive (to + V1) का प्रयोग होता है।"
+            },
+            "pyq": ""
+          },
+          {
+            "question": {
+              "en": "Identify the error in the sentence: 'She refused giving him the money despite his repeated requests.'",
+              "hi": "वाक्य में त्रुटि पहचानें: 'She refused giving him the money despite his repeated requests.'"
+            },
+            "options": {
+              "en": [
+                "She refused",
+                "giving him",
+                "the money despite",
+                "his repeated requests"
+              ],
+              "hi": [
+                "She refused",
+                "giving him",
+                "the money despite",
+                "his repeated requests"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "'Refuse' is followed by a To-Infinitive, not a Gerund. It should be 'to give' instead of 'giving'.",
+              "hi": "'Refuse' के बाद To-Infinitive का प्रयोग होता है, Gerund का नहीं। यहाँ 'giving' के स्थान पर 'to give' होना चाहिए।"
+            },
+            "pyq": "SSC CGL 2021"
+          },
+          {
+            "question": {
+              "en": "Fill in the blank: 'He was accused of _______ the documents.'",
+              "hi": "रिक्त स्थान भरें: 'He was accused of _______ the documents.'"
+            },
+            "options": {
+              "en": [
+                "steal",
+                "stealing",
+                "to steal",
+                "stolen"
+              ],
+              "hi": [
+                "steal",
+                "stealing",
+                "to steal",
+                "stolen"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "After prepositions like 'of', the verb must take the Gerund form (V + ing).",
+              "hi": "'of' जैसे preposition के बाद क्रिया हमेशा Gerund (V + ing) रूप में आती है।"
+            },
+            "pyq": "IBPS PO 2020"
+          },
+          {
+            "question": {
+              "en": "Choose the correct option: 'I got him _______ my room.'",
+              "hi": "सही विकल्प चुनें: 'I got him _______ my room.'"
+            },
+            "options": {
+              "en": [
+                "clean",
+                "to clean",
+                "cleaned",
+                "cleaning"
+              ],
+              "hi": [
+                "clean",
+                "to clean",
+                "cleaned",
+                "cleaning"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "When causative 'get' refers to persuading a person to do something, the structure is: Subject + get + Person + to + V1.",
+              "hi": "जब causative 'get' का उपयोग किसी व्यक्ति को कुछ करने के लिए प्रेरित करने हेतु होता है, तो संरचना होती है: Subject + get + Person + to + V1।"
+            },
+            "pyq": "SSC CPO 2019"
+          },
+          {
+            "question": {
+              "en": "Select the sentence where a gerund functions as the subject:",
+              "hi": "वह वाक्य चुनें जहाँ gerund कर्ता (subject) के रूप में कार्य कर रहा है:"
+            },
+            "options": {
+              "en": [
+                "I love swimming in the ocean.",
+                "Swimming is a good form of exercise.",
+                "He went swimming yesterday.",
+                "She is fond of swimming."
+              ],
+              "hi": [
+                "I love swimming in the ocean.",
+                "Swimming is a good form of exercise.",
+                "He went swimming yesterday.",
+                "She is fond of swimming."
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "In 'Swimming is a good form of exercise', 'Swimming' is the Gerund acting as the Subject of the verb 'is'.",
+              "hi": "'Swimming is a good form of exercise' में 'Swimming' क्रिया 'is' के Subject के रूप में कार्य करने वाला Gerund है।"
+            },
+            "pyq": ""
+          },
+          {
+            "question": {
+              "en": "Fill in the blank: 'It is no use _______ over spilt milk.'",
+              "hi": "रिक्त स्थान भरें: 'It is no use _______ over spilt milk.'"
+            },
+            "options": {
+              "en": [
+                "crying",
+                "to cry",
+                "cry",
+                "cried"
+              ],
+              "hi": [
+                "crying",
+                "to cry",
+                "cry",
+                "cried"
+              ]
+            },
+            "answer": 0,
+            "explanation": {
+              "en": "The idiomatic expression 'It is no use' is followed by a Gerund (V + ing).",
+              "hi": "मुहावरेदार अभिव्यक्ति 'It is no use' के बाद Gerund (V + ing) का प्रयोग होता है।"
+            },
+            "pyq": "SSC Stenographer 2020"
+          },
+          {
+            "question": {
+              "en": "Fill in the blank: 'The police officer forced the culprit _______ the truth.'",
+              "hi": "रिक्त स्थान भरें: 'The police officer forced the culprit _______ the truth.'"
+            },
+            "options": {
+              "en": [
+                "speak",
+                "to speak",
+                "speaking",
+                "spoke"
+              ],
+              "hi": [
+                "speak",
+                "to speak",
+                "speaking",
+                "spoke"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "The verb 'force' follows the pattern: Subject + force + Object + to + V1.",
+              "hi": "Verb 'force' का पैटर्न है: Subject + force + Object + to + V1।"
+            },
+            "pyq": ""
+          },
+          {
+            "question": {
+              "en": "Choose the correct sentence regarding 'remember':",
+              "hi": "'remember' के संदर्भ में सही वाक्य का चयन करें:"
+            },
+            "options": {
+              "en": [
+                "I distinctly remember meeting him last year at the seminar.",
+                "I distinctly remember to meet him last year at the seminar.",
+                "I distinctly remember meet him last year at the seminar.",
+                "I distinctly remember met him last year at the seminar."
+              ],
+              "hi": [
+                "I distinctly remember meeting him last year at the seminar.",
+                "I distinctly remember to meet him last year at the seminar.",
+                "I distinctly remember meet him last year at the seminar.",
+                "I distinctly remember met him last year at the seminar."
+              ]
+            },
+            "answer": 0,
+            "explanation": {
+              "en": "'Remember + V-ing' is used when recalling a past action or memory. Since 'last year' refers to a past event, 'meeting' is correct.",
+              "hi": "'Remember + V-ing' का प्रयोग अतीत की किसी घटना/याद को याद करने के लिए किया जाता है। चूँकि 'last year' एक अतीत की घटना को दर्शाता है, इसलिए 'meeting' सही है।"
+            },
+            "pyq": "SSC CGL 2018"
+          },
+          {
+            "question": {
+              "en": "Fill in the blank: 'She suggested _______ for a walk in the park.'",
+              "hi": "रिक्त स्थान भरें: 'She suggested _______ for a walk in the park.'"
+            },
+            "options": {
+              "en": [
+                "going",
+                "to go",
+                "go",
+                "gone"
+              ],
+              "hi": [
+                "going",
+                "to go",
+                "go",
+                "gone"
+              ]
+            },
+            "answer": 0,
+            "explanation": {
+              "en": "The verb 'suggest' when followed directly by another verb takes a Gerund (V + ing).",
+              "hi": "जब क्रिया 'suggest' के तुरंत बाद दूसरी क्रिया आती है, तो वह Gerund (V + ing) रूप लेती है।"
+            },
+            "pyq": "SSC CHSL 2022"
+          },
+          {
+            "question": {
+              "en": "Complete the sentence: 'We cannot afford _______ a new car right now.'",
+              "hi": "वाक्य पूरा करें: 'We cannot afford _______ a new car right now.'"
+            },
+            "options": {
+              "en": [
+                "buying",
+                "to buy",
+                "buy",
+                "bought"
+              ],
+              "hi": [
+                "buying",
+                "to buy",
+                "buy",
+                "bought"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "The verb 'afford' is followed by a To-Infinitive (to + V1).",
+              "hi": "Verb 'afford' के बाद To-Infinitive (to + V1) का प्रयोग होता है।"
+            },
+            "pyq": "NDA 2021"
+          },
+          {
+            "question": {
+              "en": "Select the correct usage of causative 'have':",
+              "hi": "Causative 'have' का सही प्रयोग चुनें:"
+            },
+            "options": {
+              "en": [
+                "I had the mechanic to check my car engine.",
+                "I had the mechanic check my car engine.",
+                "I had the mechanic checking my car engine.",
+                "I had the mechanic checked my car engine."
+              ],
+              "hi": [
+                "I had the mechanic to check my car engine.",
+                "I had the mechanic check my car engine.",
+                "I had the mechanic checking my car engine.",
+                "I had the mechanic checked my car engine."
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "When causative 'have' is used with a person in active sense, it takes a Bare Infinitive (V1): Subject + have + Person + V1.",
+              "hi": "जब causative 'have' का प्रयोग active रूप में किसी व्यक्ति के साथ किया जाता है, तो Bare Infinitive (V1) लगता है: Subject + have + Person + V1।"
+            },
+            "pyq": "SSC CGL 2020"
+          },
+          {
+            "question": {
+              "en": "Fill in the blank: 'He promised _______ me as soon as he reached home.'",
+              "hi": "रिक्त स्थान भरें: 'He promised _______ me as soon as he reached home.'"
+            },
+            "options": {
+              "en": [
+                "call",
+                "calling",
+                "to call",
+                "called"
+              ],
+              "hi": [
+                "call",
+                "calling",
+                "to call",
+                "called"
+              ]
+            },
+            "answer": 2,
+            "explanation": {
+              "en": "'Promise' expresses future intent/commitment and is followed by a To-Infinitive (to + V1).",
+              "hi": "'Promise' भविष्य के इरादे/प्रतिबद्धता को दर्शाता है और इसके बाद To-Infinitive (to + V1) आता है।"
+            },
+            "pyq": ""
+          },
+          {
+            "question": {
+              "en": "Identify the error in the sentence: 'They kept to talk during the entire movie.'",
+              "hi": "वाक्य में त्रुटि पहचानें: 'They kept to talk during the entire movie.'"
+            },
+            "options": {
+              "en": [
+                "They kept",
+                "to talk",
+                "during the",
+                "entire movie"
+              ],
+              "hi": [
+                "They kept",
+                "to talk",
+                "during the",
+                "entire movie"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "The verb 'keep' is followed by a Gerund (V + ing). It should be 'kept talking' instead of 'kept to talk'.",
+              "hi": "Verb 'keep' के बाद Gerund (V + ing) आता है। 'kept to talk' के स्थान पर 'kept talking' होना चाहिए।"
+            },
+            "pyq": "SSC CPO 2021"
+          },
+          {
+            "question": {
+              "en": "Fill in the blank: 'She is too weak _______ without support.'",
+              "hi": "रिक्त स्थान भरें: 'She is too weak _______ without support.'"
+            },
+            "options": {
+              "en": [
+                "walking",
+                "to walk",
+                "walk",
+                "walked"
+              ],
+              "hi": [
+                "walking",
+                "to walk",
+                "walk",
+                "walked"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "The structure 'too + Adjective + to + V1' expresses a negative outcome.",
+              "hi": "'too + Adjective + to + V1' संरचना एक नकारात्मक परिणाम व्यक्त करती है।"
+            },
+            "pyq": "SSC CHSL 2018"
+          },
+          {
+            "question": {
+              "en": "Choose the correct sentence:",
+              "hi": "सही वाक्य चुनें:"
+            },
+            "options": {
+              "en": [
+                "I was surprised seeing him at the party.",
+                "I was surprised to see him at the party.",
+                "I was surprised see him at the party.",
+                "I was surprised for seeing him at the party."
+              ],
+              "hi": [
+                "I was surprised seeing him at the party.",
+                "I was surprised to see him at the party.",
+                "I was surprised see him at the party.",
+                "I was surprised for seeing him at the party."
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "Adjectives expressing emotion or reaction (like 'surprised', 'happy', 'glad') are followed by a To-Infinitive (to + V1).",
+              "hi": "भावना या प्रतिक्रिया व्यक्त करने वाले विशेषण (जैसे 'surprised', 'happy', 'glad') के बाद To-Infinitive (to + V1) का प्रयोग होता है।"
+            },
+            "pyq": "CDS 2020"
+          },
+          {
+            "question": {
+              "en": "Fill in the blank: 'He denied _______ any money from the wallet.'",
+              "hi": "रिक्त स्थान भरें: 'He denied _______ any money from the wallet.'"
+            },
+            "options": {
+              "en": [
+                "to take",
+                "taking",
+                "take",
+                "taken"
+              ],
+              "hi": [
+                "to take",
+                "taking",
+                "take",
+                "taken"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "The verb 'deny' takes a Gerund (V + ing) as its direct object.",
+              "hi": "Verb 'deny' अपने direct object के रूप में Gerund (V + ing) लेता है।"
+            },
+            "pyq": "SSC CGL 2019"
+          },
+          {
+            "question": {
+              "en": "Fill in the blank: 'My father doesn't allow me _______ out late at night.'",
+              "hi": "रिक्त स्थान भरें: 'My father doesn't allow me _______ out late at night.'"
+            },
+            "options": {
+              "en": [
+                "staying",
+                "to stay",
+                "stay",
+                "stayed"
+              ],
+              "hi": [
+                "staying",
+                "to stay",
+                "stay",
+                "stayed"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "When 'allow' is followed by an object, it takes a To-Infinitive (allow + object + to + V1).",
+              "hi": "जब 'allow' के बाद object आता है, तो यह To-Infinitive (allow + object + to + V1) लेता है।"
+            },
+            "pyq": "RRB JE 2019"
+          },
+          {
+            "question": {
+              "en": "What is the correct meaning of 'I stopped to talk to him'?",
+              "hi": "'I stopped to talk to him' का सही अर्थ क्या है?"
+            },
+            "options": {
+              "en": [
+                "I ended my habit of talking to him.",
+                "I paused what I was doing in order to talk to him.",
+                "I refused to talk to him.",
+                "I continued talking to him while walking."
+              ],
+              "hi": [
+                "मैंने उससे बात करने की अपनी आदत बंद कर दी।",
+                "मैंने उससे बात करने के लिए अपना काम रोक दिया।",
+                "मैंने उससे बात करने से मना कर दिया।",
+                "मैं चलते-चलते उससे बात करता रहा।"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "'Stop + to + V1' indicates pausing an ongoing action/movement with the purpose of performing another action.",
+              "hi": "'Stop + to + V1' किसी अन्य कार्य को करने के उद्देश्य से चल रहे कार्य/गतिविधि को रोकने को दर्शाता है।"
+            },
+            "pyq": ""
+          },
+          {
+            "question": {
+              "en": "Fill in the blank: 'He insists on _______ everything himself.'",
+              "hi": "रिक्त स्थान भरें: 'He insists on _______ everything himself.'"
+            },
+            "options": {
+              "en": [
+                "doing",
+                "to do",
+                "do",
+                "done"
+              ],
+              "hi": [
+                "doing",
+                "to do",
+                "do",
+                "done"
+              ]
+            },
+            "answer": 0,
+            "explanation": {
+              "en": "The preposition 'on' must be followed by a Gerund (doing).",
+              "hi": "Preposition 'on' के बाद Gerund (doing) का ही प्रयोग होना चाहिए।"
+            },
+            "pyq": "SSC CGL 2021"
+          },
+          {
+            "question": {
+              "en": "Complete the sentence: 'She hopes _______ the examination with flying colors.'",
+              "hi": "वाक्य पूरा करें: 'She hopes _______ the examination with flying colors.'"
+            },
+            "options": {
+              "en": [
+                "passing",
+                "to pass",
+                "pass",
+                "passed"
+              ],
+              "hi": [
+                "passing",
+                "to pass",
+                "pass",
+                "passed"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "'Hope' refers to a future expectation and takes a To-Infinitive (to + V1).",
+              "hi": "'Hope' भविष्य की प्रत्याशा को दर्शाता है और To-Infinitive (to + V1) लेता है।"
+            },
+            "pyq": ""
+          },
+          {
+            "question": {
+              "en": "Select the correct option: 'You had better _______ early tomorrow.'",
+              "hi": "सही विकल्प चुनें: 'You had better _______ early tomorrow.'"
+            },
+            "options": {
+              "en": [
+                "leaving",
+                "to leave",
+                "leave",
+                "left"
+              ],
+              "hi": [
+                "leaving",
+                "to leave",
+                "leave",
+                "left"
+              ]
+            },
+            "answer": 2,
+            "explanation": {
+              "en": "The expression 'had better' is followed by a Bare Infinitive (V1 without 'to').",
+              "hi": "अभिव्यक्ति 'had better' के बाद Bare Infinitive (बिना 'to' के V1) का प्रयोग होता है।"
+            },
+            "pyq": "SSC CPO 2022"
+          },
+          {
+            "question": {
+              "en": "Identify the option with correct gerund usage: 'This book is well worth _______.'",
+              "hi": "सही gerund प्रयोग वाले विकल्प की पहचान करें: 'This book is well worth _______.'"
+            },
+            "options": {
+              "en": [
+                "to read",
+                "reading",
+                "read",
+                "to be read"
+              ],
+              "hi": [
+                "to read",
+                "reading",
+                "read",
+                "to be read"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "The adjective 'worth' is followed by a Gerund (V + ing).",
+              "hi": "विशेषण 'worth' के बाद Gerund (V + ing) का प्रयोग किया जाता है।"
+            },
+            "pyq": "SSC CHSL 2020"
+          },
+          {
+            "question": {
+              "en": "Fill in the blank: 'The teacher prevented the students from _______ noise.'",
+              "hi": "रिक्त स्थान भरें: 'The teacher prevented the students from _______ noise.'"
+            },
+            "options": {
+              "en": [
+                "making",
+                "to make",
+                "make",
+                "made"
+              ],
+              "hi": [
+                "making",
+                "to make",
+                "make",
+                "made"
+              ]
+            },
+            "answer": 0,
+            "explanation": {
+              "en": "'Prevent someone from' is a fixed structure followed by a Gerund (V + ing).",
+              "hi": "'Prevent someone from' एक निश्चित संरचना है जिसके बाद Gerund (V + ing) आता है।"
+            },
+            "pyq": "SSC CGL 2017"
+          },
+          {
+            "question": {
+              "en": "Which structure represents causative force/persuasion?",
+              "hi": "कौन सी संरचना प्रेरक बल/अनुनय (causative force/persuasion) का प्रतिनिधित्व करती है?"
+            },
+            "options": {
+              "en": [
+                "Subject + Verb + Object + to + V1",
+                "Subject + Verb + Gerund",
+                "Subject + Verb + Preposition + V1",
+                "Subject + V-ing + Object"
+              ],
+              "hi": [
+                "Subject + Verb + Object + to + V1",
+                "Subject + Verb + Gerund",
+                "Subject + Verb + Preposition + V1",
+                "Subject + V-ing + Object"
+              ]
+            },
+            "answer": 0,
+            "explanation": {
+              "en": "Causative verbs like tell, ask, allow, force, advise use the structure: Subject + Verb + Object + to + V1.",
+              "hi": "tell, ask, allow, force, advise जैसी Causative/persuasive क्रियाएँ निम्न संरचना का उपयोग करती हैं: Subject + Verb + Object + to + V1।"
+            },
+            "pyq": ""
+          },
+          {
+            "question": {
+              "en": "Fill in the blank: 'He finished _______ his homework before going out to play.'",
+              "hi": "रिक्त स्थान भरें: 'He finished _______ his homework before going out to play.'"
+            },
+            "options": {
+              "en": [
+                "to write",
+                "writing",
+                "write",
+                "written"
+              ],
+              "hi": [
+                "to write",
+                "writing",
+                "write",
+                "written"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "The verb 'finish' indicates a completed action and takes a Gerund (V + ing).",
+              "hi": "Verb 'finish' किसी पूर्ण कार्य को दर्शाता है और इसके बाद Gerund (V + ing) आता है।"
+            },
+            "pyq": "SSC MTS 2021"
+          },
+          {
+            "question": {
+              "en": "Choose the correct option: 'I can't help _______ when I see a funny video.'",
+              "hi": "सही विकल्प चुनें: 'I can't help _______ when I see a funny video.'"
+            },
+            "options": {
+              "en": [
+                "laugh",
+                "to laugh",
+                "laughing",
+                "laughed"
+              ],
+              "hi": [
+                "laugh",
+                "to laugh",
+                "laughing",
+                "laughed"
+              ]
+            },
+            "answer": 2,
+            "explanation": {
+              "en": "The idiom 'can't help' (meaning unable to stop oneself) takes a Gerund (V + ing).",
+              "hi": "मुहावरा 'can't help' (जिसका अर्थ है स्वयं को रोकने में असमर्थ होना) Gerund (V + ing) लेता है।"
+            },
+            "pyq": "NDA 2019"
+          },
+          {
+            "question": {
+              "en": "Fill in the blank: 'He managed _______ the solution to the complex problem.'",
+              "hi": "रिक्त स्थान भरें: 'He managed _______ the solution to the complex problem.'"
+            },
+            "options": {
+              "en": [
+                "finding",
+                "to find",
+                "find",
+                "found"
+              ],
+              "hi": [
+                "finding",
+                "to find",
+                "find",
+                "found"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "The verb 'manage' is followed by a To-Infinitive (to + V1).",
+              "hi": "Verb 'manage' के बाद To-Infinitive (to + V1) का प्रयोग होता है।"
+            },
+            "pyq": ""
+          },
+          {
+            "question": {
+              "en": "Identify the incorrect usage of causative verb:",
+              "hi": "Causative verb का गलत प्रयोग पहचानें:"
+            },
+            "options": {
+              "en": [
+                "She let him go home early.",
+                "He made me to repeat the lesson.",
+                "The teacher allowed us to leave.",
+                "I had my hair cut yesterday."
+              ],
+              "hi": [
+                "She let him go home early.",
+                "He made me to repeat the lesson.",
+                "The teacher allowed us to leave.",
+                "I had my hair cut yesterday."
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "Active causative 'make' should be followed by a bare infinitive (repeat), not 'to repeat'.",
+              "hi": "Active causative 'make' के बाद bare infinitive (repeat) होना चाहिए, 'to repeat' नहीं।"
+            },
+            "pyq": "SSC CGL 2020"
+          },
+          {
+            "question": {
+              "en": "Fill in the blank: 'She admitted _______ the window by mistake.'",
+              "hi": "रिक्त स्थान भरें: 'She admitted _______ the window by mistake.'"
+            },
+            "options": {
+              "en": [
+                "to break",
+                "breaking",
+                "break",
+                "broken"
+              ],
+              "hi": [
+                "to break",
+                "breaking",
+                "break",
+                "broken"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "The verb 'admit' takes a Gerund (V + ing) to refer to a completed action.",
+              "hi": "Verb 'admit' किसी पूर्ण कार्य को संदर्भित करने के लिए Gerund (V + ing) लेता है।"
+            },
+            "pyq": "SSC Stenographer 2019"
+          },
+          {
+            "question": {
+              "en": "Choose the correct option: 'I regret _______ you that your application has been rejected.'",
+              "hi": "सही विकल्प चुनें: 'I regret _______ you that your application has been rejected.'"
+            },
+            "options": {
+              "en": [
+                "informing",
+                "to inform",
+                "inform",
+                "informed"
+              ],
+              "hi": [
+                "informing",
+                "to inform",
+                "inform",
+                "informed"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "'Regret + to + V1' is used to convey bad news or announce something with regret. 'Regret + V-ing' is used for feeling sorry about a past action.",
+              "hi": "'Regret + to + V1' का उपयोग बुरी खबर देने या खेद के साथ कुछ घोषित करने के लिए किया जाता है। 'Regret + V-ing' का उपयोग अतीत के किसी कार्य पर पछतावा महसूस करने के लिए किया जाता है।"
+            },
+            "pyq": "SSC CGL 2022"
+          },
+          {
+            "question": {
+              "en": "Fill in the blank: 'He decided to postpone _______ the meeting due to bad weather.'",
+              "hi": "रिक्त स्थान भरें: 'He decided to postpone _______ the meeting due to bad weather.'"
+            },
+            "options": {
+              "en": [
+                "holding",
+                "to hold",
+                "hold",
+                "held"
+              ],
+              "hi": [
+                "holding",
+                "to hold",
+                "hold",
+                "held"
+              ]
+            },
+            "answer": 0,
+            "explanation": {
+              "en": "The verb 'postpone' is followed by a Gerund (V + ing).",
+              "hi": "Verb 'postpone' के बाद Gerund (V + ing) आता है।"
+            },
+            "pyq": ""
+          },
+          {
+            "question": {
+              "en": "Select the option that correctly completes the sentence: 'She learned how _______ a car last month.'",
+              "hi": "वाक्य को सही ढंग से पूरा करने वाले विकल्प का चयन करें: 'She learned how _______ a car last month.'"
+            },
+            "options": {
+              "en": [
+                "driving",
+                "to drive",
+                "drive",
+                "drove"
+              ],
+              "hi": [
+                "driving",
+                "to drive",
+                "drive",
+                "drove"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "Verbs like learn, know, show when followed by question words (how, what, where) take a To-Infinitive (how to drive).",
+              "hi": "learn, know, show जैसी क्रियाओं के बाद जब प्रश्नवाचक शब्द (how, what, where) आते हैं, तो To-Infinitive (how to drive) का प्रयोग होता है।"
+            },
+            "pyq": "SSC CHSL 2021"
+          },
+          {
+            "question": {
+              "en": "Fill in the blank: 'I forgot _______ the lights before leaving, so they remained on all night.'",
+              "hi": "रिक्त स्थान भरें: 'I forgot _______ the lights before leaving, so they remained on all night.'"
+            },
+            "options": {
+              "en": [
+                "switching off",
+                "to switch off",
+                "switch off",
+                "switched off"
+              ],
+              "hi": [
+                "switching off",
+                "to switch off",
+                "switch off",
+                "switched off"
+              ]
+            },
+            "answer": 1,
+            "explanation": {
+              "en": "'Forget + to + V1' means failing to perform a necessary action. Since the action was missed, 'to switch off' is correct.",
+              "hi": "'Forget + to + V1' का अर्थ आवश्यक कार्य करने में विफल होना है। चूँकि कार्य नहीं किया गया था, 'to switch off' सही है।"
+            },
+            "pyq": "CDS 2021"
+          },
+          {
+            "question": {
+              "en": "Which of the following sentences correctly highlights a Causative verb usage?",
+              "hi": "निम्नलिखित में से कौन सा वाक्य Causative verb के सही उपयोग को उजागर करता है?"
+            },
+            "options": {
+              "en": [
+                "She made her brother wash the dishes.",
+                "She forced her brother wash the dishes.",
+                "She allowed her brother wash the dishes.",
+                "She advised her brother wash the dishes."
+              ],
+              "hi": [
+                "She made her brother wash the dishes.",
+                "She forced her brother wash the dishes.",
+                "She allowed her brother wash the dishes.",
+                "She advised her brother wash the dishes."
+              ]
+            },
+            "answer": 0,
+            "explanation": {
+              "en": "'Make' takes a Bare Infinitive (wash). 'Force', 'allow', and 'advise' require 'to wash'.",
+              "hi": "'Make' के साथ Bare Infinitive (wash) आता है। 'Force', 'allow', और 'advise' के साथ 'to wash' की आवश्यकता होती है।"
+            },
+            "pyq": "SSC CGL 2020"
+          }
+        ]
+      },
+      "_h": 47,
+      "_x": 432,
+      "_y": 205.5,
+      "_realH": 47,
+      "_realW": 389
+    },
+    {
+      "id": "fz1qdzcorz",
+      "text": "If cluase",
+      "collapsed": true,
+      "important": false,
+      "note": "CONDITIONAL SENTENCES (IF-CLAUSES)\n│\n├── 1. TYPES OF CONDITIONALS\n│   │\n│   ├── (A) ZERO CONDITIONAL (Universal Truth)\n│   │   ├── If + Present → Present\n│   │   └── 👉 If you heat water, it boils\n│   │\n│   ├── (B) FIRST CONDITIONAL (Real Future)\n│   │   ├── If + Present → will/shall + V1\n│   │   └── 👉 If it rains, I will stay home\n│   │\n│   ├── (C) SECOND CONDITIONAL (Unreal / Imaginary)\n│   │   ├── If + Past → would/could + V1\n│   │   └── 👉 If I won the lottery, I would buy a car\n│   │\n│   ├── (D) THIRD CONDITIONAL (Past Unreal)\n│   │   ├── If + Past Perfect → would/could + have + V3\n│   │   └── 👉 If I had studied, I would have passed\n│\n├── 2. IMPORTANT RULE\n│   ├── ❌ Never use \"will\" in IF-clause\n│   └── ✔ Use Present instead\n│\n│   👉 ❌ If it will rain, I will go\n│   👉 ✔ If it rains, I will go\n│\n├── 3. OTHER CONDITION WORDS\n│   ├── unless = if not\n│   │   👉 Unless you work hard, you will fail\n│   │\n│   ├── when, before, after\n│   ├── as soon as\n│   ├── until / till\n│   ├── while\n│   └── as long as\n│\n├── 4. SEQUENCE OF TENSE\n│   │\n│   ├── Past → Past\n│   │   👉 He said he was tired\n│   │\n│   ├── Past → Present (Universal Truth)\n│   │   👉 He said that the sun rises in the east\n│   │\n│   └── Present → Any tense\n│       👉 He says he will come / came / comes\n│\n├── 5. TIME CLAUSES\n│   │\n│   ├── Rule:\n│   │   ❌ No future in clause\n│   │   ✔ Present in clause + Future in main\n│   │\n│   ├── Examples:\n│   │   👉 I will call you when he comes\n│   │   👉 I will eat after he arrives\n│   │\n│   ├── COMMON ERROR\n│   │   ❌ When he will come, I will go\n│   │   ✔ When he comes, I will go\n│\n├── 6. COMMON STRUCTURE\n│   │\n│   ├── If + Present → will + V1\n│   ├── If + Past → would + V1\n│   └── If + Past Perfect → would have + V3\n│\n└── 7. SSC EXAM FOCUS\n    │\n    ├── MOST ASKED\n    │   ├── First Conditional\n    │   ├── Third Conditional\n    │   ├── Time Clause (when, after, before)\n    │   └── unless\n    │\n    ├── COMMON ERROR TYPES\n    │   ├── will in IF-clause ❌\n    │   ├── wrong tense in time clause ❌\n    │   ├── If I would… ❌\n    │\n    ├── IDENTIFICATION TRICK\n    │   ├── Real → First\n    │   ├── Imaginary → Second\n    │   ├── Past regret → Third\n    │\n    └── 1-LINE RULE\n        👉 If-clause NEVER takes future tense",
+      "youtube": "",
+      "children": [],
+      "_h": 47,
+      "_x": 432,
+      "_y": 276.5,
+      "_realH": 47,
+      "_realW": 143
+    },
+    {
+      "id": "kiwy7s1qx4n",
+      "text": "Not use ing",
+      "collapsed": true,
+      "important": false,
+      "note": "VERBS USED IN SIMPLE PRESENT (NOT CONTINUOUS)\n│\n├── 1. RULE\n│   └── Some verbs are NOT used in continuous tense\n│       → Use Simple Present instead\n│\n├── 2. TYPES OF VERBS\n│\n│   ├── (A) Verbs of Perception\n│   │   ├── see\n│   │   ├── hear\n│   │   ├── smell\n│   │   ├── taste\n│   │   └── feel\n│\n│   ├── (B) Verbs of Thinking / Knowledge\n│   │   ├── think (opinion)\n│   │   ├── know\n│   │   ├── understand\n│   │   ├── believe\n│   │   └── remember\n│\n│   ├── (C) Possession Verbs\n│   │   ├── have / has\n│   │   ├── own\n│   │   ├── possess\n│   │   └── belong\n│\n│   ├── (D) Emotion / Feeling Verbs\n│   │   ├── like\n│   │   ├── love\n│   │   ├── hate\n│   │   ├── want\n│   │   └── desire\n│\n│   └── (E) Other Verbs\n│       ├── seem\n│       ├── appear\n│       └── imagine\n│\n├── 3. EXAMPLES\n│\n│   ├── ❌ My brother is owning a car.\n│   └── ✅ My brother owns a car.\n│\n│   ├── ❌ I am knowing the answer.\n│   └── ✅ I know the answer.\n│\n│   ├── ❌ She is liking ice cream.\n│   └── ✅ She likes ice cream.\n│\n│   ├── ❌ I am understanding this topic.\n│   └── ✅ I understand this topic.\n│\n│   ├── ❌ He is having a car.\n│   └── ✅ He has a car.\n│\n├── 4. EXAM TRICK ⭐\n│   ├── If verb shows:\n│   │   → feeling\n│   │   → possession\n│   │   → knowledge\n│   │\n│   └── 👉 Use SIMPLE PRESENT (never continuous)\n│\n└── 5. EXCEPTION ⭐\n    ├── Some verbs CAN be continuous with different meaning:\n    │\n    ├── have\n    │   ├── I have a car (possession)\n    │   └── I am having lunch (action) ✅\n    │\n    ├── think\n    │   ├── I think he is right (opinion)\n    │   └── I am thinking about it (process) ✅\n    │\n    └── see\n        ├── I see the bird (perception)\n        └── I am seeing a doctor (meeting) ✅",
+      "youtube": "",
+      "children": [],
+      "_h": 47,
+      "_x": 432,
+      "_y": 347.5,
+      "_realH": 47,
+      "_realW": 163
+    },
+    {
+      "id": "n7x7yyrrga",
+      "text": "One word substitution",
+      "collapsed": true,
+      "important": false,
+      "note": "",
+      "youtube": "",
+      "children": [
+        {
+          "id": "soec36dry2s",
+          "text": "15.04.2026",
+          "collapsed": true,
+          "important": false,
+          "note": "Malster\nMeaning: Makes/deals in malt\nHindi: माल्ट बनाने/बेचने वाला\n\nMalingerer\nMeaning: Fakes illness to avoid duty\nHindi: बीमारी का बहाना करने वाला\n\nMud-slinger\nMeaning: Damages others’ reputation by accusations\nHindi: बदनामी करने वाला\n\nDiffident\nMeaning: Lacking confidence; shy and hesitant Hindi: आत्मविश्वास की कमी वाला / संकोची",
+          "youtube": "",
+          "children": []
+        }
+      ],
+      "_h": 47,
+      "_x": 432,
+      "_y": 418.5,
+      "_realH": 47,
+      "_realW": 237
+    },
+    {
+      "id": "f9kbzm6j4s8",
+      "text": "Idioms",
+      "collapsed": true,
+      "important": false,
+      "note": "Abc",
+      "youtube": "",
+      "examHistory": [],
+      "children": [
+        {
+          "id": "jl27c5lkm9s",
+          "text": "New Node",
+          "collapsed": true,
+          "important": false,
+          "note": "",
+          "youtube": "",
+          "examHistory": [],
+          "children": []
+        },
+        {
+          "id": "sqbnqh3bv1",
+          "text": "New Node",
+          "collapsed": true,
+          "important": false,
+          "note": "",
+          "youtube": "",
+          "examHistory": [],
+          "children": []
+        }
+      ],
+      "_h": 47,
+      "_x": 432,
+      "_y": 489.5,
+      "_realH": 47,
+      "_realW": 132
+    },
+    {
+      "id": "1lzllr8eoxk",
+      "text": "Phrases & Usage",
+      "collapsed": true,
+      "important": false,
+      "note": "Important English Phrases & Usage\n│\n├── One by one\n│   ├── Meaning → एक-एक करके\n│   └── Example → The students entered the room one by one.\n│\n├── One after another\n│   ├── Meaning → एक के बाद एक\n│   └── Example → He won matches one after another.\n│\n├── Hotter and hotter\n│   ├── Meaning → लगातार अधिक गर्म होना\n│   └── Example → It is getting hotter and hotter.\n│\n├── Day by day\n│   ├── Meaning → दिन-प्रतिदिन / धीरे-धीरे\n│   └── Example → Day by day, it is getting hotter and hotter.\n│\n├── In time\n│   ├── Meaning → समय से पहले / देर होने से पहले\n│   └── Example → We reached the station in time to catch the train.\n│\n├── On time\n│   ├── Meaning → ठीक समय पर\n│   └── Example → The train arrived on time.\n│\n├── Important Difference\n│   ├── In time → Before it is too late\n│   └── On time → Exactly at scheduled time\n│\n└── Quick Trick\n    └── In time = Before late | On time = Exact time",
+      "youtube": "",
+      "examHistory": [],
+      "children": [],
+      "_h": 47,
+      "_x": 432,
+      "_y": 560.5,
+      "_realH": 47,
+      "_realW": 203
+    },
+    {
+      "id": "8k2i8th1ahf",
+      "text": "Non-Gradable / Absolute Adjectives",
+      "collapsed": true,
+      "important": false,
+      "note": "Non-Gradable / Absolute Adjectives\n│\n├── Definition\n│   └── Adjectives that express complete or extreme qualities\n│       and normally do not take comparative or superlative forms\n│\n├── Rule\n│   └── Do not use more / most / -er / -est with them\n│\n├── Wrong vs Correct\n│\n│   ├── The glass is more empty now. ❌\n│   │   └── The glass is empty now. ✔\n│   │\n│   ├── He is more chief than others. ❌\n│   │   └── He is the chief. ✔\n│   │\n│   ├── This is more perfect. ❌\n│   │   └── This is perfect. ✔\n│   │\n│   └── She is most unique. ❌\n│       └── She is unique. ✔\n│\n├── Common Absolute Adjectives\n│   ├── Chief\n│   ├── Complete\n│   ├── Perfect\n│   ├── Unique\n│   ├── Universal\n│   ├── Absolute\n│   ├── Empty\n│   ├── Entire\n│   ├── Dead\n│   └── Impossible\n│\n├── Important Exception\n│   ├── Beautiful → Gradable adjective\n│   ├── Correct → More beautiful / Most beautiful\n│   └── Not an absolute adjective\n│\n├── Examples\n│   ├── This room is empty.\n│   ├── She gave a perfect answer.\n│   └── He is more beautiful than his brother.\n│\n└── Quick Trick\n    └── Complete meaning already present → No comparison",
+      "youtube": "",
+      "examHistory": [],
+      "children": [],
+      "_h": 47,
+      "_x": 432,
+      "_y": 631.5,
+      "_realH": 47,
+      "_realW": 341
+    },
+    {
+      "id": "80bhyx5gzku",
+      "text": "Subject-Verb Agreement",
+      "collapsed": true,
+      "important": false,
+      "note": "Subject–Verb Agreement (Singular / Plural Rules)\n│\n├── ALL\n│\n│   ├── All + plural countable noun → Plural Verb\n│   │   └── All the parties agree to support.\n│   │\n│   └── All + uncountable noun → Singular Verb\n│       └── All the water is clean.\n│\n├── SOME OF\n│\n│   ├── Some of + uncountable noun → Singular Verb\n│   │   └── Some of the water is dirty.\n│   │\n│   ├── Some of + plural noun/pronoun → Plural Verb\n│   │   └── Some of them are coming.\n│   │\n│   └── Depends on noun after \"of\"\n│\n├── ONE OF\n│\n│   ├── One of + plural noun → Singular Verb\n│   │   └── One of the students is absent.\n│   │\n│   └── One-third of + noun → Depends on noun\n│       ├── One-third of the players are absent.\n│       └── One-third of the cake is left.\n│\n├── NO OTHER\n│\n│   └── No other + singular noun + singular verb\n│       └── No other student is as bright as her.\n│\n├── NUMBER RULES\n│\n│   ├── A number of + plural noun → Plural Verb\n│   │   └── A number of students are absent.\n│   │\n│   └── The number of + plural noun → Singular Verb\n│       └── The number of applicants is increasing.\n│\n├── MORE THAN ONE\n│\n│   ├── More than one + singular noun → Singular Verb\n│   │   └── More than one student has passed.\n│   │\n│   └── More + plural noun + than one → Plural Verb\n│       └── More teachers than one have joined.\n│\n├── ALWAYS SINGULAR\n│\n│   ├── Each / Every\n│   ├── Everyone / Everybody\n│   ├── Either / Neither\n│   ├── One of + plural noun\n│   ├── The number of + plural noun\n│   ├── Uncountable nouns\n│   ├── Subjects like News, Mathematics, Politics\n│   ├── Time / Money / Distance as one unit\n│   ├── Collective nouns (as one unit)\n│   └── Two nouns referring to one thing\n│\n│   Examples:\n│   ├── Mathematics is difficult.\n│   ├── Ten rupees is enough.\n│   ├── Bread and butter is my breakfast.\n│   └── The team is winning.\n│\n├── ALWAYS PLURAL\n│\n│   ├── Both\n│   ├── Many\n│   ├── Few / Several\n│   ├── A number of + plural noun\n│   ├── Two subjects joined by \"and\"\n│   └── Collective noun acting individually\n│\n│   Examples:\n│   ├── Ram and Shyam are friends.\n│   ├── Few students have passed.\n│   └── The jury are arguing among themselves.\n│\n├── DEPENDS ON SUBJECT\n│\n│   ├── Either...or\n│   ├── Neither...nor\n│   ├── Not only...but also\n│   │   └── Verb follows nearest subject\n│   │\n│   ├── Either you or he is wrong.\n│   ├── Neither Ram nor his friends are coming.\n│   │\n│   └── Relative Pronouns\n│       └── Verb agrees with antecedent\n│\n│       Example:\n│       └── She is one of the girls who play cricket.\n│\n└── Quick Trick\n    └── Find the real subject first, then choose the verb",
+      "youtube": "",
+      "examHistory": [],
+      "children": [],
+      "_h": 47,
+      "_x": 432,
+      "_y": 702.5,
+      "_realH": 47,
+      "_realW": 263
+    },
+    {
+      "id": "cx0ln5uyo99",
+      "text": "Misspelt word",
+      "collapsed": true,
+      "important": false,
+      "note": "",
+      "youtube": "",
+      "examHistory": [],
+      "children": [],
+      "_h": 47,
+      "_x": 432,
+      "_y": 773.5,
+      "_realH": 47,
+      "_realW": 179
+    },
+    {
+      "id": "9tzu9gokg2",
+      "text": "Synonyms",
+      "collapsed": true,
+      "important": false,
+      "note": "PERFIDIOUS",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [],
+      "children": [
+        {
+          "id": "dxnogkn23yf",
+          "text": "PERFIDIOUS",
+          "collapsed": true,
+          "important": false,
+          "note": "Disloyal",
+          "youtube": "",
+          "viewMap": "",
+          "examHistory": [],
+          "children": []
+        },
+        {
+          "id": "zanbdqhf73",
+          "text": "New Node",
+          "collapsed": true,
+          "important": false,
+          "note": "",
+          "youtube": "",
+          "viewMap": "",
+          "examHistory": [],
+          "children": []
+        }
+      ],
+      "_h": 47,
+      "_x": 432,
+      "_y": 844.5,
+      "_realH": 47,
+      "_realW": 159
+    },
+    {
+      "id": "k626eshhh9c",
+      "text": "homonym",
+      "collapsed": true,
+      "important": false,
+      "note": "Tag:\nEnglish → Vocabulary → Homonym\n\nQuestion:\nSelect the sentence containing the homonym of the highlighted word.\n\nThe choir began the \"introit\" at the priest's signal.\n\nहाइलाइट किए गए शब्द के समनाम (Homonym) वाले वाक्य का चयन कीजिए।\n\nThe choir began the introit at the priest's signal.\n\nOptions:\nA) The child sang the introit during the intermission.\nB) The introit was replaced by an organ improvisation.\nC) The missal included Latin text for the introit.\nD) The cantor rehearsed the Sunday introit.\n\nAnswer:\nD) The cantor rehearsed the Sunday introit.",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [
+        {
+          "exam": "CGL",
+          "year": "2025"
+        }
+      ],
+      "children": [],
+      "_h": 47,
+      "_x": 432,
+      "_y": 915.5,
+      "_realH": 47,
+      "_realW": 158
+    },
+    {
+      "id": "oyuxepolzck",
+      "text": "Despite",
+      "collapsed": true,
+      "important": false,
+      "note": "इसके बावजूद",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [],
+      "children": [],
+      "_h": 47,
+      "_x": 432,
+      "_y": 986.5,
+      "_realH": 47,
+      "_realW": 137
+    },
+    {
+      "id": "gl7v7onmgia",
+      "text": "Sentence Improvement",
+      "collapsed": true,
+      "important": false,
+      "note": "Tag:\nEnglish → Sentence Improvement\n\nQuestion:\nChoose the most suitable option to replace the highlighted part of the sentence:\n\nThe doctor advised him to avoid eating sweets and doing exercise regularly.\n\nOptions:\nA) avoiding sweets and doing regular exercise\nB) to avoid sweets and to exercises regularly\nC) to avoid eating sweets and to exercise regularly\nD) to not eat sweets and do exercises\n\nAnswer: C\nShortcut:\nParallel Structure → to avoid ... and to exercise ...",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [
+        {
+          "exam": "CGL",
+          "year": "2025"
+        }
+      ],
+      "children": [],
+      "_h": 47,
+      "_x": 432,
+      "_y": 1057.5,
+      "_realH": 47,
+      "_realW": 251
+    },
+    {
+      "id": "wboc5ajwwd",
+      "text": "Para Jumble",
+      "collapsed": true,
+      "important": false,
+      "note": "1. If sentence start from it, then it cannot be 1st line\n2. Try to find the any two consecutive sentence",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [],
+      "children": [
+        {
+          "id": "g0153wh2ey",
+          "text": "It",
+          "collapsed": true,
+          "important": false,
+          "note": "Tag:\nEnglish → Para Jumble\n\nQuestion:\nRearrange the following sentences to form a coherent paragraph:\n\n1. It is a process that involves the systematic and objective investigation of a subject to discover new facts or to confirm existing ones.\n2. Research is a foundational pillar of academic and scientific progress.\n3. This can be either theoretical, aiming to expand knowledge, or applied, seeking to solve a practical problem.\n4. The findings of this investigation are then documented and peer-reviewed to ensure validity and credibility.\n\nOptions:\nA) 2, 1, 3, 4\nB) 1, 2, 4, 3\nC) 4, 3, 2, 1\nD) 3, 4, 1, 2\n\nAnswer:\nA) 2, 1, 3, 4\n\nShortcut:\nIntroduction → Definition → Types → Outcome",
+          "youtube": "",
+          "viewMap": "",
+          "examHistory": [
+            {
+              "exam": "CGL",
+              "year": "2025"
+            }
+          ],
+          "children": []
+        }
+      ],
+      "_h": 47,
+      "_x": 432,
+      "_y": 1128.5,
+      "_realH": 47,
+      "_realW": 174
+    },
+    {
+      "id": "mhmoe5wdnwr",
+      "text": "Misspelt",
+      "collapsed": true,
+      "important": false,
+      "note": "Confusing Words (Important Spellings)\n│\n├── Accommodate → समायोजित करना (cc + mm)\n├── Recommend → सिफारिश करना (mm)\n├── Condemned → निंदा की गई\n├── Embarrassment → शर्मिंदगी (rr + ss)\n├── Idiosyncrasy → विशेष स्वभाव\n├── Entrepreneur → उद्यमी (preneur)\n├── Volunteer → स्वयंसेवक\n├── Discrepancy → विसंगति\n├── Definite → निश्चित\n├── Efficiency → दक्षता\n├── Intellectual → बौद्धिक\n├── Temporarily → अस्थायी रूप से\n├── Occurrence → घटना (cc + rr)\n├── Scenario → परिदृश्य\n├── Successfully → सफलतापूर्वक (cc + ss)\n├── Referred → संदर्भित किया (rr)\n├── Separate → अलग (par, not seperate)\n├── Publicly → सार्वजनिक रूप से\n├── Fulfillment → पूर्ति (ll)\n├── Believe → विश्वास करना (ie)\n├── Receive → प्राप्त करना (ei)\n├── Archive → अभिलेखागार\n├── Achieve → प्राप्त करना (ie)\n├── Receipts → रसीदें (ei)\n├── Economic → आर्थिक\n├── Privilege → विशेषाधिकार (ilege)\n├── Millennium → सहस्राब्दी (ll + nn)\n├── Obsession → जुनून (ss)\n├── Enthusiastic → उत्साही\n├── Miscellaneous → विविध (scell)\n├── Mischievous → शरारती (ie, not mischievious)\n├── Reconciliation → सुलह / मेल-मिलाप (cc)\n└── Obedient → आज्ञाकारी (ie)",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [],
+      "children": [],
+      "_h": 47,
+      "_x": 432,
+      "_y": 1199.5,
+      "_realH": 47,
+      "_realW": 143
+    },
+    {
+      "id": "9hv7y6eba27",
+      "text": "Vocab",
+      "collapsed": true,
+      "important": false,
+      "note": "1. lopsided : with one side lower or smaller than the other",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [],
+      "children": [],
+      "_h": 47,
+      "_x": 432,
+      "_y": 1270.5,
+      "_realH": 47,
+      "_realW": 130
+    },
+    {
+      "id": "ipzc4yctsn",
+      "text": "Since and for",
+      "collapsed": true,
+      "important": false,
+      "note": "",
+      "youtube": "http://youtube.com/post/Ugkxx6jNrdtKy--vdsPkt5V7lHUh1KabMwi8?si=16ERgKrphj2Qdf6-",
+      "viewMap": "",
+      "examHistory": [],
+      "children": [],
+      "_h": 47,
+      "_x": 432,
+      "_y": 1341.5,
+      "_realH": 47,
+      "_realW": 173
+    },
+    {
+      "id": "7hpzxl3hs04",
+      "text": "Word meaning",
+      "collapsed": true,
+      "important": false,
+      "note": "",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [],
+      "children": [
+        {
+          "id": "fcu3v1jq69h",
+          "text": "jeopardize",
+          "collapsed": true,
+          "important": false,
+          "note": "",
+          "youtube": "",
+          "viewMap": "",
+          "examHistory": [],
+          "children": []
+        },
+        {
+          "id": "g7353n4untr",
+          "text": "frighten",
+          "collapsed": true,
+          "important": false,
+          "note": "",
+          "youtube": "",
+          "viewMap": "",
+          "examHistory": [],
+          "children": []
+        }
+      ],
+      "_h": 47,
+      "_x": 432,
+      "_y": 1412.5,
+      "_realH": 47,
+      "_realW": 188
+    },
+    {
+      "id": "2by8jd93z5u",
+      "text": "In case",
+      "collapsed": true,
+      "important": false,
+      "note": "",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [],
+      "children": [],
+      "_h": 47,
+      "_x": 432,
+      "_y": 1483.5,
+      "_realH": 47,
+      "_realW": 133
+    },
+    {
+      "id": "zp0wkgzsizd",
+      "text": "So that",
+      "collapsed": true,
+      "important": false,
+      "note": "",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [],
+      "children": [],
+      "_h": 47,
+      "_x": 432,
+      "_y": 1554.5,
+      "_realH": 47,
+      "_realW": 133
+    },
+    {
+      "id": "srb88r6haqe",
+      "text": "When",
+      "collapsed": true,
+      "important": false,
+      "note": "",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [],
+      "children": [],
+      "_h": 47,
+      "_x": 432,
+      "_y": 1625.5,
+      "_realH": 47,
+      "_realW": 124
+    },
+    {
+      "id": "r869k7kaio",
+      "text": "If",
+      "collapsed": true,
+      "important": false,
+      "note": "",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [],
+      "children": [],
+      "_h": 47,
+      "_x": 432,
+      "_y": 1696.5,
+      "_realH": 47,
+      "_realW": 91
+    }
+  ],
+  "aiQuizzes": [
+    {
+      "id": "plfyvb8aos9",
+      "quizName": "3. English - 3. English",
+      "mapName": "3. English",
+      "score": "0/25",
+      "timerSeconds": 600,
+      "quizMode": "submit",
+      "questions": [
+        {
+          "question": {
+            "en": "Choose the option that correctly fills the blanks:\n\"A number of students _______ absent today, but the number of absentees _______ decreasing.\"",
+            "hi": "रिक्त स्थानों की पूर्ति के लिए सही विकल्प चुनें:\n\"A number of students _______ absent today, but the number of absentees _______ decreasing.\""
+          },
+          "options": {
+            "en": [
+              "is, are",
+              "are, are",
+              "is, is",
+              "are, is"
+            ],
+            "hi": [
+              "is, are",
+              "are, are",
+              "is, is",
+              "are, is"
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "'A number of + plural noun' takes a Plural Verb ('are'), while 'The number of + plural noun' takes a Singular Verb ('is').",
+            "hi": "'A number of + plural noun' के साथ बहुवचन क्रिया ('are') लगती है, जबकि 'The number of + plural noun' के साथ एकवचन क्रिया ('is') लगती है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the correct SYNONYM for the given word:\nPERFIDIOUS",
+            "hi": "दिए गए शब्द का सही पर्यायवाची (SYNONYM) चुनें:\nPERFIDIOUS"
+          },
+          "options": {
+            "en": [
+              "Loyal",
+              "Disloyal",
+              "Confident",
+              "Perfect"
+            ],
+            "hi": [
+              "Loyal (वफादार)",
+              "Disloyal (विश्वासघाती / बेवफा)",
+              "Confident (आत्मविश्वासी)",
+              "Perfect (पूर्ण)"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Perfidious means deceitful and untrustworthy, which is synonymous with Disloyal.",
+            "hi": "Perfidious का अर्थ होता है धोखेबाज़ या अविश्वासी, जिसका पर्यायवाची Disloyal (विश्वासघाती) है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the correct grammatically appropriate option to fill in the blank:\n\"She is fond of _______ historical novels.\"",
+            "hi": "रिक्त स्थान भरने के लिए व्याकरण की दृष्टि से सही विकल्प चुनें:\n\"She is fond of _______ historical novels.\""
+          },
+          "options": {
+            "en": [
+              "reading",
+              "to read",
+              "read",
+              "reads"
+            ],
+            "hi": [
+              "reading",
+              "to read",
+              "read",
+              "reads"
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "A preposition (here 'of') is always followed by a Gerund (V + ing).",
+            "hi": "सम्बन्धबोधक (Preposition - यहाँ 'of') के बाद हमेशा Gerund (V + ing) का प्रयोग होता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the word that means \"Lacking confidence; shy and hesitant\":",
+            "hi": "\"आत्मविश्वास की कमी वाला / संकोची\" अर्थ वाले शब्द का चयन करें:"
+          },
+          "options": {
+            "en": [
+              "Perfidious",
+              "Maltster",
+              "Diffident",
+              "Absolute"
+            ],
+            "hi": [
+              "Perfidious (विश्वासघाती)",
+              "Maltster (माल्ट विक्रेता)",
+              "Diffident (संकोची)",
+              "Absolute (परम)"
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "Diffident means modest or shy because of a lack of self-confidence.",
+            "hi": "Diffident का अर्थ है आत्मविश्वास की कमी के कारण संकोच करने वाला या शर्मीला।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the option that expresses the given sentence in direct speech:\nHe said that he would join the meeting after lunch.",
+            "hi": "दिए गए वाक्य को प्रत्यक्ष कथन (Direct speech) में व्यक्त करने वाले विकल्प का चयन कीजिए:\nHe said that he would join the meeting after lunch."
+          },
+          "options": {
+            "en": [
+              "\"I would join the meeting after lunch,\" he said.",
+              "\"I can join the meeting after lunch,\" he said.",
+              "\"I shall join the meeting after lunch,\" he said.",
+              "\"I will join the meeting after lunch,\" he said."
+            ],
+            "hi": [
+              "\"I would join the meeting after lunch,\" he said.",
+              "\"I can join the meeting after lunch,\" he said.",
+              "\"I shall join the meeting after lunch,\" he said.",
+              "\"I will join the meeting after lunch,\" he said."
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "While converting indirect speech with 'would' back to direct speech, 'would' changes back to 'will'.",
+            "hi": "अप्रत्यक्ष कथन (Indirect speech) के 'would' को प्रत्यक्ष कथन (Direct speech) में बदलते समय 'will' में परिवर्तित किया जाता है।"
+          },
+          "pyq": "CGL 2025"
+        },
+        {
+          "question": {
+            "en": "Select the grammatically CORRECT sentence among the following options:",
+            "hi": "निम्नलिखित विकल्पों में से व्याकरण की दृष्टि से शुद्ध वाक्य का चयन कीजिए:"
+          },
+          "options": {
+            "en": [
+              "My brother owns a luxury car.",
+              "My brother is owning a luxury car.",
+              "My brother is knowing the answer.",
+              "My brother is having a luxury car."
+            ],
+            "hi": [
+              "My brother owns a luxury car.",
+              "My brother is owning a luxury car.",
+              "My brother is knowing the answer.",
+              "My brother is having a luxury car."
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "Stative/Possession verbs like 'own', 'know', and 'have' (for possession) are not used in continuous forms. Simple Present tense is used instead.",
+            "hi": "अवस्था/अधिकार सूचक क्रियाएं (Stative/Possession verbs) जैसे 'own', 'know', और 'have' का प्रयोग Continuous काल में नहीं होता है। इनके स्थान पर Simple Present काल का प्रयोग किया जाता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "What is the meaning of the word \"Lopsided\"?",
+            "hi": "\"Lopsided\" शब्द का क्या अर्थ है?"
+          },
+          "options": {
+            "en": [
+              "Extremely dangerous or harmful",
+              "Lacking confidence and hesitant",
+              "Perfectly symmetrical on both sides",
+              "With one side lower or smaller than the other"
+            ],
+            "hi": [
+              "अत्यंत खतरनाक या हानिकारक",
+              "आत्मविश्वास की कमी और संकोची",
+              "दोनों तरफ से पूरी तरह से समान",
+              "एक तरफ से नीचा या छोटा (असममित/एकतरफा)"
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "Lopsided means with one side lower or smaller than the other; unbalanced or uneven.",
+            "hi": "Lopsided का अर्थ है एक तरफ से नीचा, छोटा या एकतरफा/असंतुलित होना।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Identify the option that correctly completes the sentence:\n\"If it _______ tomorrow, we will cancel the outdoor event.\"",
+            "hi": "वाक्य को सही ढंग से पूरा करने वाले विकल्प की पहचान करें:\n\"If it _______ tomorrow, we will cancel the outdoor event.\""
+          },
+          "options": {
+            "en": [
+              "rains",
+              "will rain",
+              "would rain",
+              "rained"
+            ],
+            "hi": [
+              "rains",
+              "will rain",
+              "would rain",
+              "rained"
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "First Conditional Rule: If + Simple Present, Simple Future (will + V1). Never use 'will' inside an IF-clause.",
+            "hi": "प्रथम शर्त नियम (First Conditional): If + Simple Present, Simple Future (will + V1)। IF-खंड (clause) में कभी भी 'will' का प्रयोग न करें।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Convert the following active voice sentence into passive voice:\n\"She was reading a book.\"",
+            "hi": "निम्नलिखित कर्तृवाच्य (Active voice) वाक्य को कर्मवाच्य (Passive voice) में बदलिए:\n\"She was reading a book.\""
+          },
+          "options": {
+            "en": [
+              "A book is read by her.",
+              "A book was being read by her.",
+              "A book had been read by her.",
+              "A book is being read by her."
+            ],
+            "hi": [
+              "A book is read by her.",
+              "A book was being read by her.",
+              "A book had been read by her.",
+              "A book is being read by her."
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Past Continuous Active: Sub + was/were + V1+ing + Obj -> Passive: Obj + was/were + being + V3 + by + Sub.",
+            "hi": "अपूर्ण भूतकाल (Past Continuous Active): Sub + was/were + V1+ing + Obj -> Passive: Obj + was/were + being + V3 + by + Sub."
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the CORRECTLY spelt word from the options below:",
+            "hi": "नीचे दिए गए विकल्पों में से सही वर्तनी (Spelling) वाले शब्द का चयन करें:"
+          },
+          "options": {
+            "en": [
+              "Embarasment",
+              "Accomodate",
+              "Occurrence",
+              "Mischievious"
+            ],
+            "hi": [
+              "Embarasment",
+              "Accomodate",
+              "Occurrence",
+              "Mischievious"
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "'Occurrence' is correct (double c, double r). Correct spellings for others: Accommodate (double c, double m), Embarrassment (double r, double s), Mischievous (no 'i' after v).",
+            "hi": "'Occurrence' सही वर्तनी है (double c, double r)। अन्य शब्दों के शुद्ध रूप: Accommodate, Embarrassment, Mischievous।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the grammatically CORRECT sentence regarding absolute adjectives:",
+            "hi": "निरपेक्ष विशेषणों (Absolute adjectives) के संबंध में व्याकरणिक रूप से शुद्ध वाक्य चुनें:"
+          },
+          "options": {
+            "en": [
+              "This is the most unique opportunity.",
+              "This is a more unique opportunity.",
+              "This is the most uniquest opportunity.",
+              "This is a unique opportunity."
+            ],
+            "hi": [
+              "This is the most unique opportunity.",
+              "This is a more unique opportunity.",
+              "This is the most uniquest opportunity.",
+              "This is a unique opportunity."
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "Absolute/Non-gradable adjectives such as unique, perfect, complete, empty, and chief express absolute qualities and do not take 'more' or 'most'.",
+            "hi": "Unique, perfect, complete, empty जैसे निरपेक्ष विशेषण (Absolute adjectives) पूर्णता व्यक्त करते हैं और इनके साथ 'more' या 'most' का प्रयोग नहीं किया जाता।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Which of the following tense forms CANNOT be changed into Passive Voice?",
+            "hi": "निम्नलिखित में से किस काल (Tense) के रूप को कर्मवाच्य (Passive Voice) में परिवर्तित नहीं किया जा सकता है?"
+          },
+          "options": {
+            "en": [
+              "Present Perfect",
+              "Past Perfect Continuous",
+              "Past Continuous",
+              "Future Simple"
+            ],
+            "hi": [
+              "पूर्ण वर्तमान (Present Perfect)",
+              "पूर्ण अपूर्ण भूत (Past Perfect Continuous)",
+              "अपूर्ण भूत (Past Continuous)",
+              "सामान्य भविष्य (Future Simple)"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Perfect Continuous tenses (Present, Past, Future) and Future Continuous tense do not have passive voice forms.",
+            "hi": "Perfect Continuous काल (वर्तमान, भूत, भविष्य) तथा Future Continuous काल का Passive voice नहीं बनाया जा सकता।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the correct indirect speech for the sentence:\nHe said to me, \"Don't wear this watch.\"",
+            "hi": "निम्नलिखित वाक्य का सही अप्रत्यक्ष कथन (Indirect speech) चुनें:\nHe said to me, \"Don't wear this watch.\""
+          },
+          "options": {
+            "en": [
+              "He told me to not wear that watch.",
+              "He told me don't wear that watch.",
+              "He told me not to wear that watch.",
+              "He told me that not to wear this watch."
+            ],
+            "hi": [
+              "He told me to not wear that watch.",
+              "He told me don't wear that watch.",
+              "He told me not to wear that watch.",
+              "He told me that not to wear this watch."
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "In negative imperative sentences, 'Don't + V1' changes to 'not to + V1' and 'this' changes to 'that'. Using 'to not' or 'that not to' is grammatically incorrect.",
+            "hi": "नकारात्मक आज्ञासूचक वाक्यों में, 'Don't + V1' को 'not to + V1' में बदला जाता है और 'this' को 'that' में। 'to not' या 'that not to' का प्रयोग अशुद्ध है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the option that expresses the given sentence in indirect speech:\nHe asked me, \"Have you done your homework?\"",
+            "hi": "दिए गए वाक्य को अप्रत्यक्ष कथन (Indirect speech) में व्यक्त करने वाले विकल्प का चयन कीजिए:\nHe asked me, \"Have you done your homework?\""
+          },
+          "options": {
+            "en": [
+              "He asked me if I had done my homework.",
+              "He asked me whether had I done my homework.",
+              "He asked me have I done my homework.",
+              "He asked me whether I have done my homework."
+            ],
+            "hi": [
+              "He asked me if I had done my homework.",
+              "He asked me whether had I done my homework.",
+              "He asked me have I done my homework.",
+              "He asked me whether I have done my homework."
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "For Yes/No interrogative sentences, the reported speech uses 'if' or 'whether' + Subject + had + V3 (Past Perfect Tense).",
+            "hi": "Yes/No वाले प्रश्नवाचक वाक्यों के लिए, रिपोर्टेड स्पीच में 'if' या 'whether' + कर्ता (Subject) + had + V3 (Past Perfect Tense) का प्रयोग होता है।"
+          },
+          "pyq": "CGL 2025"
+        },
+        {
+          "question": {
+            "en": "Select the sentence containing the homonym of the highlighted word in: \"The choir began the 'introit' at the priest's signal.\"",
+            "hi": "वाक्य में हाइलाइट किए गए शब्द का समनाम (Homonym) रखने वाले वाक्य का चयन कीजिए: \"The choir began the 'introit' at the priest's signal.\""
+          },
+          "options": {
+            "en": [
+              "The child sang the introit during the intermission.",
+              "The introit was replaced by an organ improvisation.",
+              "The cantor rehearsed the Sunday introit.",
+              "The missal included Latin text for the introit."
+            ],
+            "hi": [
+              "The child sang the introit during the intermission.",
+              "The introit was replaced by an organ improvisation.",
+              "The cantor rehearsed the Sunday introit.",
+              "The missal included Latin text for the introit."
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "In option D, 'introit' is used as a noun referring to the specific psalm/anthem sung at the start of a service.",
+            "hi": "विकल्प D में, 'introit' का उपयोग रविवार की विशेष प्रार्थना सेवा के भजन/गान के संदर्भ में किया गया है।"
+          },
+          "pyq": "CGL 2025"
+        },
+        {
+          "question": {
+            "en": "Rearrange the following sentences to form a coherent paragraph:\n1. It is a process that involves the systematic and objective investigation of a subject to discover new facts or to confirm existing ones.\n2. Research is a foundational pillar of academic and scientific progress.\n3. This can be either theoretical, aiming to expand knowledge, or applied, seeking to solve a practical problem.\n4. The findings of this investigation are then documented and peer-reviewed to ensure validity and credibility.",
+            "hi": "एक अर्थपूर्ण गद्यांश बनाने के लिए निम्नलिखित वाक्यों को पुनर्व्यवस्थित कीजिए:\n1. It is a process that involves the systematic and objective investigation of a subject to discover new facts or to confirm existing ones.\n2. Research is a foundational pillar of academic and scientific progress.\n3. This can be either theoretical, aiming to expand knowledge, or applied, seeking to solve a practical problem.\n4. The findings of this investigation are then documented and peer-reviewed to ensure validity and credibility."
+          },
+          "options": {
+            "en": [
+              "1, 2, 4, 3",
+              "4, 3, 2, 1",
+              "2, 1, 3, 4",
+              "3, 4, 1, 2"
+            ],
+            "hi": [
+              "1, 2, 4, 3",
+              "4, 3, 2, 1",
+              "2, 1, 3, 4",
+              "3, 4, 1, 2"
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "The correct logical order is: Introduction (2) -> Definition/Elaboration (1) -> Types/Dimensions (3) -> Outcome/Conclusion (4). Sentence 1 starts with 'It', so it cannot be the 1st line.",
+            "hi": "सही तार्किक क्रम है: परिचय (2) -> परिभाषा/विस्तार (1) -> प्रकार (3) -> परिणाम/निष्कर्ष (4)। वाक्य 1 'It' से शुरू होता है, इसलिए यह पहला वाक्य नहीं हो सकता।"
+          },
+          "pyq": "CGL 2025"
+        },
+        {
+          "question": {
+            "en": "Select the appropriate phrase to fill in the blank:\n\"We reached the station _______ to catch the train before it departed.\"",
+            "hi": "रिक्त स्थान भरने के लिए उपयुक्त वाक्यांश चुनें:\n\"We reached the station _______ to catch the train before it departed.\""
+          },
+          "options": {
+            "en": [
+              "in time",
+              "on time",
+              "one after another",
+              "day by day"
+            ],
+            "hi": [
+              "in time",
+              "on time",
+              "one after another",
+              "day by day"
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "'In time' means before it is too late (with time to spare). 'On time' means exactly at the scheduled time.",
+            "hi": "'In time' का अर्थ है देर होने से पहले / समय रहते। 'On time' का अर्थ है ठीक निर्धारित समय पर।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the option with the correct subject-verb agreement:\n\"She is one of the girls who _______ played national cricket.\"",
+            "hi": "सही कर्ता-क्रिया सहमति (Subject-Verb Agreement) वाले विकल्प का चयन करें:\n\"She is one of the girls who _______ played national cricket.\""
+          },
+          "options": {
+            "en": [
+              "has",
+              "have",
+              "is",
+              "was"
+            ],
+            "hi": [
+              "has",
+              "have",
+              "is",
+              "was"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "When a relative pronoun ('who') is preceded by a plural antecedent ('girls'), the verb agrees with that plural antecedent, thus using 'have'.",
+            "hi": "जब संबंधवाचक सर्वनाम ('who') के पहले बहुवचन पूर्ववर्ती शब्द ('girls') आता है, तो क्रिया उसी बहुवचन पूर्ववर्ती के अनुसार 'have' प्रयोग होती है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the correct verb to complete the sentence:\n\"Neither Ram nor his friends _______ coming to the event.\"",
+            "hi": "वाक्य को पूरा करने के लिए सही क्रिया का चयन करें:\n\"Neither Ram nor his friends _______ coming to the event.\""
+          },
+          "options": {
+            "en": [
+              "has",
+              "is",
+              "was",
+              "are"
+            ],
+            "hi": [
+              "has",
+              "is",
+              "was",
+              "are"
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "When subjects are connected by 'Neither...nor', the verb agrees with the nearest subject ('his friends' -> plural -> 'are').",
+            "hi": "जब कर्ता 'Neither...nor' से जुड़े हों, तो क्रिया निकटतम कर्ता के अनुसार आती है ('his friends' -> बहुवचन -> 'are')।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Complete the conditional sentence with the correct option:\n\"If I had studied harder, I _______ the exam.\"",
+            "hi": "सही विकल्प के साथ शर्त वाक्य पूरा करें:\n\"If I had studied harder, I _______ the exam.\""
+          },
+          "options": {
+            "en": [
+              "had passed",
+              "would pass",
+              "would have passed",
+              "will pass"
+            ],
+            "hi": [
+              "had passed",
+              "would pass",
+              "would have passed",
+              "will pass"
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "Third Conditional Rule: If + Past Perfect (had + V3), would/could + have + V3 (expresses past regret).",
+            "hi": "तृतीय शर्त नियम (Third Conditional): If + Past Perfect (had + V3), would/could + have + V3 (अतीत के पछतावे को व्यक्त करता है)।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Choose the most suitable option to replace the underlined part of the sentence:\nThe doctor advised him to avoid eating sweets and doing exercise regularly.",
+            "hi": "वाक्य के रेखांकित भाग को बदलने के लिए सबसे उपयुक्त विकल्प का चयन कीजिए:\nThe doctor advised him to avoid eating sweets and doing exercise regularly."
+          },
+          "options": {
+            "en": [
+              "to avoid sweets and to exercises regularly",
+              "to not eat sweets and do exercises",
+              "avoiding sweets and doing regular exercise",
+              "to avoid eating sweets and to exercise regularly"
+            ],
+            "hi": [
+              "to avoid sweets and to exercises regularly",
+              "to not eat sweets and do exercises",
+              "avoiding sweets and doing regular exercise",
+              "to avoid eating sweets and to exercise regularly"
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "Parallel structure rule: 'to avoid ... and to exercise ...' maintains the parallel infinitive form after 'advised him'.",
+            "hi": "समानांतर संरचना (Parallel Structure) का नियम: 'advised him' के बाद 'to avoid ... and to exercise ...' दोनों क्रियाओं का इनफिनिटिव रूप बनाए रखता है।"
+          },
+          "pyq": "CGL 2025"
+        },
+        {
+          "question": {
+            "en": "Select the correct meaning of the word \"Jeopardize\":",
+            "hi": "\"Jeopardize\" शब्द का सही अर्थ चुनें:"
+          },
+          "options": {
+            "en": [
+              "To protect something",
+              "To organize systematically",
+              "To make complete",
+              "To put something in danger or risk"
+            ],
+            "hi": [
+              "किसी चीज़ की रक्षा करना",
+              "व्यवस्थित रूप से व्यवस्थित करना",
+              "पूरा करना",
+              "किसी चीज़ को खतरे या जोखिम में डालना"
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "Jeopardize means to put someone or something into a situation in which there is a danger of loss, harm, or failure.",
+            "hi": "Jeopardize का अर्थ होता है किसी व्यक्ति या वस्तु को खतरे/जोखिम में डालना।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Change the direct speech sentence to indirect speech:\nShe said, \"Hurrah! We won the match.\"",
+            "hi": "प्रत्यक्ष कथन को अप्रत्यक्ष कथन में बदलिए:\nShe said, \"Hurrah! We won the match.\""
+          },
+          "options": {
+            "en": [
+              "She told that they won the match.",
+              "She wished that they have won the match.",
+              "She exclaimed with joy that they had won the match.",
+              "She exclaimed that we won the match."
+            ],
+            "hi": [
+              "She told that they won the match.",
+              "She wished that they have won the match.",
+              "She exclaimed with joy that they had won the match.",
+              "She exclaimed that we won the match."
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "Exclamatory sentences with 'Hurrah!' change to 'exclaimed with joy that...'. Simple Past ('won') changes to Past Perfect ('had won').",
+            "hi": "'Hurrah!' वाले विस्मयादिबोधक वाक्य 'exclaimed with joy that...' में बदलते हैं। Simple Past ('won'), Past Perfect ('had won') में बदल जाता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "What is the one-word substitution for: \"A person who fakes illness to avoid work or duty\"?",
+            "hi": "\"काम या ड्यूटी से बचने के लिए बीमारी का बहाना बनाने वाला व्यक्ति\" के लिए एक शब्द क्या होगा?"
+          },
+          "options": {
+            "en": [
+              "Mud-slinger",
+              "Malingerer",
+              "Diffident",
+              "Maltster"
+            ],
+            "hi": [
+              "मड-स्लिंगर (Mud-slinger)",
+              "मालिंगरर (Malingerer)",
+              "डिफ़िडेंट (Diffident)",
+              "माल्टस्टर (Maltster)"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Malingerer = a person who pretends to be ill in order to escape duty/work. Maltster = one who deals in malt. Mud-slinger = one who damages reputation.",
+            "hi": "Malingerer = कर्तव्य/काम से बचने के लिए बीमारी का नाटक करने वाला व्यक्ति। Maltster = माल्ट बेचने/बनाने वाला। Mud-slinger = दूसरों की बदनामी करने वाला।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Fill in the blank with the correct verb form:\n\"The manager made me _______ the entire report again.\"",
+            "hi": "सही क्रिया रूप से रिक्त स्थान भरें:\n\"The manager made me _______ the entire report again.\""
+          },
+          "options": {
+            "en": [
+              "to write",
+              "writing",
+              "written",
+              "write"
+            ],
+            "hi": [
+              "to write",
+              "writing",
+              "written",
+              "write"
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "Causative verbs 'make' and 'let' take a bare infinitive (V1 without 'to') in active voice structure: Subject + Verb + Object + V1.",
+            "hi": "प्रेरणार्थक क्रियाओं (Causative verbs) 'make' और 'let' के साथ bare infinitive (बिना 'to' के V1) का प्रयोग होता है: Subject + Verb + Object + V1."
+          },
+          "pyq": ""
+        }
+      ]
+    },
+    {
+      "id": "13y8mpvzna8d",
+      "quizName": "3. English - 3. English (2)",
+      "mapName": "3. English",
+      "score": "0/50",
+      "timerSeconds": 0,
+      "quizMode": "submit",
+      "questions": [
+        {
+          "question": {
+            "en": "Direct Speech: He asked me, \"Have you done your homework?\"\n\nSelect the option that accurately conveys the sentence in Indirect Speech.",
+            "hi": "प्रत्यक्ष कथन: उसने मुझसे पूछा, \"क्या तुमने अपना गृहकार्य कर लिया है?\"\n\nपरोक्ष कथन (Indirect Speech) में सही उत्तर चुनिए।"
+          },
+          "options": {
+            "en": [
+              "He asked me if I had done my homework.",
+              "He asked me have I done my homework.",
+              "He asked me whether I have done my homework.",
+              "He asked me whether had I done my homework."
+            ],
+            "hi": [
+              "He asked me if I had done my homework.",
+              "He asked me have I done my homework.",
+              "He asked me whether I have done my homework.",
+              "He asked me whether had I done my homework."
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "For Yes/No interrogative sentences, 'asked + if/whether + Subject + had + V3' structure is used in Indirect speech.",
+            "hi": "Yes/No वाले प्रश्नवाचक वाक्यों के लिए Indirect speech में 'asked + if/whether + Subject + had + V3' की संरचना का प्रयोग होता है।"
+          },
+          "pyq": "SSC CGL 2025"
+        },
+        {
+          "question": {
+            "en": "Indirect Speech: He said that he would join the meeting after lunch.\n\nSelect the option that correctly conveys the sentence in Direct Speech.",
+            "hi": "परोक्ष कथन: उसने कहा कि वह दोपहर के भोजन के बाद बैठक में शामिल होगा।\n\nप्रत्यक्ष कथन (Direct Speech) का सही विकल्प चुनिए।"
+          },
+          "options": {
+            "en": [
+              "\"I will join the meeting after lunch,\" he said.",
+              "\"I would join the meeting after lunch,\" he said.",
+              "\"I shall join the meeting after lunch,\" he said.",
+              "\"I can join the meeting after lunch,\" he said."
+            ],
+            "hi": [
+              "\"I will join the meeting after lunch,\" he said.",
+              "\"I would join the meeting after lunch,\" he said.",
+              "\"I shall join the meeting after lunch,\" he said.",
+              "\"I can join the meeting after lunch,\" he said."
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "When converting from Indirect to Direct speech, 'would' changes back to 'will'.",
+            "hi": "Indirect से Direct speech में बदलते समय 'would' वापस 'will' में परिवर्तित हो जाता है।"
+          },
+          "pyq": "SSC CGL 2025"
+        },
+        {
+          "question": {
+            "en": "Select the sentence containing the homonym of the highlighted word.\n\nSentence: The choir began the \"introit\" at the priest's signal.",
+            "hi": "हाइलाइट किए गए शब्द के समनाम (Homonym) वाले वाक्य का चयन कीजिए।\n\nवाक्य: The choir began the \"introit\" at the priest's signal."
+          },
+          "options": {
+            "en": [
+              "The child sang the introit during the intermission.",
+              "The introit was replaced by an organ improvisation.",
+              "The missal included Latin text for the introit.",
+              "The cantor rehearsed the Sunday introit."
+            ],
+            "hi": [
+              "The child sang the introit during the intermission.",
+              "The introit was replaced by an organ improvisation.",
+              "The missal included Latin text for the introit.",
+              "The cantor rehearsed the Sunday introit."
+            ]
+          },
+          "answer": 3,
+          "explanation": {
+            "en": "In option D, 'introit' refers to the musical piece/psalm rehearsed specifically for Sunday service context.",
+            "hi": "विकल्प D में 'introit' का प्रयोग रविवार की सेवा/प्रार्थना के संदर्भ में गायन अभ्यास के लिए किया गया है।"
+          },
+          "pyq": "SSC CGL 2025"
+        },
+        {
+          "question": {
+            "en": "Choose the most suitable option to replace the underlined part: 'The doctor advised him to avoid eating sweets and doing exercise regularly.'",
+            "hi": "रेखांकित भाग को बदलने के लिए सबसे उपयुक्त विकल्प का चयन करें: 'The doctor advised him to avoid eating sweets and doing exercise regularly.'"
+          },
+          "options": {
+            "en": [
+              "avoiding sweets and doing regular exercise",
+              "to avoid sweets and to exercises regularly",
+              "to avoid eating sweets and to exercise regularly",
+              "to not eat sweets and do exercises"
+            ],
+            "hi": [
+              "avoiding sweets and doing regular exercise",
+              "to avoid sweets and to exercises regularly",
+              "to avoid eating sweets and to exercise regularly",
+              "to not eat sweets and do exercises"
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "Parallel structure is required: 'advised him [to avoid...] and [to exercise...]'.",
+            "hi": "समानांतर संरचना (Parallel structure) की आवश्यकता है: 'advised him [to avoid...] and [to exercise...]'।"
+          },
+          "pyq": "SSC CGL 2025"
+        },
+        {
+          "question": {
+            "en": "Rearrange the following sentences to form a coherent paragraph:\n1. It is a process that involves the systematic and objective investigation of a subject...\n2. Research is a foundational pillar of academic and scientific progress.\n3. This can be either theoretical... or applied...\n4. The findings of this investigation are then documented and peer-reviewed...",
+            "hi": "एक अर्थपूर्ण अनुच्छेद बनाने के लिए निम्नलिखित वाक्यों को पुनर्व्यवस्थित करें:\n1. It is a process that involves the systematic and objective investigation...\n2. Research is a foundational pillar of academic and scientific progress.\n3. This can be either theoretical... or applied...\n4. The findings of this investigation are then documented..."
+          },
+          "options": {
+            "en": [
+              "2, 1, 3, 4",
+              "1, 2, 4, 3",
+              "4, 3, 2, 1",
+              "3, 4, 1, 2"
+            ],
+            "hi": [
+              "2, 1, 3, 4",
+              "1, 2, 4, 3",
+              "4, 3, 2, 1",
+              "3, 4, 1, 2"
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "Sentence 2 introduces 'Research', Sentence 1 defines it ('It is a process'), Sentence 3 elaborates types, and Sentence 4 concludes with the findings.",
+            "hi": "वाक्य 2 'Research' का परिचय देता है, वाक्य 1 इसकी परिभाषा देता है ('It is a process'), वाक्य 3 इसके प्रकार बताता है, और वाक्य 4 निष्कर्ष प्रस्तुत करता है।"
+          },
+          "pyq": "SSC CGL 2025"
+        },
+        {
+          "question": {
+            "en": "Convert the following sentence into Passive Voice:\nActive: \"She writes a letter.\"",
+            "hi": "निम्नलिखित वाक्य को कर्मवाच्य (Passive Voice) में बदलें:\nActive: \"She writes a letter.\""
+          },
+          "options": {
+            "en": [
+              "A letter was written by her.",
+              "A letter is written by her.",
+              "A letter is being written by her.",
+              "A letter has been written by her."
+            ],
+            "hi": [
+              "A letter was written by her.",
+              "A letter is written by her.",
+              "A letter is being written by her.",
+              "A letter has been written by her."
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Simple Present Tense passive structure: Object + is/am/are + V3 + by + Subject.",
+            "hi": "Simple Present Tense का पैसिव नियम: Object + is/am/are + V3 + by + Subject."
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Convert the following sentence into Passive Voice:\nActive: \"He is playing cricket.\"",
+            "hi": "निम्नलिखित वाक्य को Passive Voice में बदलें:\nActive: \"He is playing cricket.\""
+          },
+          "options": {
+            "en": [
+              "Cricket is played by him.",
+              "Cricket was being played by him.",
+              "Cricket is being played by him.",
+              "Cricket has been played by him."
+            ],
+            "hi": [
+              "Cricket is played by him.",
+              "Cricket was being played by him.",
+              "Cricket is being played by him.",
+              "Cricket has been played by him."
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "Present Continuous Tense passive structure: Object + is/am/are + being + V3 + by + Subject.",
+            "hi": "Present Continuous Tense का पैसिव नियम: Object + is/am/are + being + V3 + by + Subject."
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Convert the sentence into Passive Voice:\nActive: \"They have completed the work.\"",
+            "hi": "निम्नलिखित वाक्य को Passive Voice में बदलें:\nActive: \"They have completed the work.\""
+          },
+          "options": {
+            "en": [
+              "The work had been completed by them.",
+              "The work has been completed by them.",
+              "The work was completed by them.",
+              "The work is completed by them."
+            ],
+            "hi": [
+              "The work had been completed by them.",
+              "The work has been completed by them.",
+              "The work was completed by them.",
+              "The work is completed by them."
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Present Perfect Tense passive structure: Object + has/have + been + V3 + by + Subject.",
+            "hi": "Present Perfect Tense का पैसिव नियम: Object + has/have + been + V3 + by + Subject."
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Which of the following sentences CANNOT be converted into Passive Voice?",
+            "hi": "निम्नलिखित में से किस वाक्य का Passive Voice नहीं बनाया जा सकता है?"
+          },
+          "options": {
+            "en": [
+              "She writes a letter.",
+              "He played cricket yesterday.",
+              "She has been studying for two hours.",
+              "They will visit the museum."
+            ],
+            "hi": [
+              "She writes a letter.",
+              "He played cricket yesterday.",
+              "She has been studying for two hours.",
+              "They will visit the museum."
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "Present Perfect Continuous, Past Perfect Continuous, Future Continuous, and Future Perfect Continuous tenses do not have a passive form.",
+            "hi": "Present Perfect Continuous, Past Perfect Continuous, Future Continuous, और Future Perfect Continuous का पैसिव वॉइस नहीं होता।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Convert the following sentence into Passive Voice:\nActive: \"He wrote a letter.\"",
+            "hi": "निम्नलिखित वाक्य को Passive Voice में बदलें:\nActive: \"He wrote a letter.\""
+          },
+          "options": {
+            "en": [
+              "A letter is written by him.",
+              "A letter was written by him.",
+              "A letter was being written by him.",
+              "A letter had been written by him."
+            ],
+            "hi": [
+              "A letter is written by him.",
+              "A letter was written by him.",
+              "A letter was being written by him.",
+              "A letter had been written by him."
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Simple Past Tense passive structure: Object + was/were + V3 + by + Subject.",
+            "hi": "Simple Past Tense का पैसिव नियम: Object + was/were + V3 + by + Subject."
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Convert the following sentence into Passive Voice:\nActive: \"She was reading a book.\"",
+            "hi": "निम्नलिखित वाक्य को Passive Voice में बदलें:\nActive: \"She was reading a book.\""
+          },
+          "options": {
+            "en": [
+              "A book was being read by her.",
+              "A book had been read by her.",
+              "A book is being read by her.",
+              "A book was read by her."
+            ],
+            "hi": [
+              "A book was being read by her.",
+              "A book had been read by her.",
+              "A book is being read by her.",
+              "A book was read by her."
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "Past Continuous Tense passive structure: Object + was/were + being + V3 + by + Subject.",
+            "hi": "Past Continuous Tense का पैसिव नियम: Object + was/were + being + V3 + by + Subject."
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Convert the following sentence into Passive Voice:\nActive: \"They had finished the task.\"",
+            "hi": "निम्नलिखित वाक्य को Passive Voice में बदलें:\nActive: \"They had finished the task.\""
+          },
+          "options": {
+            "en": [
+              "The task was finished by them.",
+              "The task had finished by them.",
+              "The task had been finished by them.",
+              "The task has been finished by them."
+            ],
+            "hi": [
+              "The task was finished by them.",
+              "The task had finished by them.",
+              "The task had been finished by them.",
+              "The task has been finished by them."
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "Past Perfect Tense passive structure: Object + had + been + V3 + by + Subject.",
+            "hi": "Past Perfect Tense का पैसिव नियम: Object + had + been + V3 + by + Subject."
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Convert the following sentence into Passive Voice:\nActive: \"They will visit the museum.\"",
+            "hi": "निम्नलिखित वाक्य को Passive Voice में बदलें:\nActive: \"They will visit the museum.\""
+          },
+          "options": {
+            "en": [
+              "The museum would be visited by them.",
+              "The museum will be visited by them.",
+              "The museum is visited by them.",
+              "The museum will have been visited by them."
+            ],
+            "hi": [
+              "The museum would be visited by them.",
+              "The museum will be visited by them.",
+              "The museum is visited by them.",
+              "The museum will have been visited by them."
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Simple Future Tense passive structure: Object + will/shall + be + V3 + by + Subject.",
+            "hi": "Simple Future Tense का पैसिव नियम: Object + will/shall + be + V3 + by + Subject."
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Which statement regarding Future Continuous Tense in Passive Voice is correct?",
+            "hi": "Future Continuous Tense के Passive Voice में रूपांतरण के संदर्भ में कौन सा कथन सही है?"
+          },
+          "options": {
+            "en": [
+              "It uses 'will be being + V3'.",
+              "It changes to 'would be + V3'.",
+              "Passive voice is not grammatically possible for this tense.",
+              "It uses 'will have been + V3'."
+            ],
+            "hi": [
+              "इसमें 'will be being + V3' का उपयोग होता है।",
+              "यह 'would be + V3' में बदलता है।",
+              "इस काल (Tense) के लिए Passive Voice व्याकरणिक रूप से संभव नहीं है।",
+              "इसमें 'will have been + V3' का उपयोग होता है।"
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "Future Continuous Tense (e.g., 'She will be cooking dinner') cannot be converted into Passive Voice.",
+            "hi": "Future Continuous Tense (जैसे, 'She will be cooking dinner') का Passive Voice नहीं बनाया जा सकता।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Convert the sentence into Passive Voice:\nActive: \"He will have completed the work.\"",
+            "hi": "निम्नलिखित वाक्य को Passive Voice में बदलें:\nActive: \"He will have completed the work.\""
+          },
+          "options": {
+            "en": [
+              "The work will be completed by him.",
+              "The work would have been completed by him.",
+              "The work will have been completed by him.",
+              "The work has been completed by him."
+            ],
+            "hi": [
+              "The work will be completed by him.",
+              "The work would have been completed by him.",
+              "The work will have been completed by him.",
+              "The work has been completed by him."
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "Future Perfect Tense passive structure: Object + will/shall + have + been + V3 + by + Subject.",
+            "hi": "Future Perfect Tense का पैसिव नियम: Object + will/shall + have + been + V3 + by + Subject."
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Convert into Indirect Speech:\nDirect Speech: She said, \"I do not like tea.\"",
+            "hi": "Indirect Speech में परिवर्तित करें:\nDirect Speech: She said, \"I do not like tea.\""
+          },
+          "options": {
+            "en": [
+              "She said that she does not like tea.",
+              "She said that she did not like tea.",
+              "She told that she had not liked tea.",
+              "She said that I did not like tea."
+            ],
+            "hi": [
+              "She said that she does not like tea.",
+              "She said that she did not like tea.",
+              "She told that she had not liked tea.",
+              "She said that I did not like tea."
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Simple Present negative ('do not like') changes to Simple Past negative ('did not like') when reporting verb is in past.",
+            "hi": "जब Reporting verb भूतकाल में हो, तो Simple Present negative ('do not like') बदलकर Simple Past negative ('did not like') हो जाता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Convert into Indirect Speech:\nDirect Speech: He asked me, \"Where are you going?\"",
+            "hi": "Indirect Speech में परिवर्तित करें:\nDirect Speech: He asked me, \"Where are you going?\""
+          },
+          "options": {
+            "en": [
+              "He asked me where was I going.",
+              "He asked me where I am going.",
+              "He asked me where I was going.",
+              "He asked me where had I gone."
+            ],
+            "hi": [
+              "He asked me where was I going.",
+              "He asked me where I am going.",
+              "He asked me where I was going.",
+              "He asked me where had I gone."
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "In WH-questions, keep the WH-word and change the question format to assertive format (Subject + Verb): 'where I was going'.",
+            "hi": "WH-प्रश्नवाचक वाक्यों में, WH-शब्द को बनाए रखें और प्रश्न प्रारूप को साधारण वाक्य प्रारूप (Subject + Verb) में बदलें: 'where I was going'."
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Convert into Indirect Speech:\nDirect Speech: She said to me, \"Please help me.\"",
+            "hi": "Indirect Speech में परिवर्तित करें:\nDirect Speech: She said to me, \"Please help me.\""
+          },
+          "options": {
+            "en": [
+              "She told me that I help her.",
+              "She requested me to help her.",
+              "She asked me to please help her.",
+              "She ordered me to help her."
+            ],
+            "hi": [
+              "She told me that I help her.",
+              "She requested me to help her.",
+              "She asked me to please help her.",
+              "She ordered me to help her."
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Imperative sentence with 'Please' changes reporting verb to 'requested' and uses 'to + V1'. 'Please' is omitted.",
+            "hi": "'Please' वाले आज्ञासूचक (Imperative) वाक्यों में reporting verb 'requested' बन जाती है और 'to + V1' का प्रयोग होता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Convert into Indirect Speech:\nDirect Speech: He said to me, \"Don't wear this watch.\"",
+            "hi": "Indirect Speech में परिवर्तित करें:\nDirect Speech: He said to me, \"Don't wear this watch.\""
+          },
+          "options": {
+            "en": [
+              "He told me to not wear that watch.",
+              "He told me that not to wear that watch.",
+              "He told me not to wear that watch.",
+              "He requested me don't wear this watch."
+            ],
+            "hi": [
+              "He told me to not wear that watch.",
+              "He told me that not to wear that watch.",
+              "He told me not to wear that watch.",
+              "He requested me don't wear this watch."
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "Negative imperative 'Don't + V1' changes to 'not to + V1' (never 'to not' or 'that not to'). 'this' becomes 'that'.",
+            "hi": "Negative imperative 'Don't + V1' बदलकर 'not to + V1' हो जाता है। 'this' बदलकर 'that' हो जाता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Convert into Indirect Speech:\nDirect Speech: She said, \"Hurrah! We won the match.\"",
+            "hi": "Indirect Speech में परिवर्तित करें:\nDirect Speech: She said, \"Hurrah! We won the match.\""
+          },
+          "options": {
+            "en": [
+              "She exclaimed with joy that they had won the match.",
+              "She exclaimed that we have won the match.",
+              "She said with happiness that they win the match.",
+              "She exclaimed with sorrow that they had won the match."
+            ],
+            "hi": [
+              "She exclaimed with joy that they had won the match.",
+              "She exclaimed that we have won the match.",
+              "She said with happiness that they win the match.",
+              "She exclaimed with sorrow that they had won the match."
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "Exclamatory with 'Hurrah!' changes to 'exclaimed with joy that...' and simple past 'won' changes to past perfect 'had won'.",
+            "hi": "'Hurrah!' वाले विस्मयादिबोधक वाक्य में 'exclaimed with joy that...' का प्रयोग होता है तथा Simple Past ('won') बदलकर Past Perfect ('had won') हो जाता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Convert into Indirect Speech:\nDirect Speech: He said, \"May you succeed in life.\"",
+            "hi": "Indirect Speech में परिवर्तित करें:\nDirect Speech: He said, \"May you succeed in life.\""
+          },
+          "options": {
+            "en": [
+              "He wished that I may succeed in life.",
+              "He wished that I might succeed in life.",
+              "He prayed that you might succeed in life.",
+              "He said that I should succeed in life."
+            ],
+            "hi": [
+              "He wished that I may succeed in life.",
+              "He wished that I might succeed in life.",
+              "He prayed that you might succeed in life.",
+              "He said that I should succeed in life."
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Optative sentences (wishes/prayers) use 'wished/prayed that' and 'may' changes to 'might'.",
+            "hi": "इच्छासूचक (Optative) वाक्यों में 'wished/prayed that' का उपयोग होता है और 'may' बदलकर 'might' हो जाता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Convert into Indirect Speech:\nDirect Speech: He said, \"I will go to Delhi tomorrow.\"",
+            "hi": "Indirect Speech में परिवर्तित करें:\nDirect Speech: He said, \"I will go to Delhi tomorrow.\""
+          },
+          "options": {
+            "en": [
+              "He said that he would go to Delhi tomorrow.",
+              "He said that he will go to Delhi the next day.",
+              "He said that he would go to Delhi the next day.",
+              "He said that he had gone to Delhi the previous day."
+            ],
+            "hi": [
+              "He said that he would go to Delhi tomorrow.",
+              "He said that he will go to Delhi the next day.",
+              "He said that he would go to Delhi the next day.",
+              "He said that he had gone to Delhi the previous day."
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "'will' changes to 'would' and 'tomorrow' changes to 'the next day' in Indirect speech.",
+            "hi": "Indirect speech में 'will' बदलकर 'would' हो जाता है और 'tomorrow' बदलकर 'the next day' हो जाता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Fill in the blank with the appropriate non-finite verb:\n\"She is fond of _______ books in her free time.\"",
+            "hi": "रिक्त स्थान की पूर्ति करें:\n\"She is fond of _______ books in her free time.\""
+          },
+          "options": {
+            "en": [
+              "read",
+              "reading",
+              "to read",
+              "reads"
+            ],
+            "hi": [
+              "read",
+              "reading",
+              "to read",
+              "reads"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Rule: After a preposition ('of'), a verb is always used in its Gerund form (V + ing).",
+            "hi": "नियम: किसी Preposition ('of') के बाद क्रिया हमेशा Gerund रूप (V + ing) में प्रयोग होती है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "What is the difference in meaning between 'He stopped smoking' and 'He stopped to smoke'?",
+            "hi": "'He stopped smoking' और 'He stopped to smoke' के अर्थ में क्या अंतर है?"
+          },
+          "options": {
+            "en": [
+              "Both sentences mean he quit the habit of smoking.",
+              "'He stopped smoking' means quit habit; 'He stopped to smoke' means stopped another activity in order to smoke.",
+              "'He stopped smoking' means temporary break; 'He stopped to smoke' means permanent quitting.",
+              "Both sentences are grammatically incorrect."
+            ],
+            "hi": [
+              "दोनों वाक्यों का अर्थ है कि उसने धूम्रपान की आदत छोड़ दी।",
+              "'He stopped smoking' का अर्थ है आदत छोड़ दी; 'He stopped to smoke' का अर्थ है धूम्रपान करने के लिए काम रोका।",
+              "'He stopped smoking' का अर्थ है अस्थायी रोक; 'He stopped to smoke' का अर्थ है स्थायी रूप से छोड़ना।",
+              "दोनों वाक्य व्याकरणिक रूप से गलत हैं।"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Gerund after 'stop' indicates quitting an activity/habit, whereas Infinitive ('to + V1') after 'stop' indicates stopping one action to start another.",
+            "hi": "'stop' के बाद Gerund का अर्थ आदत छोड़ना होता है, जबकि 'stop' के बाद Infinitive का अर्थ किसी अन्य कार्य को करने के लिए रुकना होता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the grammatically correct sentence involving causative verb 'make':",
+            "hi": "Causative verb 'make' से संबंधित व्याकरणिक रूप से सही वाक्य का चयन करें:"
+          },
+          "options": {
+            "en": [
+              "He made me to do the work.",
+              "He made me do the work.",
+              "He made me done the work.",
+              "He made me doing the work."
+            ],
+            "hi": [
+              "He made me to do the work.",
+              "He made me do the work.",
+              "He made me done the work.",
+              "He made me doing the work."
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Causative verbs 'make' and 'let' take a Bare Infinitive (V1 without 'to'): Subject + make + Object + V1.",
+            "hi": "Causative verbs 'make' और 'let' के साथ Bare Infinitive ('to' के बिना V1) का प्रयोग होता है: Subject + make + Object + V1."
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the correct sentence using causative structure:",
+            "hi": "Causative संरचना का सही उपयोग करने वाले वाक्य का चयन करें:"
+          },
+          "options": {
+            "en": [
+              "The teacher allowed him enter the room.",
+              "The teacher let him to enter the room.",
+              "The teacher allowed him to enter the room.",
+              "The teacher forced him enter the room."
+            ],
+            "hi": [
+              "The teacher allowed him enter the room.",
+              "The teacher let him to enter the room.",
+              "The teacher allowed him to enter the room.",
+              "The teacher forced him enter the room."
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "Verbs like 'allow', 'tell', 'force', 'advise' take Object + to-infinitive (to + V1), whereas 'let' takes bare infinitive.",
+            "hi": "'allow', 'tell', 'force', 'advise' जैसी क्रियाएं Object + to-infinitive (to + V1) लेती हैं, जबकि 'let' bare infinitive लेता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Complete the Zero Conditional sentence:\n\"If you heat water to 100 degrees Celsius, _______.\"",
+            "hi": "Zero Conditional वाक्य को पूरा करें:\n\"If you heat water to 100 degrees Celsius, _______.\""
+          },
+          "options": {
+            "en": [
+              "it will boil",
+              "it boils",
+              "it boiled",
+              "it would boil"
+            ],
+            "hi": [
+              "it will boil",
+              "it boils",
+              "it boiled",
+              "it would boil"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Zero Conditional (Universal Truths / Scientific facts): If + Simple Present → Simple Present.",
+            "hi": "Zero Conditional (सार्वभौमिक सत्य / वैज्ञानिक तथ्य): If + Simple Present → Simple Present."
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Identify the part containing an error:\n\"If it will rain tomorrow, we will cancel the picnic.\"",
+            "hi": "त्रुटि वाले भाग की पहचान करें:\n\"If it will rain tomorrow, we will cancel the picnic.\""
+          },
+          "options": {
+            "en": [
+              "If it will rain",
+              "tomorrow",
+              "we will cancel",
+              "the picnic"
+            ],
+            "hi": [
+              "If it will rain",
+              "tomorrow",
+              "we will cancel",
+              "the picnic"
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "Rule: Never use Future Tense ('will/shall') in the IF-clause. Correct form: 'If it rains...'.",
+            "hi": "नियम: IF-clause में कभी भी Future Tense ('will/shall') का प्रयोग न करें। सही रूप: 'If it rains...'।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Complete the Second Conditional (Unreal/Imaginary) sentence:\n\"If I won the lottery, I _______ a new luxury house.\"",
+            "hi": "Second Conditional (काल्पनिक) वाक्य को पूरा करें:\n\"If I won the lottery, I _______ a new luxury house.\""
+          },
+          "options": {
+            "en": [
+              "will buy",
+              "would buy",
+              "would have bought",
+              "had bought"
+            ],
+            "hi": [
+              "will buy",
+              "would buy",
+              "would have bought",
+              "had bought"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Second Conditional structure: If + Simple Past (V2) → would + V1.",
+            "hi": "Second Conditional संरचना: If + Simple Past (V2) → would + V1."
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Complete the Third Conditional (Past Unreal) sentence:\n\"If I had studied harder, I _______ the examination.\"",
+            "hi": "Third Conditional (अतीत की काल्पनिक स्थिति) वाक्य को पूरा करें:\n\"If I had studied harder, I _______ the examination.\""
+          },
+          "options": {
+            "en": [
+              "would pass",
+              "will pass",
+              "would have passed",
+              "had passed"
+            ],
+            "hi": [
+              "would pass",
+              "will pass",
+              "would have passed",
+              "had passed"
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "Third Conditional structure: If + Past Perfect (had + V3) → would have + V3.",
+            "hi": "Third Conditional संरचना: If + Past Perfect (had + V3) → would have + V3."
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Choose the correct sentence using 'unless':",
+            "hi": "'unless' का प्रयोग करके सही वाक्य चुनें:"
+          },
+          "options": {
+            "en": [
+              "Unless you do not work hard, you will fail.",
+              "Unless you work hard, you will fail.",
+              "Unless you will work hard, you will fail.",
+              "Unless you didn't work hard, you fail."
+            ],
+            "hi": [
+              "Unless you do not work hard, you will fail.",
+              "Unless you work hard, you will fail.",
+              "Unless you will work hard, you will fail.",
+              "Unless you didn't work hard, you fail."
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "'Unless' itself means 'if not', so 'not' or future auxiliary 'will' is not used inside the unless-clause.",
+            "hi": "'Unless' का अर्थ स्वयं 'यदि नहीं' (if not) होता है, इसलिए unless-clause में 'not' या 'will' का प्रयोग नहीं किया जाता।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the grammatically correct sentence with a time clause:",
+            "hi": "Time clause वाले व्याकरणिक रूप से सही वाक्य का चयन करें:"
+          },
+          "options": {
+            "en": [
+              "When he will arrive, I will call you.",
+              "When he arrives, I will call you.",
+              "When he arrived, I will call you.",
+              "When he will be arriving, I call you."
+            ],
+            "hi": [
+              "When he will arrive, I will call you.",
+              "When he arrives, I will call you.",
+              "When he arrived, I will call you.",
+              "When he will be arriving, I call you."
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Time clauses (starting with when, as soon as, after, before) take Present tense when referring to future actions.",
+            "hi": "Time clauses (जब when, as soon as, after आदि से शुरू हों) में भविष्य के कार्यों के लिए Present Tense का प्रयोग होता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Identify the correct sentence (Stative / Possession verb rule):",
+            "hi": "सही वाक्य पहचानें (Stative / Possession verb नियम):"
+          },
+          "options": {
+            "en": [
+              "My brother is owning a luxury car.",
+              "My brother owns a luxury car.",
+              "My brother has been owning a luxury car.",
+              "My brother was owning a luxury car."
+            ],
+            "hi": [
+              "My brother is owning a luxury car.",
+              "My brother owns a luxury car.",
+              "My brother has been owning a luxury car.",
+              "My brother was owning a luxury car."
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Verbs showing possession (own, possess, belong, have) are stative verbs and are not used in continuous tense.",
+            "hi": "स्वामित्व/अधिकार दर्शाने वाली क्रियाएं (own, possess, belong) Stative verbs हैं और इनका प्रयोग continuous tense में नहीं किया जाता।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the grammatically correct sentence:",
+            "hi": "व्याकरणिक रूप से सही वाक्य का चयन करें:"
+          },
+          "options": {
+            "en": [
+              "I am knowing the answer to this question.",
+              "I know the answer to this question.",
+              "I was knowing the answer to this question.",
+              "I am having known the answer to this question."
+            ],
+            "hi": [
+              "I am knowing the answer to this question.",
+              "I know the answer to this question.",
+              "I was knowing the answer to this question.",
+              "I am having known the answer to this question."
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Verbs of thinking/knowledge (know, understand, believe, remember) are used in Simple Present, not continuous form.",
+            "hi": "सोचने/ज्ञान से जुड़ी क्रियाएं (know, understand, believe) Simple Present में प्रयोग होती हैं, continuous में नहीं।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "In which sentence is the continuous form of 'have' used CORRECTLY as an action verb?",
+            "hi": "किस वाक्य में 'have' के continuous रूप का प्रयोग एक्शन वर्ब (action verb) के रूप में सही ढंग से किया गया है?"
+          },
+          "options": {
+            "en": [
+              "She is having three dogs.",
+              "I am having lunch with my colleagues.",
+              "He is having a big mansion.",
+              "They are having a lot of money."
+            ],
+            "hi": [
+              "She is having three dogs.",
+              "I am having lunch with my colleagues.",
+              "He is having a big mansion.",
+              "They are having a lot of money."
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "'have' can be used in continuous tense when it means eating/drinking/experiencing (action), but not when showing ownership/possession.",
+            "hi": "'have' का प्रयोग continuous tense में तब किया जा सकता है जब इसका अर्थ खाने/पीने या अनुभव करने से हो, लेकिन स्वामित्व दर्शाने के लिए नहीं।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the correct one-word substitution for: \"A person who fakes illness to avoid duty or work.\"",
+            "hi": "वाक्यांश के लिए एक शब्द का चयन करें: \"बीमारी का बहाना बनाकर काम से बचने वाला व्यक्ति।\""
+          },
+          "options": {
+            "en": [
+              "Malster",
+              "Malingerer",
+              "Mud-slinger",
+              "Diffident"
+            ],
+            "hi": [
+              "Malster (माल्ट बनाने वाला)",
+              "Malingerer (बीमारी का बहाना करने वाला)",
+              "Mud-slinger (बदनामी करने वाला)",
+              "Diffident (संकोची)"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Malingerer = a person who feigns illness to escape work/duty.",
+            "hi": "Malingerer = वह व्यक्ति जो कर्तव्य से बचने के लिए बीमारी का नाटक करता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the correct one-word substitution for: \"A person who makes or deals in malt.\"",
+            "hi": "वाक्यांश के लिए एक शब्द का चयन करें: \"माल्ट बनाने या बेचने वाला व्यक्ति।\""
+          },
+          "options": {
+            "en": [
+              "Malingerer",
+              "Malster",
+              "Mud-slinger",
+              "Entrepreneur"
+            ],
+            "hi": [
+              "Malingerer",
+              "Malster",
+              "Mud-slinger",
+              "Entrepreneur"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Malster = a maker of or dealer in malt.",
+            "hi": "Malster = माल्ट का निर्माण या व्यापार करने वाला।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the correct one-word substitution for: \"A person who damages others' reputation by making accusations.\"",
+            "hi": "वाक्यांश के लिए एक शब्द का चयन करें: \"दूसरों पर आरोप लगाकर उनकी प्रतिष्ठा को नुकसान पहुंचाने वाला।\""
+          },
+          "options": {
+            "en": [
+              "Diffident",
+              "Volunteer",
+              "Mud-slinger",
+              "Malster"
+            ],
+            "hi": [
+              "Diffident",
+              "Volunteer",
+              "Mud-slinger",
+              "Malster"
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "Mud-slinger = one who makes malicious accusations to ruin someone's reputation.",
+            "hi": "Mud-slinger = दूसरों पर कीचड़ उछालने या बदनामी करने वाला।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the correct meaning of the word 'Diffident':",
+            "hi": "'Diffident' शब्द का सही अर्थ चुनिए:"
+          },
+          "options": {
+            "en": [
+              "Extremely confident and aggressive",
+              "Lacking self-confidence; shy and hesitant",
+              "Loyal and trustworthy friend",
+              "Having a dangerous intention"
+            ],
+            "hi": [
+              "अत्यधिक आत्मविश्वासी और आक्रामक",
+              "आत्मविश्वास की कमी वाला; संकोची और शर्मीला",
+              "वफादार और भरोसेमंद दोस्त",
+              "खतरनाक इरादा रखने वाला"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Diffident means lacking confidence, modest or shy.",
+            "hi": "Diffident का अर्थ है जिसमें आत्मविश्वास की कमी हो या जो संकोची/शर्मीला हो।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Fill in the blanks with the correct pair of phrases:\n\"The flight left exactly _______ at 10:00 AM, but we arrived at the airport _______ to board without rushing.\"",
+            "hi": "सही वाक्यांशों से रिक्त स्थान भरें:\n\"The flight left exactly _______ at 10:00 AM, but we arrived at the airport _______ to board without rushing.\""
+          },
+          "options": {
+            "en": [
+              "in time; on time",
+              "on time; in time",
+              "day by day; one by one",
+              "on time; one after another"
+            ],
+            "hi": [
+              "in time; on time",
+              "on time; in time",
+              "day by day; one by one",
+              "on time; one after another"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "'On time' = exactly at scheduled time; 'In time' = before it is too late.",
+            "hi": "'On time' = ठीक निर्धारित समय पर; 'In time' = समय रहते / देर होने से पहले।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Which of the following sentences is grammatically CORRECT regarding absolute adjectives?",
+            "hi": "Absolute adjectives से संबंधित निम्नलिखित में से कौन सा वाक्य व्याकरणिक रूप से सही है?"
+          },
+          "options": {
+            "en": [
+              "This art piece is the most unique of all.",
+              "This is a more complete solution to the problem.",
+              "Her explanation was perfect.",
+              "The glass is getting more empty."
+            ],
+            "hi": [
+              "This art piece is the most unique of all.",
+              "This is a more complete solution to the problem.",
+              "Her explanation was perfect.",
+              "The glass is getting more empty."
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "Non-gradable / Absolute adjectives like unique, complete, perfect, empty do not take 'more' or 'most'.",
+            "hi": "Absolute adjectives (जैसे unique, complete, perfect, empty) के साथ 'more' या 'most' का प्रयोग नहीं होता।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Fill in the blanks with appropriate verbs according to Subject-Verb Agreement:\n1. A number of students _______ absent today.\n2. The number of applicants _______ increasing daily.",
+            "hi": "Subject-Verb Agreement के अनुसार सही क्रियाओं का चयन करें:\n1. A number of students _______ absent today.\n2. The number of applicants _______ increasing daily."
+          },
+          "options": {
+            "en": [
+              "is; are",
+              "are; is",
+              "are; are",
+              "is; is"
+            ],
+            "hi": [
+              "is; are",
+              "are; is",
+              "are; are",
+              "is; is"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Rule: 'A number of + plural noun' takes a Plural Verb, while 'The number of + plural noun' takes a Singular Verb.",
+            "hi": "नियम: 'A number of + plural noun' के साथ Plural Verb, जबकि 'The number of + plural noun' के साथ Singular Verb का प्रयोग होता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Choose the grammatically correct sentence:",
+            "hi": "व्याकरणिक रूप से सही वाक्य का चयन करें:"
+          },
+          "options": {
+            "en": [
+              "One of my friends are going to London.",
+              "One of my friends is going to London.",
+              "One of my friend is going to London.",
+              "One of my friends have gone to London."
+            ],
+            "hi": [
+              "One of my friends are going to London.",
+              "One of my friends is going to London.",
+              "One of my friend is going to London.",
+              "One of my friends have gone to London."
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Rule: 'One of + plural noun' takes a Singular Verb ('is').",
+            "hi": "नियम: 'One of + plural noun' के बाद Singular Verb ('is') का प्रयोग होता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Choose the correct sentence following the 'More than one' rule:",
+            "hi": "'More than one' नियम का पालन करने वाले सही वाक्य का चयन करें:"
+          },
+          "options": {
+            "en": [
+              "More than one student has passed the exam.",
+              "More than one student have passed the exam.",
+              "More than one students has passed the exam.",
+              "More students than one has passed the exam."
+            ],
+            "hi": [
+              "More than one student has passed the exam.",
+              "More than one student have passed the exam.",
+              "More than one students has passed the exam.",
+              "More students than one has passed the exam."
+            ]
+          },
+          "answer": 0,
+          "explanation": {
+            "en": "Rule: 'More than one + singular noun' takes a Singular Verb ('has'). (Note: 'More + plural noun + than one' takes a plural verb).",
+            "hi": "नियम: 'More than one + singular noun' के साथ Singular Verb ('has') का प्रयोग होता है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Choose the grammatically correct sentence according to the proximity rule of Subject-Verb Agreement:",
+            "hi": "Subject-Verb Agreement के निकटता नियम (Proximity rule) के अनुसार सही वाक्य का चयन करें:"
+          },
+          "options": {
+            "en": [
+              "Neither the teacher nor the students was present.",
+              "Neither the teacher nor the students were present.",
+              "Neither the students nor the teacher were present.",
+              "Either you or he are wrong."
+            ],
+            "hi": [
+              "Neither the teacher nor the students was present.",
+              "Neither the teacher nor the students were present.",
+              "Neither the students nor the teacher were present.",
+              "Either you or he are wrong."
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "When subjects are joined by 'Neither...nor' or 'Either...or', the verb follows the nearest subject ('students' → 'were').",
+            "hi": "जब कर्ता 'Neither...nor' या 'Either...or' से जुड़े हों, तो क्रिया निकटतम कर्ता ('students' → 'were') के अनुसार आती है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the correctly spelt word:",
+            "hi": "सही वर्तनी (Spelling) वाले शब्द का चयन करें:"
+          },
+          "options": {
+            "en": [
+              "Acommodate",
+              "Accommodate",
+              "Acomodate",
+              "Accomodate"
+            ],
+            "hi": [
+              "Acommodate",
+              "Accommodate",
+              "Acomodate",
+              "Accomodate"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Correct spelling is 'Accommodate' (has double 'c' and double 'm').",
+            "hi": "सही वर्तनी 'Accommodate' है (इसमें दो 'c' और दो 'm' होते हैं)।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the correctly spelt word:",
+            "hi": "सही वर्तनी वाले शब्द का चयन करें:"
+          },
+          "options": {
+            "en": [
+              "Embarassment",
+              "Embarrasment",
+              "Embarrassment",
+              "Embarasment"
+            ],
+            "hi": [
+              "Embarassment",
+              "Embarrasment",
+              "Embarrassment",
+              "Embarasment"
+            ]
+          },
+          "answer": 2,
+          "explanation": {
+            "en": "Correct spelling is 'Embarrassment' (has double 'r' and double 's').",
+            "hi": "सही वर्तनी 'Embarrassment' है (इसमें दो 'r' और दो 's' होते हैं)।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the synonym of the word 'PERFIDIOUS':",
+            "hi": "'PERFIDIOUS' शब्द का पर्यायवाची (Synonym) चुनिए:"
+          },
+          "options": {
+            "en": [
+              "Faithful",
+              "Disloyal",
+              "Obedient",
+              "Diffident"
+            ],
+            "hi": [
+              "Faithful (वफादार)",
+              "Disloyal (अविश्वसनीय/धोखेबाज़)",
+              "Obedient (आज्ञाकारी)",
+              "Diffident (संकोची)"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Perfidious means untrustworthy or deceitful; its synonym is Disloyal.",
+            "hi": "Perfidious का अर्थ होता है धोखेबाज या अविश्वसनीय; इसका पर्यायवाची Disloyal है।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the correct meaning of the word 'LOPSIDED':",
+            "hi": "'LOPSIDED' शब्द का सही अर्थ चुनिए:"
+          },
+          "options": {
+            "en": [
+              "Balanced equally on both sides",
+              "With one side lower or smaller than the other",
+              "Moving in a smooth circular direction",
+              "Completely transparent"
+            ],
+            "hi": [
+              "दोनों तरफ से समान रूप से संतुलित",
+              "एक तरफ से नीचा या छोटा होना (असमान/तिरछा)",
+              "वृत्ताकार दिशा में घूमना",
+              "पूरी तरह से पारदर्शी"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Lopsided means uneven or with one side lower, smaller, or heavier than the other.",
+            "hi": "Lopsided का अर्थ होता है एक तरफ झुका हुआ, असमान या एक पक्ष का छोटा/नीचा होना।"
+          },
+          "pyq": ""
+        },
+        {
+          "question": {
+            "en": "Select the correct meaning of the word 'JEOPARDIZE':",
+            "hi": "'JEOPARDIZE' शब्द का अर्थ क्या है?"
+          },
+          "options": {
+            "en": [
+              "To protect from danger",
+              "To put something at risk or in danger",
+              "To praise publicly",
+              "To finish quickly"
+            ],
+            "hi": [
+              "खतरे से बचाना",
+              "किसी चीज़ को खतरे या जोखिम में डालना",
+              "सार्वजनिक रूप से प्रशंसा करना",
+              "जल्दी पूरा करना"
+            ]
+          },
+          "answer": 1,
+          "explanation": {
+            "en": "Jeopardize means to put someone or something into a situation in which there is a danger of loss or harm.",
+            "hi": "Jeopardize का अर्थ है किसी को या किसी चीज़ को खतरे/जोखिम में डालना।"
+          },
+          "pyq": ""
+        }
+      ]
+    }
+  ],
+  "_h": 1680,
+  "_x": 80,
+  "_y": 880,
+  "_realH": 47,
+  "_realW": 220
+}
