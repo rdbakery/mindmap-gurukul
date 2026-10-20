@@ -4012,7 +4012,9 @@ body.dark-mode .quiz-pyq-tag {
   margin-left: 6px;
 }
 .quiz-badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 2px 8px;
   background: #e6f2ff;
   color: #1e3a8a;
@@ -4021,6 +4023,10 @@ body.dark-mode .quiz-pyq-tag {
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+}
+.quiz-badge-dropdown {
+  font-size: 11px;
+  line-height: 1;
 }
 
 .node-quiz-menu {

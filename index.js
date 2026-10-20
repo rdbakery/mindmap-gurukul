@@ -1899,7 +1899,7 @@ function renderQuizBadge(node) {
   return `
     <div class="quiz-badge-group">
       <div class="quiz-badge" ${clickHandler} title="${title}">
-        🧠 Quiz
+        🧠 Quiz${quizzes.length > 1 ? ' <span class="quiz-badge-dropdown" aria-hidden="true">▾</span>' : ""}
       </div>
     </div>
   `;
