@@ -2593,9 +2593,29 @@ body.dark-mode .node.drop-after {
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
+.important-notice-actions button:disabled {
+  border-color: #87948b;
+  background: #87948b;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .important-notice-actions button:hover {
   background: #14532d;
   transform: translateY(-1px);
+}
+
+.important-notice-actions button:disabled:hover {
+  background: #87948b;
+  transform: none;
+}
+
+#backupWarningCountdown {
+  display: block;
+  margin-top: 9px;
+  color: #5f6d77;
+  font-size: 12px;
+  text-align: center;
 }
 
 /* ===== API KEY PROMPT ===== */

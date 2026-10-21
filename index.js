@@ -868,18 +868,36 @@ function showBackupWarningPopup() {
       <div class="important-notice-callout"><strong>Protect your work</strong><span>Export and back up your mindmaps before clearing browser data or cache.</span></div>
     </div>
     <div class="important-notice-actions">
-      <button id="closeBackupWarningBtn" class="save" type="button">I Understand</button>
+      <button id="closeBackupWarningBtn" class="save" type="button" disabled>I Understand (5)</button>
+      <span id="backupWarningCountdown" role="status" aria-live="polite">Please wait 5 seconds.</span>
     </div>
   `;
 
   document.body.appendChild(modal);
 
+  const understandButton = document.getElementById('closeBackupWarningBtn');
+  const countdown = document.getElementById('backupWarningCountdown');
+  let secondsRemaining = 5;
+  const countdownInterval = window.setInterval(() => {
+    secondsRemaining -= 1;
+    if (secondsRemaining <= 0) {
+      window.clearInterval(countdownInterval);
+      understandButton.disabled = false;
+      understandButton.textContent = 'I Understand';
+      countdown.textContent = 'You can continue.';
+      return;
+    }
+    understandButton.textContent = `I Understand (${secondsRemaining})`;
+    countdown.textContent = `Please wait ${secondsRemaining} seconds.`;
+  }, 1000);
+
   const closeModal = () => {
+    window.clearInterval(countdownInterval);
     modal.remove();
     overlay.remove();
   };
 
-  document.getElementById('closeBackupWarningBtn').onclick = closeModal;
+  understandButton.onclick = closeModal;
 }
 
 /* ================= MAP MGMT ================= */
@@ -5276,8 +5294,6 @@ function openReviewItem(item) {
 
 /* ================= PREVENT ACCIDENTAL REFRESH ================= */
 window.addEventListener('beforeunload', function (e) {
-  if (document.getElementById('aiQuizModal')) {
-    e.preventDefault();
-    e.returnValue = '';
-  }
+  e.preventDefault();
+  e.returnValue = '';
 });
