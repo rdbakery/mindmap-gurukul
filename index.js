@@ -1192,31 +1192,89 @@ async function copyNodeToMap(nodeId) {
     return;
   }
 
-  const choices = destinations.map((map, index) => `${index + 1}. ${map.name}`).join("\n");
-  const selection = prompt(`Copy this node and its children to which note?\n${choices}`);
-  if (selection === null) return;
-  const destination = destinations[Number.parseInt(selection, 10) - 1];
-  if (!destination) {
-    alert("Enter a valid note number.");
-    return;
-  }
+  document.getElementById("copyNodeOverlay")?.remove();
+  document.getElementById("copyNodeDialog")?.remove();
 
-  const destinationMap = await loadMap(destination.id);
-  if (!destinationMap) {
-    alert("The destination note could not be loaded.");
-    return;
-  }
+  const countNodes = node => 1 + (node.children || []).reduce((count, child) => count + countNodes(child), 0);
+  const overlay = document.createElement("div");
+  overlay.id = "copyNodeOverlay";
+  overlay.className = "copy-node-overlay";
+  const dialog = document.createElement("section");
+  dialog.id = "copyNodeDialog";
+  dialog.className = "copy-node-dialog";
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.setAttribute("aria-labelledby", "copyNodeTitle");
+  dialog.innerHTML = `
+    <div class="copy-node-dialog-heading">
+      <span class="copy-node-dialog-icon" aria-hidden="true">⧉</span>
+      <div>
+        <h2 id="copyNodeTitle">Copy node to another note</h2>
+        <p>The original node stays where it is.</p>
+      </div>
+      <button type="button" class="copy-node-close" aria-label="Close">×</button>
+    </div>
+    <div class="copy-node-summary">
+      <span class="copy-node-summary-label">Copying</span>
+      <strong>${escapeHtml(sourceNode.text || "Untitled node")}</strong>
+      <span>${countNodes(sourceNode)} ${countNodes(sourceNode) === 1 ? "node" : "nodes"}, including all children</span>
+    </div>
+    <label class="copy-node-destination-label" for="copyNodeDestination">Destination note</label>
+    <select id="copyNodeDestination" class="copy-node-destination">
+      <option value="">Choose a saved note...</option>
+      ${destinations.map(map => `<option value="${escapeHtml(map.id)}">${escapeHtml(map.name || "Untitled note")}</option>`).join("")}
+    </select>
+    <div class="copy-node-dialog-actions">
+      <button type="button" class="copy-node-cancel">Cancel</button>
+      <button type="button" class="copy-node-confirm" disabled>Copy node</button>
+    </div>
+  `;
+  document.body.append(overlay, dialog);
 
-  const copySubtree = node => ({
-    ...clone(node),
-    id: uid(),
-    children: (node.children || []).map(copySubtree)
-  });
-  const copiedNode = copySubtree(sourceNode);
-  destinationMap.children = Array.isArray(destinationMap.children) ? destinationMap.children : [];
-  destinationMap.children.push(copiedNode);
-  await saveMap(destination.id, destinationMap.text, destinationMap);
-  showFlashMessage(`Copied "${sourceNode.text}" and its children to ${destination.name}.`);
+  const closeDialog = () => {
+    overlay.remove();
+    dialog.remove();
+    document.removeEventListener("keydown", onKeyDown);
+  };
+  const destinationSelect = dialog.querySelector("#copyNodeDestination");
+  const copyButton = dialog.querySelector(".copy-node-confirm");
+  const onKeyDown = event => {
+    if (event.key === "Escape") closeDialog();
+  };
+  destinationSelect.onchange = () => {
+    copyButton.disabled = !destinationSelect.value;
+  };
+  dialog.querySelector(".copy-node-close").onclick = closeDialog;
+  dialog.querySelector(".copy-node-cancel").onclick = closeDialog;
+  overlay.onclick = closeDialog;
+  document.addEventListener("keydown", onKeyDown);
+  destinationSelect.focus();
+
+  copyButton.onclick = async () => {
+    const destination = destinations.find(map => map.id === destinationSelect.value);
+    if (!destination) return;
+    copyButton.disabled = true;
+    copyButton.textContent = "Copying...";
+
+    const destinationMap = await loadMap(destination.id);
+    if (!destinationMap) {
+      closeDialog();
+      alert("The destination note could not be loaded.");
+      return;
+    }
+
+    const copySubtree = node => ({
+      ...clone(node),
+      id: uid(),
+      children: (node.children || []).map(copySubtree)
+    });
+    const copiedNode = copySubtree(sourceNode);
+    destinationMap.children = Array.isArray(destinationMap.children) ? destinationMap.children : [];
+    destinationMap.children.push(copiedNode);
+    await saveMap(destination.id, destinationMap.text, destinationMap);
+    closeDialog();
+    showFlashMessage(`Copied "${sourceNode.text}" and its children to ${destination.name}.`);
+  };
 }
 
 
@@ -2052,7 +2110,7 @@ h.innerHTML = `
   <button onclick="addChild('${n.id}')">➕ Add</button>
   <button onclick="editNode('${n.id}')">✏️ Edit</button>
   ${n.id !== currentMap.id ? `<button onclick="deleteNode('${n.id}')">🗑️ Delete</button>` : ""}
-  ${isAdmin && n.id !== currentMap.id ? `<button onclick="copyNodeToMap('${n.id}')">📄 Copy to another note</button>` : ""}
+  ${isAdmin && n.id !== currentMap.id ? `<button onclick="copyNodeToMap('${n.id}')">📄 Copy to</button>` : ""}
   <button onclick="expandAllChildren('${n.id}')">🌿 Expand branch</button>
   ${APP_CONFIG.features.importantMarker ? `<button onclick="toggleImportant('${n.id}')">${n.important ? "⭐ Remove Important" : "⭐ Mark Important"}</button>` : ""}
   ${APP_CONFIG.features.focusMode ? `<button onclick="toggleFocus('${n.id}')">${focusedNodeId === n.id ? "🎯 Exit focus" : "🎯 Focus"}</button>` : ""}
