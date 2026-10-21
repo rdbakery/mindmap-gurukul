@@ -1825,7 +1825,7 @@
       "text": "Interest",
       "collapsed": true,
       "important": false,
-      "note": "CI − SI = P[(1 + R/100)ⁿ − 1 − nR/100]\n\nDiff for 3 yrs = P x (R/100)2 x (3 + R/100)",
+      "note": "TAG:\nQuantitative Aptitude → Simple Interest and Compound Interest → Concepts → Differences → Formulas → Types of Questions → Solved Examples → Practice Questions\n\n============================================================\nSIMPLE INTEREST (SI) AND COMPOUND INTEREST (CI)\n============================================================\n\n1. BASIC CONCEPTS\n============================================================\n\nPRINCIPAL (P):\nThe original amount of money borrowed, lent or invested.\n\nRATE (R):\nThe annual interest rate expressed as a percentage.\n\nTIME (T):\nThe duration for which money is borrowed, lent or invested, usually in years.\n\nSIMPLE INTEREST (SI):\nInterest is calculated only on the original principal throughout the entire period.\n\nCOMPOUND INTEREST (CI):\nInterest is calculated on the principal plus the accumulated interest from previous periods.\n\nAMOUNT (A):\nThe total money payable or receivable after adding interest to the principal.\n\nFormula:\nAmount = Principal + Interest\n\n============================================================\n2. SIMPLE INTEREST FORMULAS\n============================================================\n\nFORMULA 1: SIMPLE INTEREST\n\nSI = (P × R × T) / 100\n\nFORMULA 2: AMOUNT UNDER SIMPLE INTEREST\n\nA = P + SI\n\nA = P(1 + RT/100)\n\nFORMULA 3: PRINCIPAL\n\nP = (SI × 100) / (R × T)\n\nFORMULA 4: RATE\n\nR = (SI × 100) / (P × T)\n\nFORMULA 5: TIME\n\nT = (SI × 100) / (P × R)\n\nWhere:\nP = Principal\nR = Annual rate in percent\nT = Time in years\nSI = Simple Interest\nA = Amount\n\n============================================================\n3. COMPOUND INTEREST FORMULAS\n============================================================\n\nFORMULA 1: AMOUNT COMPOUNDED ANNUALLY\n\nA = P(1 + R/100)^T\n\nFORMULA 2: COMPOUND INTEREST\n\nCI = A − P\n\nCI = P[(1 + R/100)^T − 1]\n\nFORMULA 3: COMPOUNDING HALF-YEARLY\n\nA = P(1 + R/200)^(2T)\n\nRate per half-year = R/2\n\nNumber of periods = 2T\n\nFORMULA 4: COMPOUNDING QUARTERLY\n\nA = P(1 + R/400)^(4T)\n\nRate per quarter = R/4\n\nNumber of periods = 4T\n\nFORMULA 5: COMPOUNDING MONTHLY\n\nA = P(1 + R/1200)^(12T)\n\nRate per month = R/12\n\nNumber of periods = 12T\n\nFORMULA 6: DIFFERENT ANNUAL RATES\n\nIf the annual rates are R1%, R2%, R3% for successive years:\n\nA = P(1 + R1/100)(1 + R2/100)(1 + R3/100)\n\nCI = A − P\n\nIMPORTANT:\nFor annual compounding, interest is added to the principal at the end of each year.\n\n============================================================\n4. DIFFERENCE BETWEEN SI AND CI\n============================================================\n\nSIMPLE INTEREST:\nInterest is calculated only on the original principal.\nInterest earned each year remains constant when the rate is fixed.\nFormula: SI = PRT/100\n\nCOMPOUND INTEREST:\nInterest is calculated on the updated balance.\nInterest earned each year generally increases when the rate is positive.\nFormula: CI = P[(1 + R/100)^T − 1]\n\nEXAMPLE:\n\nPrincipal = ₹10,000\nRate = 10% per annum\nTime = 2 years\n\nSIMPLE INTEREST:\n\nSI = (10,000 × 10 × 2)/100\n   = ₹2,000\n\nAmount = ₹10,000 + ₹2,000\n       = ₹12,000\n\nCOMPOUND INTEREST:\n\nYear 1 interest = 10% of 10,000\n                = ₹1,000\n\nAmount after Year 1 = ₹11,000\n\nYear 2 interest = 10% of 11,000\n                = ₹1,100\n\nTotal CI = ₹1,000 + ₹1,100\n         = ₹2,100\n\nAmount = ₹12,100\n\nDIFFERENCE:\n\nCI − SI = ₹2,100 − ₹2,000\n        = ₹100\n\nAnswer: ₹100\n\n============================================================\n5. IMPORTANT DIFFERENCE FORMULAS\n============================================================\n\nTYPE 1: DIFFERENCE FOR 2 YEARS\n\nFor the same principal and annual rate, compounded annually:\n\nCI − SI = P(R/100)^2\n\nExample:\n\nP = ₹10,000\nR = 10%\n\nDifference = 10,000 × (10/100)^2\n           = 10,000 × 0.01\n           = ₹100\n\nTYPE 2: DIFFERENCE FOR 3 YEARS\n\nCI − SI = P[3(R/100)^2 + (R/100)^3]\n\nExample:\n\nP = ₹10,000\nR = 10%\n\nDifference = 10,000[3(0.1)^2 + (0.1)^3]\n           = 10,000(0.03 + 0.001)\n           = ₹310\n\nTYPE 3: DIFFERENCE FOR 2 YEARS AT DIFFERENT RATES\n\nIf the rates for the two years are R1% and R2%:\n\nA = P(1 + R1/100)(1 + R2/100)\n\nSI = P(R1 + R2)/100\n\nDifference = P(R1/100)(R2/100)\n\nTYPE 4: COMPOUND INTEREST FOR 2 YEARS\n\nCI = P[(1 + R/100)^2 − 1]\n\nExpanded form:\n\nCI = P[2R/100 + R²/10,000]\n\n============================================================\n6. TYPE 1: FIND SIMPLE INTEREST\n============================================================\n\nQUESTION 1:\n\nFind the simple interest on ₹8,000 at 5% per annum for 3 years.\n\nOptions:\nA) ₹1,000\nB) ₹1,200\nC) ₹1,400\nD) ₹1,600\n\nSOLUTION:\n\nSI = (P × R × T)/100\n\nSI = (8,000 × 5 × 3)/100\n   = ₹1,200\n\nCorrect Answer: B) ₹1,200\n\n============================================================\n7. TYPE 2: FIND THE AMOUNT UNDER SI\n============================================================\n\nQUESTION 2:\n\nFind the amount on ₹12,000 at 8% simple interest for 2 years.\n\nOptions:\nA) ₹13,420\nB) ₹13,920\nC) ₹14,000\nD) ₹14,420\n\nSOLUTION:\n\nSI = (12,000 × 8 × 2)/100\n   = ₹1,920\n\nAmount = Principal + SI\n       = 12,000 + 1,920\n       = ₹13,920\n\nCorrect Answer: B) ₹13,920\n\n============================================================\n8. TYPE 3: FIND COMPOUND INTEREST\n============================================================\n\nQUESTION 3:\n\nFind the compound interest on ₹5,000 at 10% per annum for 2 years, compounded annually.\n\nOptions:\nA) ₹1,000\nB) ₹1,050\nC) ₹1,100\nD) ₹1,200\n\nSOLUTION:\n\nA = P(1 + R/100)^T\n\nA = 5,000(1 + 10/100)^2\n  = 5,000(1.1)^2\n  = 5,000 × 1.21\n  = ₹6,050\n\nCI = A − P\n   = 6,050 − 5,000\n   = ₹1,050\n\nCorrect Answer: B) ₹1,050\n\n============================================================\n9. TYPE 4: FIND THE DIFFERENCE BETWEEN CI AND SI\n============================================================\n\nQUESTION 4:\n\nFind the difference between compound interest and simple interest on ₹20,000 at 5% per annum for 2 years.\n\nOptions:\nA) ₹25\nB) ₹50\nC) ₹75\nD) ₹100\n\nSOLUTION:\n\nDifference = P(R/100)^2\n\nDifference = 20,000(5/100)^2\n           = 20,000 × 0.0025\n           = ₹50\n\nCorrect Answer: B) ₹50\n\n============================================================\n10. TYPE 5: FIND THE PRINCIPAL\n============================================================\n\nQUESTION 5:\n\nThe simple interest is ₹1,500 at 10% per annum for 3 years. Find the principal.\n\nOptions:\nA) ₹4,000\nB) ₹5,000\nC) ₹6,000\nD) ₹7,000\n\nSOLUTION:\n\nP = (SI × 100)/(R × T)\n\nP = (1,500 × 100)/(10 × 3)\n  = 150,000/30\n  = ₹5,000\n\nCorrect Answer: B) ₹5,000\n\n============================================================\n11. TYPE 6: FIND THE RATE\n============================================================\n\nQUESTION 6:\n\nA principal of ₹4,000 earns ₹1,200 as simple interest in 5 years. Find the annual rate.\n\nOptions:\nA) 5%\nB) 6%\nC) 7%\nD) 8%\n\nSOLUTION:\n\nR = (SI × 100)/(P × T)\n\nR = (1,200 × 100)/(4,000 × 5)\n  = 120,000/20,000\n  = 6%\n\nCorrect Answer: B) 6%\n\n============================================================\n12. TYPE 7: FIND THE TIME\n============================================================\n\nQUESTION 7:\n\nAt what time will ₹6,000 earn ₹1,800 simple interest at 10% per annum?\n\nOptions:\nA) 2 years\nB) 3 years\nC) 4 years\nD) 5 years\n\nSOLUTION:\n\nT = (SI × 100)/(P × R)\n\nT = (1,800 × 100)/(6,000 × 10)\n  = 180,000/60,000\n  = 3 years\n\nCorrect Answer: B) 3 years\n\n============================================================\n13. TYPE 8: COMPOUNDING HALF-YEARLY\n============================================================\n\nQUESTION 8:\n\nFind the compound interest on ₹10,000 at 10% per annum for 1 year, compounded half-yearly.\n\nOptions:\nA) ₹1,000\nB) ₹1,025\nC) ₹1,050\nD) ₹1,100\n\nSOLUTION:\n\nHalf-yearly rate = 10/2 = 5%\n\nNumber of periods = 2\n\nA = 10,000(1 + 5/100)^2\n  = 10,000(1.05)^2\n  = ₹11,025\n\nCI = 11,025 − 10,000\n   = ₹1,025\n\nCorrect Answer: B) ₹1,025\n\n============================================================\n14. TYPE 9: COMPOUNDING QUARTERLY\n============================================================\n\nQUESTION 9:\n\nFind the compound interest on ₹16,000 at 8% per annum for 1 year, compounded quarterly.\n\nOptions:\nA) ₹1,200\nB) ₹1,280\nC) ₹1,298.59\nD) ₹1,400\n\nSOLUTION:\n\nQuarterly rate = 8/4 = 2%\n\nNumber of quarters = 4\n\nA = 16,000(1.02)^4\n  = ₹17,318.59 approximately\n\nCI = 17,318.59 − 16,000\n   = ₹1,318.59 approximately\n\nCorrect Answer: None of the options\n\nNOTE:\nThe options contain an error. The correct compound interest is approximately ₹1,318.59.\n\n============================================================\n15. TYPE 10: DIFFERENT RATES IN SUCCESSIVE YEARS\n============================================================\n\nQUESTION 10:\n\nFind the amount on ₹10,000 invested at 10% in the first year and 20% in the second year, compounded annually.\n\nOptions:\nA) ₹12,000\nB) ₹13,000\nC) ₹13,200\nD) ₹13,500\n\nSOLUTION:\n\nAmount after Year 1:\n\n10,000 × 1.10 = ₹11,000\n\nAmount after Year 2:\n\n11,000 × 1.20 = ₹13,200\n\nCorrect Answer: C) ₹13,200\n\n============================================================\n16. TYPE 11: POPULATION OR VALUE INCREASE\n============================================================\n\nQUESTION 11:\n\nA town has a population of 20,000. If the population increases by 10% every year, find the population after 2 years.\n\nOptions:\nA) 22,000\nB) 24,000\nC) 24,200\nD) 25,000\n\nSOLUTION:\n\nPopulation after 2 years:\n\n= 20,000(1 + 10/100)^2\n= 20,000 × 1.21\n= 24,200\n\nCorrect Answer: C) 24,200\n\nIMPORTANT:\nRepeated percentage growth is calculated using compound growth.\n\n============================================================\n17. TYPE 12: DEPRECIATION\n============================================================\n\nQUESTION 12:\n\nA machine costs ₹50,000 and depreciates by 10% every year. Find its value after 2 years.\n\nOptions:\nA) ₹40,000\nB) ₹40,500\nC) ₹41,000\nD) ₹45,000\n\nSOLUTION:\n\nValue = P(1 − R/100)^T\n\nValue = 50,000(1 − 10/100)^2\n      = 50,000(0.9)^2\n      = 50,000 × 0.81\n      = ₹40,500\n\nCorrect Answer: B) ₹40,500\n\n============================================================\n18. TYPE 13: COMPOUND INTEREST FOR 3 YEARS\n============================================================\n\nQUESTION 13:\n\nFind the compound interest on ₹10,000 at 10% per annum for 3 years.\n\nOptions:\nA) ₹3,000\nB) ₹3,100\nC) ₹3,300\nD) ₹3,500\n\nSOLUTION:\n\nA = 10,000(1.1)^3\n  = 10,000 × 1.331\n  = ₹13,310\n\nCI = 13,310 − 10,000\n   = ₹3,310\n\nCorrect Answer: None of the options\n\nNOTE:\nThe correct compound interest is ₹3,310. The options contain an error.\n\n============================================================\n19. TYPE 14: FIND THE DIFFERENCE FOR 3 YEARS\n============================================================\n\nQUESTION 14:\n\nFind the difference between CI and SI on ₹10,000 at 10% per annum for 3 years.\n\nOptions:\nA) ₹210\nB) ₹300\nC) ₹310\nD) ₹331\n\nSOLUTION:\n\nSI = (10,000 × 10 × 3)/100\n   = ₹3,000\n\nCI = 10,000[(1.1)^3 − 1]\n   = 10,000(1.331 − 1)\n   = ₹3,310\n\nDifference = 3,310 − 3,000\n           = ₹310\n\nCorrect Answer: C) ₹310\n\n============================================================\n20. TYPE 15: FIND THE RATE WHEN CI AND SI DIFFERENCE IS GIVEN\n============================================================\n\nQUESTION 15:\n\nThe difference between CI and SI on a principal for 2 years is ₹144 at 12% per annum. Find the principal.\n\nOptions:\nA) ₹8,000\nB) ₹9,000\nC) ₹10,000\nD) ₹12,000\n\nSOLUTION:\n\nDifference = P(R/100)^2\n\n144 = P(12/100)^2\n\n144 = P × 0.0144\n\nP = 144/0.0144\n  = ₹10,000\n\nCorrect Answer: C) ₹10,000\n\n============================================================\n21. TYPE 16: SIMPLE INTEREST WHEN TIME IS IN MONTHS\n============================================================\n\nQUESTION 16:\n\nFind the simple interest on ₹9,000 at 8% per annum for 9 months.\n\nOptions:\nA) ₹450\nB) ₹540\nC) ₹600\nD) ₹720\n\nSOLUTION:\n\nTime = 9/12 years\n\nSI = (9,000 × 8 × 9)/(100 × 12)\n   = ₹540\n\nCorrect Answer: B) ₹540\n\n============================================================\n22. TYPE 17: COMPOUND INTEREST WHEN TIME IS IN MONTHS\n============================================================\n\nQUESTION 17:\n\nFind the compound interest on ₹10,000 at 12% per annum for 6 months, compounded half-yearly.\n\nOptions:\nA) ₹500\nB) ₹600\nC) ₹612\nD) ₹1,200\n\nSOLUTION:\n\nHalf-yearly rate = 12/2 = 6%\n\nNumber of periods = 1\n\nCI = 10,000 × 6/100\n   = ₹600\n\nCorrect Answer: B) ₹600\n\nIMPORTANT:\nFor annual compounding, a fractional year is often handled according to the specific question's convention. Read the wording carefully.\n\n============================================================\n23. TYPE 18: FIND THE PRINCIPAL FROM AMOUNT UNDER CI\n============================================================\n\nQUESTION 18:\n\nThe amount becomes ₹12,100 after 2 years at 10% per annum, compounded annually. Find the principal.\n\nOptions:\nA) ₹9,000\nB) ₹10,000\nC) ₹11,000\nD) ₹12,000\n\nSOLUTION:\n\nA = P(1 + R/100)^T\n\n12,100 = P(1.1)^2\n\n12,100 = 1.21P\n\nP = 12,100/1.21\n  = ₹10,000\n\nCorrect Answer: B) ₹10,000\n\n============================================================\n24. TYPE 19: COMPOUND INTEREST AND SIMPLE INTEREST COMPARISON\n============================================================\n\nQUESTION 19:\n\nFor the same principal, annual rate and 2-year period, which statement is correct when the annual rate is positive and interest is compounded annually?\n\nOptions:\nA) SI is always greater than CI.\nB) CI is greater than SI.\nC) SI and CI are always equal.\nD) CI is always zero.\n\nCorrect Answer: B) CI is greater than SI.\n\nExplanation:\nIn the second year, compound interest is earned on the first year's interest as well as the original principal.\n\n============================================================\n25. TYPE 20: FIND THE RATE USING AMOUNT UNDER SI\n============================================================\n\nQUESTION 20:\n\nA sum of ₹15,000 becomes ₹18,000 in 4 years at simple interest. Find the annual rate.\n\nOptions:\nA) 4%\nB) 5%\nC) 6%\nD) 8%\n\nSOLUTION:\n\nSI = Amount − Principal\n   = 18,000 − 15,000\n   = ₹3,000\n\nR = (SI × 100)/(P × T)\n\nR = (3,000 × 100)/(15,000 × 4)\n  = 5%\n\nCorrect Answer: B) 5%\n\n============================================================\n26. QUICK COMPARISON TABLE\n============================================================\n\nFEATURE                 SIMPLE INTEREST       COMPOUND INTEREST\n\nInterest calculation    Original principal    Updated balance\nInterest per year       Constant              Generally increases\nFormula for interest    PRT/100               A − P\nAmount formula          P(1 + RT/100)         P(1 + R/100)^T\nInterest on interest    No                    Yes\nFor 1 year               SI = CI               SI = CI\nFor 2 years              SI ≤ CI               CI ≥ SI\nFor positive rate        SI < CI after 2 years  CI > SI after 2 years\n\n============================================================\n27. EXAM SHORTCUTS\n============================================================\n\n1. For 2 years:\n   CI − SI = P(R/100)^2\n\n2. For 3 years:\n   CI − SI = P[3(R/100)^2 + (R/100)^3]\n\n3. For half-yearly compounding:\n   Rate = R/2\n   Periods = 2T\n\n4. For quarterly compounding:\n   Rate = R/4\n   Periods = 4T\n\n5. For population growth:\n   Final Population = Initial Population(1 + R/100)^T\n\n6. For depreciation:\n   Final Value = Initial Value(1 − R/100)^T\n\n7. Amount = Principal + Interest\n\n8. CI = Amount − Principal\n\n============================================================\n28. PRACTICE QUESTIONS\n============================================================\n\nQUESTION 21:\nFind SI on ₹7,500 at 8% for 2 years.\n\nOptions:\nA) ₹1,000\nB) ₹1,100\nC) ₹1,200\nD) ₹1,300\n\nAnswer: C) ₹1,200\n\nExplanation:\nSI = 7,500 × 8 × 2/100 = ₹1,200\n\n------------------------------------------------------------\n\nQUESTION 22:\nFind CI on ₹4,000 at 5% per annum for 2 years.\n\nOptions:\nA) ₹400\nB) ₹410\nC) ₹420\nD) ₹450\n\nAnswer: B) ₹410\n\nExplanation:\nAmount = 4,000(1.05)^2 = ₹4,410\nCI = 4,410 − 4,000 = ₹410\n\n------------------------------------------------------------\n\nQUESTION 23:\nFind the difference between SI and CI on ₹8,000 at 10% for 2 years.\n\nOptions:\nA) ₹40\nB) ₹60\nC) ₹80\nD) ₹100\n\nAnswer: C) ₹80\n\nExplanation:\nDifference = 8,000(0.1)^2 = ₹80\n\n------------------------------------------------------------\n\nQUESTION 24:\nA sum becomes ₹6,600 in 2 years at 10% simple interest. Find the principal.\n\nOptions:\nA) ₹5,000\nB) ₹5,500\nC) ₹6,000\nD) ₹6,200\n\nAnswer: B) ₹5,500\n\nExplanation:\nAmount = P(1 + RT/100)\n6,600 = 1.2P\nP = ₹5,500\n\n------------------------------------------------------------\n\nQUESTION 25:\nA machine worth ₹80,000 depreciates by 5% annually. Find its value after 2 years.\n\nOptions:\nA) ₹72,000\nB) ₹72,200\nC) ₹72,400\nD) ₹75,000\n\nAnswer: B) ₹72,200\n\nExplanation:\nValue = 80,000(0.95)^2\n      = ₹72,200\n\n============================================================\nEND OF NOTES\n============================================================",
       "youtube": "",
       "examHistory": [],
       "children": [
@@ -1895,6 +1895,17 @@
               "children": []
             }
           ]
+        },
+        {
+          "id": "oel1bkmj27p",
+          "text": "CI - SI",
+          "collapsed": true,
+          "important": false,
+          "note": "CI − SI = P[(1 + R/100)^n − 1 − nR/100]\n\nDifference for 2 Years:\nCI − SI = P × (R/100)^2\n\nDifference for 3 Years:\nCI − SI = P × (R/100)^2 × (3 + R/100)",
+          "youtube": "",
+          "viewMap": "",
+          "examHistory": [],
+          "children": []
         }
       ],
       "aiQuiz": {
@@ -4603,42 +4614,6 @@
       "_realW": 123
     },
     {
-      "id": "pnvs3jan5y",
-      "text": "Pyq",
-      "collapsed": true,
-      "important": false,
-      "note": "",
-      "youtube": "https://www.oliveboard.in/blog/ssc-cgl-tier-1-pyps/",
-      "examHistory": [],
-      "children": [
-        {
-          "id": "3m0vojlhrre",
-          "text": "ssc-cgl-12th-sep-shift-1",
-          "collapsed": true,
-          "important": false,
-          "note": "",
-          "youtube": "https://download.oliveboard.in/pdf/ssc-cgl-12th-sep-shift-1.pdf",
-          "examHistory": [],
-          "children": []
-        },
-        {
-          "id": "obbquoeu0o",
-          "text": "ssc-cgl-12th-sep-shift-2",
-          "collapsed": true,
-          "important": false,
-          "note": "",
-          "youtube": "https://download.oliveboard.in/pdf/ssc-cgl-12th-sep-shift-2.pdf",
-          "examHistory": [],
-          "children": []
-        }
-      ],
-      "_h": 47,
-      "_x": 342,
-      "_y": 489.5,
-      "_realH": 47,
-      "_realW": 107
-    },
-    {
       "id": "0kvo50qd3d8q",
       "text": "Price exchange",
       "collapsed": true,
@@ -4649,7 +4624,7 @@
       "children": [],
       "_h": 47,
       "_x": 342,
-      "_y": 560.5,
+      "_y": 489.5,
       "_realH": 47,
       "_realW": 193
     },
@@ -4658,7 +4633,7 @@
       "text": "Ratio & Proportion",
       "collapsed": true,
       "important": false,
-      "note": "",
+      "note": "TAG:\nQuantitative Aptitude → Mixture and Alligation → Weighted Average → Types of Questions → Formulas → Solved Examples\n\n============================================================\nMIXTURE AND ALLIGATION – COMPLETE NOTES\n============================================================\n\n1. BASIC CONCEPTS\n============================================================\n\nMixture:\nCombining two or more ingredients, liquids, or commodities in specific quantities.\n\nAlligation:\nA shortcut method used to find the ratio in which two ingredients with different prices, concentrations, or values must be mixed to obtain a desired average value.\n\nWeighted Average:\nAn average in which each value is assigned a weight according to its quantity, frequency, or importance.\n\nIMPORTANT RULES:\n1. The average value of a mixture lies between the values of its ingredients.\n2. The mean price must lie between the cheaper and dearer prices.\n3. Alligation is used to find the mixing ratio.\n4. Weighted average is used to calculate the average value of a mixture.\n\n============================================================\n2. ALLIGATION RULE AND FORMULA\n============================================================\n\nIf two ingredients costing ₹A and ₹B per kg are mixed to obtain a mixture costing ₹M per kg, where A < M < B:\n\nCheaper Quantity : Dearer Quantity\n= (Dearer Price − Mean Price) : (Mean Price − Cheaper Price)\n\nFORMULA:\n\nCheaper : Dearer = (B − M) : (M − A)\n\nExample:\n\nRice costing ₹30/kg and ₹45/kg is mixed to obtain a mixture costing ₹36/kg.\n\nCheaper : Dearer\n= (45 − 36) : (36 − 30)\n= 9 : 6\n= 3 : 2\n\nAnswer: 3 : 2\n\n============================================================\n3. TYPE 1: MIXING TWO COMMODITIES AT DIFFERENT PRICES\n============================================================\n\nQuestion:\nIn what ratio should rice costing ₹30/kg be mixed with rice costing ₹45/kg to obtain a mixture costing ₹36/kg?\n\nOptions:\nA) 1 : 2\nB) 2 : 1\nC) 3 : 2\nD) 2 : 3\n\nSolution:\n\nCheaper Price = ₹30\nDearer Price = ₹45\nMean Price = ₹36\n\nCheaper : Dearer\n= (45 − 36) : (36 − 30)\n= 9 : 6\n= 3 : 2\n\nAnswer: C) 3 : 2\n\n============================================================\n4. TYPE 2: FINDING THE AVERAGE PRICE OF A MIXTURE\n============================================================\n\nFORMULA:\n\nAverage Price = Total Cost / Total Quantity\n\nFor two commodities:\n\nAverage Price = (Q1 × P1 + Q2 × P2) / (Q1 + Q2)\n\nWhere:\nQ1, Q2 = Quantities\nP1, P2 = Prices per unit\n\nQuestion:\nA shopkeeper mixes 8 kg of rice costing ₹120/kg with 12 kg of rice costing ₹150/kg. Find the average price per kg.\n\nSolution:\n\nTotal Cost = (8 × 120) + (12 × 150)\n           = 960 + 1800\n           = ₹2760\n\nTotal Quantity = 8 + 12\n               = 20 kg\n\nAverage Price = 2760 / 20\n              = ₹138/kg\n\nAnswer: ₹138/kg\n\n============================================================\n5. TYPE 3: FINDING THE REQUIRED QUANTITY\n============================================================\n\nQuestion:\nRice costing ₹40/kg is mixed with rice costing ₹60/kg to obtain a mixture costing ₹45/kg. If 15 kg of cheaper rice is used, how much dearer rice is required?\n\nSolution:\n\nCheaper : Dearer\n= (60 − 45) : (45 − 40)\n= 15 : 5\n= 3 : 1\n\nCheaper rice = 15 kg = 3 parts\n\n1 part = 15 / 3 = 5 kg\n\nDearer rice required = 5 kg\n\nAnswer: 5 kg\n\n============================================================\n6. TYPE 4: FINDING THE MEAN PRICE\n============================================================\n\nQuestion:\nRice costing ₹20/kg and ₹50/kg is mixed in the ratio 2 : 3. Find the mean price.\n\nFormula:\n\nMean Price = (Q1 × P1 + Q2 × P2) / (Q1 + Q2)\n\nSolution:\n\nMean Price = (2 × 20 + 3 × 50) / (2 + 3)\n           = (40 + 150) / 5\n           = 190 / 5\n           = ₹38/kg\n\nAnswer: ₹38/kg\n\n============================================================\n7. TYPE 5: MIXING THREE COMMODITIES\n============================================================\n\nQuestion:\nRice costing ₹20, ₹30, and ₹50 per kg is mixed in the ratio 2 : 3 : 5. Find the average price.\n\nSolution:\n\nAverage Price = (2 × 20 + 3 × 30 + 5 × 50) / (2 + 3 + 5)\n\n              = (40 + 90 + 250) / 10\n\n              = 380 / 10\n\n              = ₹38/kg\n\nAnswer: ₹38/kg\n\nIMPORTANT:\nFor three or more ingredients, use the weighted-average formula or a suitable multi-step alligation method.\n\n============================================================\n8. TYPE 6: MILK AND WATER MIXTURE\n============================================================\n\nQuestion:\nA vessel contains milk and water in the ratio 5 : 2. If the total mixture is 35 litres, find the quantities of milk and water.\n\nSolution:\n\nTotal Parts = 5 + 2 = 7\n\nMilk = (5 / 7) × 35\n     = 25 litres\n\nWater = (2 / 7) × 35\n      = 10 litres\n\nAnswer:\nMilk = 25 litres\nWater = 10 litres\n\n============================================================\n9. TYPE 7: FINDING MILK AND WATER RATIO FROM PRICE\n============================================================\n\nQuestion:\nMilk costs ₹60/litre. In what ratio should water be mixed with milk to obtain a mixture worth ₹40/litre? Assume water is free.\n\nSolution:\n\nMilk Price = ₹60\nWater Price = ₹0\nMean Price = ₹40\n\nMilk : Water\n= (40 − 0) : (60 − 40)\n= 40 : 20\n= 2 : 1\n\nAnswer:\nMilk : Water = 2 : 1\nWater : Milk = 1 : 2\n\n============================================================\n10. TYPE 8: REPLACEMENT OF A MIXTURE\n============================================================\n\nFORMULA:\n\nOriginal Liquid Remaining After n Replacements\n= V × (1 − x/V)^n\n\nWhere:\nV = Initial volume of mixture\nx = Volume removed and replaced each time\nn = Number of replacement operations\n\nQuestion:\nA vessel contains 40 litres of milk. Ten litres are removed and replaced with water. The process is repeated once more. Find the quantity of milk remaining.\n\nSolution:\n\nInitial Milk = 40 litres\nAmount Removed Each Time = 10 litres\n\nAfter First Replacement:\n\nMilk Remaining = 40 × (1 − 10/40)\n               = 40 × 3/4\n               = 30 litres\n\nAfter Second Replacement:\n\nMilk Remaining = 40 × (1 − 10/40)^2\n               = 40 × (3/4)^2\n               = 40 × 9/16\n               = 22.5 litres\n\nAnswer: 22.5 litres\n\n============================================================\n11. TYPE 9: FINDING THE QUANTITY OF WATER ADDED\n============================================================\n\nQuestion:\nA 20-litre mixture contains milk and water in the ratio 3 : 1. How much water must be added to make the ratio 3 : 2?\n\nSolution:\n\nInitial Milk = 20 × 3/4\n             = 15 litres\n\nInitial Water = 20 × 1/4\n              = 5 litres\n\nLet x litres of water be added.\n\nRequired Ratio:\n\n15 : (5 + x) = 3 : 2\n\n15 / (5 + x) = 3 / 2\n\n30 = 15 + 3x\n\n3x = 15\n\nx = 5 litres\n\nAnswer: 5 litres\n\n============================================================\n12. TYPE 10: EVAPORATION OF WATER\n============================================================\n\nQuestion:\nA 50-litre solution contains 20% salt and 80% water. If 10 litres of water evaporate, find the new percentage of salt. Assume no salt is lost.\n\nSolution:\n\nInitial Salt = 20% of 50\n             = 10 litres-equivalent\n\nInitial Water = 50 − 10\n              = 40 litres\n\nWater After Evaporation = 40 − 10\n                        = 30 litres\n\nNew Total Volume = 10 + 30\n                 = 40 litres\n\nSalt Percentage = (10 / 40) × 100\n                = 25%\n\nAnswer: 25%\n\n============================================================\n13. TYPE 11: CONCENTRATION AND ALLOY QUESTIONS\n============================================================\n\nQuestion:\nIn what ratio should a 20% acid solution be mixed with a 50% acid solution to obtain a 30% acid solution?\n\nSolution:\n\nWeaker Concentration = 20%\nStronger Concentration = 50%\nRequired Concentration = 30%\n\n20% Solution : 50% Solution\n= (50 − 30) : (30 − 20)\n= 20 : 10\n= 2 : 1\n\nAnswer: 2 : 1\n\nIMPORTANT:\nThe same alligation rule applies to acid solutions, alcohol solutions, alloys, and similar mixtures.\n\n============================================================\n14. TYPE 12: PROFIT OR LOSS IN A MIXTURE\n============================================================\n\nQuestion:\nA shopkeeper mixes 10 kg of rice costing ₹40/kg with 15 kg of rice costing ₹50/kg. If the mixture is sold at ₹55/kg, find the profit percentage.\n\nSolution:\n\nTotal Cost = (10 × 40) + (15 × 50)\n           = 400 + 750\n           = ₹1150\n\nTotal Quantity = 10 + 15\n               = 25 kg\n\nCost Price per kg = 1150 / 25\n                  = ₹46\n\nSelling Price per kg = ₹55\n\nProfit per kg = 55 − 46\n              = ₹9\n\nProfit Percentage = (Profit / Cost Price) × 100\n\n                  = (9 / 46) × 100\n\n                  = 19.57% approximately\n\nAnswer: 19.57% profit\n\n============================================================\n15. WEIGHTED AVERAGE – COMPLETE NOTES\n============================================================\n\nDEFINITION:\n\nA weighted average is calculated by multiplying each value by its corresponding weight, adding the results, and dividing by the sum of the weights.\n\nFORMULA:\n\nWeighted Average = Σ(Weight × Value) / Σ(Weights)\n\nFor two values:\n\nWeighted Average = (W1 × X1 + W2 × X2) / (W1 + W2)\n\nWhere:\nW1, W2 = Weights or quantities\nX1, X2 = Corresponding values\n\n============================================================\n16. TYPE 13: WEIGHTED AVERAGE OF MARKS\n============================================================\n\nQuestion:\nA student scores 70 marks in a test carrying 40% weight and 90 marks in a test carrying 60% weight. Find the weighted average.\n\nSolution:\n\nWeighted Average = (70 × 40 + 90 × 60) / (40 + 60)\n\n                 = (2800 + 5400) / 100\n\n                 = 8200 / 100\n\n                 = 82 marks\n\nAnswer: 82 marks\n\n============================================================\n17. TYPE 14: AVERAGE SPEED FOR EQUAL DISTANCES\n============================================================\n\nFORMULA:\n\nAverage Speed = (2 × S1 × S2) / (S1 + S2)\n\nQuestion:\nA car travels two equal distances at speeds of 40 km/h and 60 km/h. Find the average speed.\n\nSolution:\n\nAverage Speed = (2 × 40 × 60) / (40 + 60)\n\n              = 4800 / 100\n\n              = 48 km/h\n\nAnswer: 48 km/h\n\nIMPORTANT:\nFor equal distances, do not use the simple arithmetic average of the speeds.\n\n============================================================\n18. TYPE 15: AVERAGE SPEED FOR EQUAL TIME INTERVALS\n============================================================\n\nFORMULA:\n\nAverage Speed = (S1 + S2) / 2\n\nQuestion:\nA vehicle travels for one hour at 40 km/h and another hour at 60 km/h. Find the average speed.\n\nSolution:\n\nAverage Speed = (40 + 60) / 2\n              = 100 / 2\n              = 50 km/h\n\nAnswer: 50 km/h\n\n============================================================\n19. TYPE 16: COMBINED AVERAGE OF TWO GROUPS\n============================================================\n\nFORMULA:\n\nCombined Average = (N1 × A1 + N2 × A2) / (N1 + N2)\n\nWhere:\nN1, N2 = Number of observations\nA1, A2 = Respective averages\n\nQuestion:\nThe average marks of 20 students is 60, and the average marks of 30 students is 70. Find the combined average.\n\nSolution:\n\nCombined Average = (20 × 60 + 30 × 70) / (20 + 30)\n\n                 = (1200 + 2100) / 50\n\n                 = 3300 / 50\n\n                 = 66\n\nAnswer: 66 marks\n\n============================================================\n20. TYPE 17: FINDING A MISSING VALUE\n============================================================\n\nQuestion:\nThe weighted average of values 20 and x, with weights 3 and 2 respectively, is 32. Find x.\n\nSolution:\n\n(3 × 20 + 2 × x) / (3 + 2) = 32\n\n(60 + 2x) / 5 = 32\n\n60 + 2x = 160\n\n2x = 100\n\nx = 50\n\nAnswer: 50\n\n============================================================\n21. IMPORTANT FORMULA CHEAT SHEET\n============================================================\n\n1. Alligation Ratio:\n\nCheaper : Dearer\n= (Dearer − Mean) : (Mean − Cheaper)\n\n2. Weighted Average:\n\nΣ(Weight × Value) / Σ(Weights)\n\n3. Average Price:\n\nTotal Cost / Total Quantity\n\n4. Quantity from Ratio:\n\nRequired Quantity\n= (Required Parts / Total Parts) × Total Quantity\n\n5. Average Speed for Equal Distances:\n\nAverage Speed = 2xy / (x + y)\n\n6. Average Speed for Equal Time Intervals:\n\nAverage Speed = (x + y) / 2\n\n7. Concentration Percentage:\n\nConcentration % = (Pure Substance / Total Solution) × 100\n\n8. Original Liquid Remaining After Replacement:\n\nV × (1 − x/V)^n\n\n9. Profit Percentage:\n\n(Profit / Cost Price) × 100\n\n10. Loss Percentage:\n\n(Loss / Cost Price) × 100\n\n============================================================\n22. EXAM TRICKS AND COMMON MISTAKES\n============================================================\n\n1. In alligation, subtract diagonally to calculate the ratio.\n2. The resulting ratio is cheaper quantity : dearer quantity.\n3. The required mean must lie between the two values.\n4. In weighted average, divide by the sum of weights.\n5. For equal distances, use the harmonic-mean formula for average speed.\n6. For equal time intervals, use the arithmetic average of the speeds.\n7. In replacement problems, calculate the fraction remaining after each replacement.\n8. In concentration problems, distinguish the pure substance from the total solution.\n9. In profit-and-loss problems, calculate the total cost of the mixture first.\n10. For three or more ingredients, use weighted average or an appropriate multi-step alligation method.\n\n============================================================\n23. PRACTICE QUESTIONS\n============================================================\n\nQ1. In what ratio should rice costing ₹24/kg and ₹36/kg be mixed to obtain a mixture worth ₹30/kg?\n\nA) 1 : 1\nB) 1 : 2\nC) 2 : 1\nD) 3 : 2\n\nQ2. Ten kg of sugar costs ₹40/kg and 15 kg costs ₹60/kg. Find the average price.\n\nA) ₹48/kg\nB) ₹50/kg\nC) ₹52/kg\nD) ₹54/kg\n\nQ3. A 40-litre mixture contains milk and water in the ratio 7 : 3. Find the quantity of milk.\n\nA) 12 litres\nB) 21 litres\nC) 28 litres\nD) 30 litres\n\nQ4. In what ratio should 10% and 40% acid solutions be mixed to obtain a 25% solution?\n\nA) 1 : 1\nB) 2 : 1\nC) 1 : 2\nD) 3 : 2\n\nQ5. The average of 20 students is 50 and that of 30 students is 70. Find the combined average.\n\nA) 58\nB) 60\nC) 62\nD) 65\n\nQ6. A vehicle travels equal distances at 30 km/h and 60 km/h. Find the average speed.\n\nA) 40 km/h\nB) 45 km/h\nC) 50 km/h\nD) 35 km/h\n\nQ7. A vessel contains 60 litres of milk. If 15 litres are removed and replaced with water, how much milk remains?\n\nA) 30 litres\nB) 35 litres\nC) 45 litres\nD) 50 litres\n\nQ8. A mixture costs ₹80/kg and is sold at ₹100/kg. Find the profit percentage.\n\nA) 20%\nB) 25%\nC) 30%\nD) 15%\n\n============================================================\n24. ANSWER KEY WITH SOLUTIONS\n============================================================\n\nQ1. A) 1 : 1\n\nRatio = (36 − 30) : (30 − 24)\n      = 6 : 6\n      = 1 : 1\n\nQ2. C) ₹52/kg\n\nAverage Price = (10 × 40 + 15 × 60) / 25\n              = (400 + 900) / 25\n              = 1300 / 25\n              = ₹52/kg\n\nQ3. C) 28 litres\n\nMilk = 40 × 7/10\n     = 28 litres\n\nQ4. A) 1 : 1\n\nRatio = (40 − 25) : (25 − 10)\n      = 15 : 15\n      = 1 : 1\n\nQ5. C) 62\n\nCombined Average = (20 × 50 + 30 × 70) / 50\n                 = 3100 / 50\n                 = 62\n\nQ6. A) 40 km/h\n\nAverage Speed = (2 × 30 × 60) / (30 + 60)\n              = 3600 / 90\n              = 40 km/h\n\nQ7. C) 45 litres\n\nMilk Remaining = 60 − 15\n               = 45 litres\n\nQ8. B) 25%\n\nProfit = 100 − 80\n       = ₹20\n\nProfit Percentage = (20 / 80) × 100\n                  = 25%\n\n============================================================\nEND OF NOTES\n============================================================",
       "youtube": "",
       "examHistory": [],
       "children": [
@@ -4757,9 +4732,9 @@
       ],
       "_h": 47,
       "_x": 342,
-      "_y": 631.5,
+      "_y": 560.5,
       "_realH": 47,
-      "_realW": 209
+      "_realW": 212
     },
     {
       "id": "a9wkj3nambj",
@@ -4819,7 +4794,7 @@
       ],
       "_h": 47,
       "_x": 342,
-      "_y": 702.5,
+      "_y": 631.5,
       "_realH": 47,
       "_realW": 170
     },
@@ -4866,7 +4841,7 @@
       ],
       "_h": 47,
       "_x": 342,
-      "_y": 773.5,
+      "_y": 702.5,
       "_realH": 47,
       "_realW": 248
     },
@@ -4897,7 +4872,7 @@
       ],
       "_h": 47,
       "_x": 342,
-      "_y": 844.5,
+      "_y": 773.5,
       "_realH": 47,
       "_realW": 142
     },
@@ -4928,7 +4903,7 @@
       ],
       "_h": 47,
       "_x": 342,
-      "_y": 915.5,
+      "_y": 844.5,
       "_realH": 47,
       "_realW": 164
     },
@@ -4949,25 +4924,9 @@
       "children": [],
       "_h": 47,
       "_x": 342,
-      "_y": 986.5,
+      "_y": 915.5,
       "_realH": 47,
       "_realW": 217
-    },
-    {
-      "id": "nib6qzr8gom",
-      "text": "boat",
-      "collapsed": true,
-      "important": false,
-      "note": "",
-      "youtube": "",
-      "viewMap": "",
-      "examHistory": [],
-      "children": [],
-      "_h": 47,
-      "_x": 342,
-      "_y": 1057.5,
-      "_realH": 47,
-      "_realW": 116
     },
     {
       "id": "nfz1b9i49bd",
@@ -4981,7 +4940,7 @@
       "children": [],
       "_h": 47,
       "_x": 342,
-      "_y": 1128.5,
+      "_y": 986.5,
       "_realH": 47,
       "_realW": 322
     },
@@ -4997,9 +4956,61 @@
       "children": [],
       "_h": 47,
       "_x": 342,
-      "_y": 1199.5,
+      "_y": 1057.5,
       "_realH": 47,
       "_realW": 141
+    },
+    {
+      "id": "pnvs3jan5y",
+      "text": "Pyq",
+      "collapsed": true,
+      "important": false,
+      "note": "",
+      "youtube": "https://www.oliveboard.in/blog/ssc-cgl-tier-1-pyps/",
+      "examHistory": [],
+      "children": [
+        {
+          "id": "3m0vojlhrre",
+          "text": "ssc-cgl-12th-sep-shift-1",
+          "collapsed": true,
+          "important": false,
+          "note": "",
+          "youtube": "https://download.oliveboard.in/pdf/ssc-cgl-12th-sep-shift-1.pdf",
+          "examHistory": [],
+          "children": []
+        },
+        {
+          "id": "obbquoeu0o",
+          "text": "ssc-cgl-12th-sep-shift-2",
+          "collapsed": true,
+          "important": false,
+          "note": "",
+          "youtube": "https://download.oliveboard.in/pdf/ssc-cgl-12th-sep-shift-2.pdf",
+          "examHistory": [],
+          "children": []
+        }
+      ],
+      "_h": 47,
+      "_x": 342,
+      "_y": 1128.5,
+      "_realH": 47,
+      "_realW": 107
+    },
+    {
+      "id": "f9l68yz7r3c",
+      "text": "Sequence",
+      "collapsed": true,
+      "important": false,
+      "note": "",
+      "youtube": "",
+      "viewMap": "",
+      "examHistory": [],
+      "children": [],
+      "_h": 47,
+      "_x": 342,
+      "_y": 1199.5,
+      "_realH": 47,
+      "_realW": 154
     }
   ],
   "note": "Tables: up to 30\nSquares: up to 50\nCubes: up to 20",

@@ -23,6 +23,7 @@ window.APP_CONFIG = {
     importantMarker: true,
     search: true,
     darkMode: true,
+    watermark: true,
     exportImage: false,
     exportPDF: false,
     studyDashboard: true
@@ -40,7 +41,7 @@ window.APP_CONFIG = {
     { label: "10. Geography", file: "10_geography_with_quiz.json" },
     { label: "11. TRE4 Computer Science", file: "11_computer_science_with_quiz.json" },
     { label: "2. Reasoning", file: "2_reasoning_with_quiz.json" },
-    { label: "3. English", file: "3_english.json" },
+    { label: "3. English", file: "3_english_with_quiz.json" },
     { label: "4. Polity", file: "4_polity.json" },
     { label: "5. Static Gk", file: "5_static_gk.json" },
     { label: "6. History", file: "6_history.json" },

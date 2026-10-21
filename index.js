@@ -4,6 +4,7 @@ if (typeof window.APP_CONFIG === 'undefined') {
   window.APP_CONFIG = { dev: { inspectMode: true }, features: {}, preImportedMaps: [], preImportedQuizzes: [], preImportedTests: [] };
 }
 const APP_CONFIG = window.APP_CONFIG;
+document.documentElement.dataset.watermark = APP_CONFIG.features?.watermark === false ? "off" : "on";
 
 function getGeminiGenerateContentUrl(apiKey) {
   const model = APP_CONFIG.ai?.geminiModel || "gemini-3.6-flash";
@@ -867,18 +868,36 @@ function showBackupWarningPopup() {
       <div class="important-notice-callout"><strong>Protect your work</strong><span>Export and back up your mindmaps before clearing browser data or cache.</span></div>
     </div>
     <div class="important-notice-actions">
-      <button id="closeBackupWarningBtn" class="save" type="button">I Understand</button>
+      <button id="closeBackupWarningBtn" class="save" type="button" disabled>I Understand (5)</button>
+      <span id="backupWarningCountdown" role="status" aria-live="polite">Please wait 5 seconds.</span>
     </div>
   `;
 
   document.body.appendChild(modal);
 
+  const understandButton = document.getElementById('closeBackupWarningBtn');
+  const countdown = document.getElementById('backupWarningCountdown');
+  let secondsRemaining = 5;
+  const countdownInterval = window.setInterval(() => {
+    secondsRemaining -= 1;
+    if (secondsRemaining <= 0) {
+      window.clearInterval(countdownInterval);
+      understandButton.disabled = false;
+      understandButton.textContent = 'I Understand';
+      countdown.textContent = 'You can continue.';
+      return;
+    }
+    understandButton.textContent = `I Understand (${secondsRemaining})`;
+    countdown.textContent = `Please wait ${secondsRemaining} seconds.`;
+  }, 1000);
+
   const closeModal = () => {
+    window.clearInterval(countdownInterval);
     modal.remove();
     overlay.remove();
   };
 
-  document.getElementById('closeBackupWarningBtn').onclick = closeModal;
+  understandButton.onclick = closeModal;
 }
 
 /* ================= MAP MGMT ================= */
@@ -1160,6 +1179,102 @@ function toggleImportant(id){
   const node = find(currentMap, id);  // ✅ FIX
   node.important = !node.important;
   render();
+}
+
+async function copyNodeToMap(nodeId) {
+  if (!isAdmin || !currentMap || nodeId === currentMap.id) return;
+  const sourceNode = find(currentMap, nodeId);
+  if (!sourceNode) return;
+
+  const destinations = (await listMaps()).filter(map => map.id !== activeId);
+  if (!destinations.length) {
+    showFlashMessage("Create another note before copying nodes.");
+    return;
+  }
+
+  document.getElementById("copyNodeOverlay")?.remove();
+  document.getElementById("copyNodeDialog")?.remove();
+
+  const countNodes = node => 1 + (node.children || []).reduce((count, child) => count + countNodes(child), 0);
+  const overlay = document.createElement("div");
+  overlay.id = "copyNodeOverlay";
+  overlay.className = "copy-node-overlay";
+  const dialog = document.createElement("section");
+  dialog.id = "copyNodeDialog";
+  dialog.className = "copy-node-dialog";
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.setAttribute("aria-labelledby", "copyNodeTitle");
+  dialog.innerHTML = `
+    <div class="copy-node-dialog-heading">
+      <span class="copy-node-dialog-icon" aria-hidden="true">⧉</span>
+      <div>
+        <h2 id="copyNodeTitle">Copy node to another note</h2>
+        <p>The original node stays where it is.</p>
+      </div>
+      <button type="button" class="copy-node-close" aria-label="Close">×</button>
+    </div>
+    <div class="copy-node-summary">
+      <span class="copy-node-summary-label">Copying</span>
+      <strong>${escapeHtml(sourceNode.text || "Untitled node")}</strong>
+      <span>${countNodes(sourceNode)} ${countNodes(sourceNode) === 1 ? "node" : "nodes"}, including all children</span>
+    </div>
+    <label class="copy-node-destination-label" for="copyNodeDestination">Destination note</label>
+    <select id="copyNodeDestination" class="copy-node-destination">
+      <option value="">Choose a saved note...</option>
+      ${destinations.map(map => `<option value="${escapeHtml(map.id)}">${escapeHtml(map.name || "Untitled note")}</option>`).join("")}
+    </select>
+    <div class="copy-node-dialog-actions">
+      <button type="button" class="copy-node-cancel">Cancel</button>
+      <button type="button" class="copy-node-confirm" disabled>Copy node</button>
+    </div>
+  `;
+  document.body.append(overlay, dialog);
+
+  const closeDialog = () => {
+    overlay.remove();
+    dialog.remove();
+    document.removeEventListener("keydown", onKeyDown);
+  };
+  const destinationSelect = dialog.querySelector("#copyNodeDestination");
+  const copyButton = dialog.querySelector(".copy-node-confirm");
+  const onKeyDown = event => {
+    if (event.key === "Escape") closeDialog();
+  };
+  destinationSelect.onchange = () => {
+    copyButton.disabled = !destinationSelect.value;
+  };
+  dialog.querySelector(".copy-node-close").onclick = closeDialog;
+  dialog.querySelector(".copy-node-cancel").onclick = closeDialog;
+  overlay.onclick = closeDialog;
+  document.addEventListener("keydown", onKeyDown);
+  destinationSelect.focus();
+
+  copyButton.onclick = async () => {
+    const destination = destinations.find(map => map.id === destinationSelect.value);
+    if (!destination) return;
+    copyButton.disabled = true;
+    copyButton.textContent = "Copying...";
+
+    const destinationMap = await loadMap(destination.id);
+    if (!destinationMap) {
+      closeDialog();
+      alert("The destination note could not be loaded.");
+      return;
+    }
+
+    const copySubtree = node => ({
+      ...clone(node),
+      id: uid(),
+      children: (node.children || []).map(copySubtree)
+    });
+    const copiedNode = copySubtree(sourceNode);
+    destinationMap.children = Array.isArray(destinationMap.children) ? destinationMap.children : [];
+    destinationMap.children.push(copiedNode);
+    await saveMap(destination.id, destinationMap.text, destinationMap);
+    closeDialog();
+    showFlashMessage(`Copied "${sourceNode.text}" and its children to ${destination.name}.`);
+  };
 }
 
 
@@ -1898,7 +2013,7 @@ function renderQuizBadge(node) {
   return `
     <div class="quiz-badge-group">
       <div class="quiz-badge" ${clickHandler} title="${title}">
-        🧠 Quiz
+        🧠 Quiz${quizzes.length > 1 ? ' <span class="quiz-badge-dropdown" aria-hidden="true">▾</span>' : ""}
       </div>
     </div>
   `;
@@ -1995,6 +2110,7 @@ h.innerHTML = `
   <button onclick="addChild('${n.id}')">➕ Add</button>
   <button onclick="editNode('${n.id}')">✏️ Edit</button>
   ${n.id !== currentMap.id ? `<button onclick="deleteNode('${n.id}')">🗑️ Delete</button>` : ""}
+  ${isAdmin && n.id !== currentMap.id ? `<button onclick="copyNodeToMap('${n.id}')">📄 Copy to</button>` : ""}
   <button onclick="expandAllChildren('${n.id}')">🌿 Expand branch</button>
   ${APP_CONFIG.features.importantMarker ? `<button onclick="toggleImportant('${n.id}')">${n.important ? "⭐ Remove Important" : "⭐ Mark Important"}</button>` : ""}
   ${APP_CONFIG.features.focusMode ? `<button onclick="toggleFocus('${n.id}')">${focusedNodeId === n.id ? "🎯 Exit focus" : "🎯 Focus"}</button>` : ""}
@@ -4264,8 +4380,233 @@ async function generateQuizForNode(id, content, settings = { qsCount: 25, qsDiff
     await render();
     showFlashMessage("✅ Quiz saved to node!");
 
-    showAIQuizModal(quizData, true, null, settings.qsTimer, id, defaultLang, quizName, settings.quizMode || 'submit', quizExport.id);
+    showAIQuizModal(JSON.parse(JSON.stringify(quizData)), true, null, settings.qsTimer, id, defaultLang, quizName, settings.quizMode || 'submit', quizExport.id);
   }
+}
+
+function editNodeQuiz(nodeId, quizId, quizRecord) {
+  if (!isAdmin || !nodeId || !quizRecord) return;
+  const node = find(currentMap, nodeId);
+  if (!node || !findNodeQuiz(node, quizId)) return;
+
+  const asBilingual = value => typeof value === "string"
+    ? { en: value, hi: value }
+    : { en: value?.en || "", hi: value?.hi || "" };
+  const getOptions = options => {
+    if (Array.isArray(options)) return options.map(option => ({ en: option || "", hi: option || "" }));
+    const count = Math.max(options?.en?.length || 0, options?.hi?.length || 0, 2);
+    return Array.from({ length: count }, (_, index) => ({
+      en: options?.en?.[index] || "",
+      hi: options?.hi?.[index] || ""
+    }));
+  };
+
+  const questions = (quizRecord.questions || []).map(question => ({
+    ...clone(question),
+    question: asBilingual(question.question),
+    options: getOptions(question.options),
+    explanation: asBilingual(question.explanation),
+    answer: Number.isInteger(Number(question.answer)) ? Number(question.answer) : 0,
+    pyq: question.pyq || ""
+  }));
+
+  const overlay = document.createElement("div");
+  overlay.id = "nodeQuizEditorOverlay";
+  overlay.className = "quiz-editor-overlay";
+  const modal = document.createElement("div");
+  modal.id = "nodeQuizEditor";
+  modal.className = "quiz-editor-modal";
+
+  const syncForm = () => {
+    questions.forEach((question, questionIndex) => {
+      const getValue = (field, language) => modal.querySelector(`[data-question="${questionIndex}"][data-field="${field}"][data-language="${language}"]`)?.value ?? "";
+      question.question = { en: getValue("question", "en"), hi: getValue("question", "hi") };
+      question.explanation = { en: getValue("explanation", "en"), hi: getValue("explanation", "hi") };
+      question.pyq = getValue("pyq").trim();
+      question.answer = Number(modal.querySelector(`[data-question="${questionIndex}"][data-field="answer"]`)?.value || 0);
+      question.options = question.options.map((option, optionIndex) => ({
+        en: modal.querySelector(`[data-question="${questionIndex}"][data-option="${optionIndex}"][data-language="en"]`)?.value ?? "",
+        hi: modal.querySelector(`[data-question="${questionIndex}"][data-option="${optionIndex}"][data-language="hi"]`)?.value ?? ""
+      }));
+    });
+  };
+
+  const renderQuestions = () => {
+    const host = modal.querySelector("#quizQuestionEditorList");
+    host.innerHTML = questions.map((question, questionIndex) => `
+      <fieldset class="quiz-editor-question">
+        <legend><span>${String(questionIndex + 1).padStart(2, "0")}</span> Question</legend>
+        <div class="quiz-editor-bilingual">
+          <label>English
+            <textarea data-question="${questionIndex}" data-field="question" data-language="en" placeholder="Write the question in English" rows="3"></textarea>
+          </label>
+          <label>Hindi
+            <textarea data-question="${questionIndex}" data-field="question" data-language="hi" placeholder="प्रश्न हिंदी में लिखें" rows="3"></textarea>
+          </label>
+        </div>
+        <div class="quiz-editor-section-title">Answer options <span>${question.options.length} options</span></div>
+        ${question.options.map((option, optionIndex) => `
+          <div class="quiz-editor-option-row">
+            <span class="quiz-editor-option-index">${String.fromCharCode(65 + optionIndex)}</span>
+            <textarea data-question="${questionIndex}" data-option="${optionIndex}" data-language="en" aria-label="Question ${questionIndex + 1}, option ${optionIndex + 1}, English" placeholder="English option" rows="2"></textarea>
+            <textarea data-question="${questionIndex}" data-option="${optionIndex}" data-language="hi" aria-label="Question ${questionIndex + 1}, option ${optionIndex + 1}, Hindi" placeholder="Hindi option" rows="2"></textarea>
+            <button class="quiz-editor-icon-button" type="button" data-action="remove-option" data-question="${questionIndex}" data-option="${optionIndex}" title="Remove option" aria-label="Remove option ${optionIndex + 1}" ${question.options.length <= 2 ? "disabled" : ""}>×</button>
+          </div>
+        `).join("")}
+        <div class="quiz-editor-question-tools">
+          <button class="quiz-editor-text-button" type="button" data-action="add-option" data-question="${questionIndex}">＋ Add option</button>
+          <label class="quiz-editor-correct-answer">Correct answer
+            <select data-question="${questionIndex}" data-field="answer">
+              ${question.options.map((_, optionIndex) => `<option value="${optionIndex}" ${question.answer === optionIndex ? "selected" : ""}>Option ${optionIndex + 1}</option>`).join("")}
+            </select>
+          </label>
+          <label class="quiz-editor-pyq">PYQ tag
+            <input data-question="${questionIndex}" data-field="pyq" value="${escapeHtml(question.pyq)}" placeholder="Exam and year (optional)">
+          </label>
+        </div>
+        <details class="quiz-editor-explanation">
+          <summary>Explanation <span>Optional</span></summary>
+          <div class="quiz-editor-bilingual">
+            <label>English
+              <textarea data-question="${questionIndex}" data-field="explanation" data-language="en" placeholder="Explain the correct answer" rows="2"></textarea>
+            </label>
+            <label>Hindi
+              <textarea data-question="${questionIndex}" data-field="explanation" data-language="hi" placeholder="सही उत्तर की व्याख्या करें" rows="2"></textarea>
+            </label>
+          </div>
+        </details>
+        <div class="quiz-editor-question-footer">
+          <span>Question ${questionIndex + 1} of ${questions.length}</span>
+          <button class="quiz-editor-text-button quiz-editor-danger-button" type="button" data-action="remove-question" data-question="${questionIndex}" ${questions.length <= 1 ? "disabled" : ""}>Remove question</button>
+        </div>
+      </fieldset>
+    `).join("");
+
+    questions.forEach((question, questionIndex) => {
+      const setValue = (selector, value) => {
+        const field = host.querySelector(selector);
+        if (field) field.value = value;
+      };
+      setValue(`[data-question="${questionIndex}"][data-field="question"][data-language="en"]`, question.question.en);
+      setValue(`[data-question="${questionIndex}"][data-field="question"][data-language="hi"]`, question.question.hi);
+      setValue(`[data-question="${questionIndex}"][data-field="explanation"][data-language="en"]`, question.explanation.en);
+      setValue(`[data-question="${questionIndex}"][data-field="explanation"][data-language="hi"]`, question.explanation.hi);
+      question.options.forEach((option, optionIndex) => {
+        setValue(`[data-question="${questionIndex}"][data-option="${optionIndex}"][data-language="en"]`, option.en);
+        setValue(`[data-question="${questionIndex}"][data-option="${optionIndex}"][data-language="hi"]`, option.hi);
+      });
+    });
+  };
+
+  modal.innerHTML = `
+    <header class="quiz-editor-header">
+      <div class="quiz-editor-heading">
+        <span class="quiz-editor-kicker">QUIZ BUILDER</span>
+        <h2>Edit generated quiz</h2>
+      </div>
+      <div class="quiz-editor-settings">
+        <label class="quiz-editor-name-field">Quiz name
+          <input id="nodeQuizName" value="${escapeHtml(quizRecord.quizName || "")}" placeholder="Name this quiz">
+        </label>
+        <label class="quiz-editor-time-field">Time limit
+          <span class="quiz-editor-input-suffix"><input id="nodeQuizTimer" type="number" min="0" step="30" value="${Math.max(0, Number(quizRecord.timerSeconds) || 0)}"><span>sec</span></span>
+          <small>Set to 0 for untimed</small>
+        </label>
+        <label class="quiz-editor-mode-field">Quiz mode
+          <select id="nodeQuizMode"><option value="submit">Submit at end</option><option value="instant">Instant feedback</option></select>
+        </label>
+      </div>
+      <button class="quiz-editor-close" id="cancelQuizEdit" type="button" aria-label="Close quiz editor" title="Close">×</button>
+    </header>
+    <div id="quizQuestionEditorList" class="quiz-editor-question-list"></div>
+    <footer class="quiz-editor-footer">
+      <button class="quiz-editor-add-question" id="addQuizQuestion" type="button">＋ Add question</button>
+      <div><button class="quiz-editor-cancel" id="cancelQuizEditFooter" type="button">Cancel</button><button class="quiz-editor-save" id="saveQuizEdit" type="button">Save changes</button></div>
+    </footer>
+  `;
+  document.body.append(overlay, modal);
+  document.getElementById("nodeQuizMode").value = quizRecord.quizMode === "instant" ? "instant" : "submit";
+  renderQuestions();
+
+  modal.addEventListener("click", event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+    syncForm();
+    const questionIndex = Number(button.dataset.question);
+    const question = questions[questionIndex];
+    if (!question) return;
+
+    if (button.dataset.action === "add-option") {
+      question.options.push({ en: "", hi: "" });
+    } else if (button.dataset.action === "remove-option" && question.options.length > 2) {
+      const optionIndex = Number(button.dataset.option);
+      question.options.splice(optionIndex, 1);
+      if (question.answer === optionIndex) question.answer = Math.min(optionIndex, question.options.length - 1);
+      else if (question.answer > optionIndex) question.answer--;
+    } else if (button.dataset.action === "remove-question" && questions.length > 1) {
+      questions.splice(questionIndex, 1);
+    }
+    renderQuestions();
+  });
+
+  const closeEditor = () => {
+    overlay.remove();
+    modal.remove();
+  };
+  document.getElementById("cancelQuizEdit").onclick = closeEditor;
+  document.getElementById("cancelQuizEditFooter").onclick = closeEditor;
+  overlay.onclick = closeEditor;
+  document.getElementById("addQuizQuestion").onclick = () => {
+    syncForm();
+    questions.push({
+      question: { en: "", hi: "" },
+      options: Array.from({ length: 4 }, () => ({ en: "", hi: "" })),
+      answer: 0,
+      explanation: { en: "", hi: "" },
+      pyq: ""
+    });
+    renderQuestions();
+    modal.querySelector("#quizQuestionEditorList").lastElementChild?.scrollIntoView({ behavior: "smooth", block: "end" });
+  };
+
+  document.getElementById("saveQuizEdit").onclick = async () => {
+    syncForm();
+    const quizName = document.getElementById("nodeQuizName").value.trim();
+    const timerSeconds = Math.max(0, Number.parseInt(document.getElementById("nodeQuizTimer").value, 10) || 0);
+    const quizMode = document.getElementById("nodeQuizMode").value === "instant" ? "instant" : "submit";
+    const invalidQuestion = questions.findIndex(question =>
+      !question.question.en.trim() || question.options.length < 2 ||
+      question.options.some(option => !option.en.trim()) ||
+      question.answer < 0 || question.answer >= question.options.length
+    );
+    if (!quizName) {
+      alert("Enter a quiz name.");
+      return;
+    }
+    if (invalidQuestion >= 0) {
+      alert(`Question ${invalidQuestion + 1} needs English question text and at least two English answer options.`);
+      return;
+    }
+
+    pushHistory();
+    updateNodeQuiz(node, quizId, savedQuiz => {
+      savedQuiz.quizName = quizName;
+      savedQuiz.timerSeconds = timerSeconds;
+      savedQuiz.quizMode = quizMode;
+      savedQuiz.questions = questions.map(question => ({
+        ...question,
+        options: {
+          en: question.options.map(option => option.en),
+          hi: question.options.map(option => option.hi)
+        }
+      }));
+      savedQuiz.score = `0/${questions.length}`;
+    });
+    await saveMap(activeId, currentMap.text, currentMap);
+    closeEditor();
+    await render();
+    showFlashMessage("Quiz changes saved.");
+  };
 }
 
 async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, timerSeconds = 600, nodeId = null, defaultLang = 'en', quizTitle = null, quizMode = 'submit', nodeQuizId = null) {
@@ -4344,7 +4685,10 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   };
 
   const getCorrectOptHtml = (q) => {
-    if (Array.isArray(q.options)) return escapeHtml(q.options[q.answer]);
+    if (Array.isArray(q.options)) {
+      const answer = escapeHtml(q.options[q.answer] || "");
+      return `<span class="lang-en">${answer}</span><span class="lang-hi">${answer}</span>`;
+    }
     return `<span class="lang-en">${escapeHtml(q.options.en[q.answer])}</span><span class="lang-hi">${escapeHtml(q.options.hi[q.answer])}</span>`;
   };
 
@@ -4365,6 +4709,8 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   <style>
     .ai-quiz-wrapper[data-lang="en"] .lang-hi { display: none !important; }
     .ai-quiz-wrapper[data-lang="hi"] .lang-en { display: none !important; }
+    .ai-quiz-wrapper .lang-en,
+    .ai-quiz-wrapper .lang-hi { white-space: pre-wrap; }
   </style>
   <div class="note-editor-header" style="padding:20px; border-bottom:1px solid rgba(128,128,128,0.2); font-size:18px; display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
@@ -4411,6 +4757,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
       <button class="cancel" id="nextQuizBtn" ${quizData.length <= 1 ? 'disabled' : ''}>Next ▶</button>
     </div>
     <div id="quizActionButtons" style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+      ${isAdmin && nodeId && nodeQuizId ? `<button class="cancel" id="editAiQuizBtn">✏️ Edit quiz</button>` : ''}
       ${showDeleteBtn ? `<button class="cancel" id="deleteAiQuizBtn" style="background:#fee2e2; color:#ef4444; border-color:#fca5a5;">🗑️ Delete</button>` : ''}
       <button class="cancel" id="exportAiQuizBtn" style="background:#10b981; border-color:#059669; color:white;">⬇️ Export</button>
       <button class="cancel" id="closeAiQuizBtn">Close</button>
@@ -4755,6 +5102,17 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
     }, 1000);
   }
 
+  modal.addEventListener("click", event => {
+    if (event.target.id !== "editAiQuizBtn" || !isAdmin || !nodeId || !nodeQuizId) return;
+    const node = find(currentMap, nodeId);
+    const quiz = findNodeQuiz(node, nodeQuizId);
+    if (!quiz) return;
+    if (timerInterval) clearInterval(timerInterval);
+    modal.remove();
+    overlay.remove();
+    editNodeQuiz(nodeId, nodeQuizId, clone(quiz));
+  });
+
   document.getElementById('closeAiQuizBtn').onclick = () => {
     if (timerInterval) clearInterval(timerInterval);
     modal.remove();
@@ -4853,6 +5211,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
 
     const actionsDiv = document.getElementById('quizActionButtons');
     actionsDiv.innerHTML = `
+      ${isAdmin && nodeId && nodeQuizId ? `<button class="cancel" id="editAiQuizBtn">✏️ Edit quiz</button>` : ''}
       ${showDeleteBtn ? `<button class="cancel" id="deleteAiQuizBtn" style="background:#fee2e2; color:#ef4444; border-color:#fca5a5;">🗑️ Delete</button>` : ''}
       <button class="cancel" id="exportAiQuizBtn" style="background:#10b981; border-color:#059669; color:white;">⬇️ Export</button>
       <button class="cancel" id="closeAiQuizBtn">Close</button>
@@ -4939,13 +5298,15 @@ function closeProgressDashboard() {
 
 async function openProgressDashboard(filterState = {}, options = {}) {
   if (!APP_CONFIG.features.studyDashboard) return;
-  closeProgressDashboard();
+  const existingOverlay = document.getElementById("studyDashboardOverlay");
+  const existingModal = document.getElementById("studyDashboardModal");
   const progress = await loadStudyProgress();
   const selectedDate = filterState.date || localDateKey();
-  const progressDate = filterState.progressDate || localDateKey();
   const items = Object.values(progress.reviewItems);
   const hasUserAnswer = item => item.userAnswer !== null && item.userAnswer !== undefined && item.userAnswer !== "";
-  const dueItems = items.filter(item => hasUserAnswer(item) && new Date(item.nextReviewAt) <= new Date());
+  const dueItems = items
+    .filter(item => !item.correct && hasUserAnswer(item) && new Date(item.nextReviewAt) <= new Date())
+    .sort((a, b) => new Date(a.nextReviewAt) - new Date(b.nextReviewAt));
   const subjects = [...new Set(items.map(item => item.subject).filter(Boolean))].sort();
   const titles = [...new Set(items.map(item => item.title).filter(Boolean))].sort();
   const isDue = item => new Date(item.nextReviewAt) <= new Date();
@@ -4964,7 +5325,7 @@ async function openProgressDashboard(filterState = {}, options = {}) {
   const attempted = progress.attempts.reduce((sum, attempt) => sum + attempt.attempted, 0);
   const correct = progress.attempts.reduce((sum, attempt) => sum + attempt.correct, 0);
   const accuracy = attempted ? Math.round((correct / attempted) * 100) : 0;
-  const historyAttempts = progress.attempts.filter(attempt => localDateKey(new Date(attempt.date)) === progressDate);
+  const historyAttempts = progress.attempts.filter(attempt => localDateKey(new Date(attempt.date)) === selectedDate);
   const historyAttempted = historyAttempts.reduce((sum, attempt) => sum + Number(attempt.attempted || 0), 0);
   const historyCorrect = historyAttempts.reduce((sum, attempt) => sum + Number(attempt.correct || 0), 0);
   const historyIncorrect = Math.max(historyAttempted - historyCorrect, 0);
@@ -5020,43 +5381,34 @@ async function openProgressDashboard(filterState = {}, options = {}) {
     </div>
   `).join("") || `<div class="study-empty">Your mistake notebook is empty.</div>`;
 
-  const overlay = document.createElement("div");
-  overlay.id = "studyDashboardOverlay";
-  overlay.className = "study-dashboard-overlay";
-  overlay.onclick = event => {
-    if (event.target === overlay) closeProgressDashboard();
-  };
-  document.body.appendChild(overlay);
+  const overlay = existingOverlay || document.createElement("div");
+  if (!existingOverlay) {
+    overlay.id = "studyDashboardOverlay";
+    overlay.className = "study-dashboard-overlay";
+    overlay.onclick = event => {
+      if (event.target === overlay) closeProgressDashboard();
+    };
+    document.body.appendChild(overlay);
+  }
 
-  const modal = document.createElement("div");
-  modal.id = "studyDashboardModal";
-  modal.className = `study-dashboard-modal${options.skipAnimation ? " no-animation" : ""}`;
-  modal.innerHTML = `
-    <div class="study-dashboard-header">
-      <div><span class="study-section-kicker">Learning analytics</span><h2>Progress Dashboard</h2><p>Track performance, weak subjects, and scheduled revision.</p></div>
-      <div class="study-dashboard-actions">
-        <button type="button" data-dashboard-export title="Export dashboard data">📤 Export JSON</button>
-        <label class="import-btn" title="Import dashboard data">📥 Import JSON<input type="file" accept=".json,application/json" data-dashboard-import hidden></label>
-        <button class="study-close-btn" data-action="close" title="Close">✖</button>
-      </div>
-    </div>
-    <div class="study-dashboard-content">
+  const modal = existingModal || document.createElement("div");
+  if (!existingModal) {
+    modal.id = "studyDashboardModal";
+    modal.className = `study-dashboard-modal${options.skipAnimation ? " no-animation" : ""}`;
+  }
+  const dashboardContentMarkup = `
     <div class="study-stat-grid">
       <div><strong>${progress.attempts.length}</strong><span>Attempts</span></div>
       <div><strong>${accuracy}%</strong><span>Accuracy</span></div>
       <div><strong>${attempted}</strong><span>Questions attempted</span></div>
       <div><strong>${studyStreak(progress.attempts)}</strong><span>Day streak</span></div>
-      <div><strong>${dueItems.length}</strong><span>Due for review</span></div>
+      <button type="button" class="study-due-stat" data-action="focus-due" ${dueItems.length ? "" : "disabled"} aria-label="${dueItems.length} questions due for review"><strong>${dueItems.length}</strong><span>Due for review</span></button>
     </div>
     <div class="study-dashboard-columns">
       <section><h3>Weak Subjects</h3>${weakSubjectRows}</section>
       <section>
         <h3>Previous Progress</h3>
         <div class="study-history-card">
-          <label class="study-history-date">
-            <span>Select date</span>
-            <input type="date" data-progress-date value="${progressDate}">
-          </label>
           <div class="study-history-grid">
             <div><strong>${historyAttempted}</strong><span>Attempted</span></div>
             <div><strong>${historyCorrect}</strong><span>Correct</span></div>
@@ -5097,8 +5449,26 @@ async function openProgressDashboard(filterState = {}, options = {}) {
       </div>
       ${reviewRows}
     </section>
-    </div>
   `;
+  if (existingModal) {
+    const content = modal.querySelector(".study-dashboard-content");
+    const scrollTop = content.scrollTop;
+    content.innerHTML = dashboardContentMarkup;
+    content.scrollTop = scrollTop;
+  } else {
+    modal.innerHTML = `
+      <div class="study-dashboard-header">
+        <div><span class="study-section-kicker">Learning analytics</span><h2>Progress Dashboard</h2><p>Track performance, weak subjects, and scheduled revision.</p></div>
+        <div class="study-dashboard-actions">
+          <button type="button" data-dashboard-export title="Export dashboard data">📤 Export JSON</button>
+          <label class="import-btn" title="Import dashboard data">📥 Import JSON<input type="file" accept=".json,application/json" data-dashboard-import hidden></label>
+          <button class="study-close-btn" data-action="close" title="Close">✖</button>
+        </div>
+      </div>
+      <div class="study-dashboard-content">${dashboardContentMarkup}</div>
+    `;
+    document.body.appendChild(modal);
+  }
   modal.onclick = async event => {
     const button = event.target.closest("[data-action]");
     const todoButton = event.target.closest("[data-todo-action]");
@@ -5122,9 +5492,6 @@ async function openProgressDashboard(filterState = {}, options = {}) {
       return openProgressDashboard({ ...filterState, date: selectedDate });
     }
     if (action === "focus-due") {
-      const dueItems = Object.values(progress.reviewItems)
-        .filter(item => !item.correct && hasUserAnswer(item) && new Date(item.nextReviewAt) <= new Date())
-        .sort((a, b) => new Date(a.nextReviewAt) - new Date(b.nextReviewAt));
       const target = dueItems[0];
       if (target) return openReviewItem(target);
       return openProgressDashboard({ ...filterState });
@@ -5151,7 +5518,6 @@ async function openProgressDashboard(filterState = {}, options = {}) {
     }
     openProgressDashboard();
   };
-  document.body.appendChild(modal);
   modal.querySelector("[data-dashboard-export]").onclick = exportStudyDashboard;
   modal.querySelector("[data-dashboard-import]").onchange = importStudyDashboard;
   const selectAll = modal.querySelector("[data-review-select-all]");
@@ -5175,9 +5541,6 @@ async function openProgressDashboard(filterState = {}, options = {}) {
     });
   });
   modal.querySelector("[data-day-picker]").onchange = event => openProgressDashboard({ ...filterState, date: event.target.value });
-  modal.querySelector("[data-progress-date]")?.addEventListener("change", event => {
-    openProgressDashboard({ ...filterState, progressDate: event.target.value, date: selectedDate });
-  });
   modal.querySelectorAll("[data-day-shift]").forEach(button => {
     button.onclick = () => openProgressDashboard({ ...filterState, date: shiftDateKey(selectedDate, Number(button.dataset.dayShift)) });
   });
@@ -5271,8 +5634,6 @@ function openReviewItem(item) {
 
 /* ================= PREVENT ACCIDENTAL REFRESH ================= */
 window.addEventListener('beforeunload', function (e) {
-  if (document.getElementById('aiQuizModal')) {
-    e.preventDefault();
-    e.returnValue = '';
-  }
+  e.preventDefault();
+  e.returnValue = '';
 });
