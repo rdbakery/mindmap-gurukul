@@ -4568,7 +4568,7 @@ body.dark-mode .exam-question-chip.visited {
   position: fixed;
   inset: 0;
   z-index: 100000;
-  background: rgba(13, 24, 19, 0.62);
+  background: rgba(0, 0, 0, 0.64);
   backdrop-filter: blur(5px);
 }
 
@@ -4967,21 +4967,27 @@ body.dark-mode .exam-question-chip.visited {
 }
 
 body.dark-mode #nodeQuizEditor.quiz-editor-modal {
-  border-color: #3e5748;
-  background: #17221b;
-  color: #e5eee8;
+  border-color: #484848;
+  background: #262626;
+  color: #e0e0e0;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
 }
 
 body.dark-mode #nodeQuizEditor .quiz-editor-header,
 body.dark-mode #nodeQuizEditor .quiz-editor-footer {
-  border-color: #35483b;
-  background: #202d24;
+  border-color: #454545;
+  background: #202020;
+  box-shadow: none;
 }
 
 body.dark-mode #nodeQuizEditor .quiz-editor-heading h2,
 body.dark-mode #nodeQuizEditor .quiz-editor-question legend,
 body.dark-mode #nodeQuizEditor .quiz-editor-section-title {
-  color: #e2eee5;
+  color: #f0f0f0;
+}
+
+body.dark-mode #nodeQuizEditor .quiz-editor-kicker {
+  color: #aeb7c0;
 }
 
 body.dark-mode #nodeQuizEditor .quiz-editor-settings > label,
@@ -4989,45 +4995,99 @@ body.dark-mode #nodeQuizEditor .quiz-editor-bilingual > label,
 body.dark-mode #nodeQuizEditor .quiz-editor-correct-answer,
 body.dark-mode #nodeQuizEditor .quiz-editor-pyq,
 body.dark-mode #nodeQuizEditor .quiz-editor-explanation summary {
-  color: #b5c8ba;
+  color: #c2c2c2;
 }
 
 body.dark-mode #nodeQuizEditor .quiz-editor-question {
-  border-color: #35483b;
-  background: #1d2b22;
+  border-color: #454545;
+  background: #303030;
   box-shadow: none;
 }
 
 body.dark-mode #nodeQuizEditor input,
 body.dark-mode #nodeQuizEditor textarea,
 body.dark-mode #nodeQuizEditor select {
-  border-color: #465b4b;
-  background: #111a14;
-  color: #e5eee8;
+  border-color: #565656;
+  background: #242424;
+  color: #e0e0e0;
+}
+
+body.dark-mode #nodeQuizEditor input:focus,
+body.dark-mode #nodeQuizEditor textarea:focus,
+body.dark-mode #nodeQuizEditor select:focus {
+  border-color: #7d9db8;
+  box-shadow: 0 0 0 3px rgba(103, 151, 190, 0.18);
 }
 
 body.dark-mode #nodeQuizEditor .quiz-editor-option-index {
-  border-color: #405648;
-  background: #25392b;
-  color: #b9dfc2;
+  border-color: #565656;
+  background: #3b3b3b;
+  color: #e0e0e0;
+}
+
+body.dark-mode #nodeQuizEditor .quiz-editor-question legend span {
+  background: #3b3b3b;
+  color: #e0e0e0;
 }
 
 body.dark-mode #nodeQuizEditor .quiz-editor-explanation,
 body.dark-mode #nodeQuizEditor .quiz-editor-question-footer {
-  border-color: #35483b;
+  border-color: #484848;
 }
 
 body.dark-mode #nodeQuizEditor .quiz-editor-close,
 body.dark-mode #nodeQuizEditor .quiz-editor-cancel {
-  border-color: #45594a;
-  background: #26372c;
-  color: #d4e1d7;
+  border-color: #565656;
+  background: #383838;
+  color: #e0e0e0;
+}
+
+body.dark-mode #nodeQuizEditor .quiz-editor-close:hover {
+  border-color: #686868;
+  background: #414141;
+  color: #ffffff;
 }
 
 body.dark-mode #nodeQuizEditor .quiz-editor-add-question {
-  border-color: #56775e;
-  background: #203729;
-  color: #c1e4c9;
+  border-color: #656565;
+  background: #303030;
+  color: #d7d7d7;
+}
+
+body.dark-mode #nodeQuizEditor .quiz-editor-add-question:hover {
+  border-color: #858585;
+  background: #383838;
+}
+
+body.dark-mode #nodeQuizEditor .quiz-editor-save {
+  border-color: #5f94bd;
+  background: #386c94;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+body.dark-mode #nodeQuizEditor .quiz-editor-save:hover {
+  border-color: #78acd4;
+  background: #477fa8;
+}
+
+body.dark-mode #nodeQuizEditor .quiz-editor-text-button {
+  color: #c3c3c3;
+}
+
+body.dark-mode #nodeQuizEditor .quiz-editor-text-button:hover:not(:disabled) {
+  background: #3b3b3b;
+}
+
+body.dark-mode #nodeQuizEditor .quiz-editor-danger-button {
+  color: #e39a93;
+}
+
+body.dark-mode #nodeQuizEditor .quiz-editor-icon-button:hover:not(:disabled),
+body.dark-mode #nodeQuizEditor .quiz-editor-text-button.quiz-editor-danger-button:hover:not(:disabled) {
+  border-color: #71433f;
+  background: #3b2b2a;
+  color: #f0aaa3;
 }
 
 @media (max-width: 760px) {
