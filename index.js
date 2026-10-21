@@ -1181,6 +1181,44 @@ function toggleImportant(id){
   render();
 }
 
+async function copyNodeToMap(nodeId) {
+  if (!isAdmin || !currentMap || nodeId === currentMap.id) return;
+  const sourceNode = find(currentMap, nodeId);
+  if (!sourceNode) return;
+
+  const destinations = (await listMaps()).filter(map => map.id !== activeId);
+  if (!destinations.length) {
+    showFlashMessage("Create another note before copying nodes.");
+    return;
+  }
+
+  const choices = destinations.map((map, index) => `${index + 1}. ${map.name}`).join("\n");
+  const selection = prompt(`Copy this node and its children to which note?\n${choices}`);
+  if (selection === null) return;
+  const destination = destinations[Number.parseInt(selection, 10) - 1];
+  if (!destination) {
+    alert("Enter a valid note number.");
+    return;
+  }
+
+  const destinationMap = await loadMap(destination.id);
+  if (!destinationMap) {
+    alert("The destination note could not be loaded.");
+    return;
+  }
+
+  const copySubtree = node => ({
+    ...clone(node),
+    id: uid(),
+    children: (node.children || []).map(copySubtree)
+  });
+  const copiedNode = copySubtree(sourceNode);
+  destinationMap.children = Array.isArray(destinationMap.children) ? destinationMap.children : [];
+  destinationMap.children.push(copiedNode);
+  await saveMap(destination.id, destinationMap.text, destinationMap);
+  showFlashMessage(`Copied "${sourceNode.text}" and its children to ${destination.name}.`);
+}
+
 
 
 function addChild(id){
@@ -2014,6 +2052,7 @@ h.innerHTML = `
   <button onclick="addChild('${n.id}')">➕ Add</button>
   <button onclick="editNode('${n.id}')">✏️ Edit</button>
   ${n.id !== currentMap.id ? `<button onclick="deleteNode('${n.id}')">🗑️ Delete</button>` : ""}
+  ${isAdmin && n.id !== currentMap.id ? `<button onclick="copyNodeToMap('${n.id}')">📄 Copy to another note</button>` : ""}
   <button onclick="expandAllChildren('${n.id}')">🌿 Expand branch</button>
   ${APP_CONFIG.features.importantMarker ? `<button onclick="toggleImportant('${n.id}')">${n.important ? "⭐ Remove Important" : "⭐ Mark Important"}</button>` : ""}
   ${APP_CONFIG.features.focusMode ? `<button onclick="toggleFocus('${n.id}')">${focusedNodeId === n.id ? "🎯 Exit focus" : "🎯 Focus"}</button>` : ""}
