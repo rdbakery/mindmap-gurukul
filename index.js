@@ -751,6 +751,11 @@ async function markReviewItemComplete(id) {
   await saveStudyProgress(progress);
 }
 
+function isReviewItemReviewed(item, now = Date.now()) {
+  const nextReviewAt = new Date(item?.nextReviewAt).getTime();
+  return Boolean(item?.reviewed && Number.isFinite(nextReviewAt) && nextReviewAt > now);
+}
+
 async function removeReviewItem(id) {
   const progress = await loadStudyProgress();
   if (!progress.reviewItems[id]) return;
@@ -860,16 +865,15 @@ function showBackupWarningPopup() {
 
   modal.innerHTML = `
     <div class="important-notice-header">
-      <div class="important-notice-icon" aria-hidden="true">⚠️</div>
-      <div><span class="important-notice-kicker">Before you begin</span><h3>Important Notice</h3></div>
+      <div><span class="important-notice-kicker">Important reminder</span><h3>Back up your notes</h3></div>
     </div>
     <div class="important-notice-body">
-      <p>Your mindmaps and quizzes are stored locally on this device.</p>
-      <div class="important-notice-callout"><strong>Protect your work</strong><span>Export and back up your mindmaps before clearing browser data or cache.</span></div>
+      <p>Mindmaps and quizzes are saved in this browser.</p>
+      <div class="important-notice-callout"><strong>Back up first</strong><span>Export mindmaps before clearing browser data.</span></div>
     </div>
     <div class="important-notice-actions">
-      <button id="closeBackupWarningBtn" class="save" type="button" disabled>I Understand (5)</button>
-      <span id="backupWarningCountdown" role="status" aria-live="polite">Please wait 5 seconds.</span>
+      <button id="closeBackupWarningBtn" class="save" type="button" disabled>Continue (5)</button>
+      <span id="backupWarningCountdown" role="status" aria-live="polite">Continue in 5 seconds.</span>
     </div>
   `;
 
@@ -883,12 +887,12 @@ function showBackupWarningPopup() {
     if (secondsRemaining <= 0) {
       window.clearInterval(countdownInterval);
       understandButton.disabled = false;
-      understandButton.textContent = 'I Understand';
+      understandButton.textContent = 'Continue';
       countdown.textContent = 'You can continue.';
       return;
     }
-    understandButton.textContent = `I Understand (${secondsRemaining})`;
-    countdown.textContent = `Please wait ${secondsRemaining} seconds.`;
+    understandButton.textContent = `Continue (${secondsRemaining})`;
+    countdown.textContent = `Continue in ${secondsRemaining} seconds.`;
   }, 1000);
 
   const closeModal = () => {
@@ -4718,9 +4722,6 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
       <button id="toggleQuizLangBtn" style="background:transparent; border:1px solid #d1d5db; border-radius:4px; padding:4px 8px; font-size:12px; cursor:pointer; color:inherit;">
         🌐 Translate
       </button>
-      <span id="quizModeBadge" style="padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; background:${quizModeState === 'instant' ? '#dbeafe' : '#f3f4f6'}; color:${quizModeState === 'instant' ? '#1d4ed8' : '#374151'};">
-        ${quizModeState === 'instant' ? '⚡ Instant Feedback' : '📝 Submit at End'}
-      </span>
       <select id="quizModeSelect" style="padding:4px 8px; border-radius:6px; border:1px solid #d1d5db; font-size:12px; background:transparent; color:inherit;">
         <option value="submit" ${quizModeState === 'submit' ? 'selected' : ''}>📝 Submit at End</option>
         <option value="instant" ${quizModeState === 'instant' ? 'selected' : ''}>⚡ Instant Feedback</option>
@@ -5018,12 +5019,6 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   if (modeSelect) {
     modeSelect.onchange = async () => {
       quizModeState = modeSelect.value === 'instant' ? 'instant' : 'submit';
-      const badge = document.getElementById('quizModeBadge');
-      if (badge) {
-        badge.textContent = quizModeState === 'instant' ? '⚡ Instant Feedback' : '📝 Submit at End';
-        badge.style.background = quizModeState === 'instant' ? '#dbeafe' : '#f3f4f6';
-        badge.style.color = quizModeState === 'instant' ? '#1d4ed8' : '#374151';
-      }
       await persistQuizMode();
       showFlashMessage(`✅ Quiz mode set to ${quizModeState === 'instant' ? 'Instant Feedback' : 'Submit at End'}`);
     };
@@ -5314,8 +5309,8 @@ async function openProgressDashboard(filterState = {}, options = {}) {
     if (filterState.subject && item.subject !== filterState.subject) return false;
     if (filterState.source && item.type !== filterState.source) return false;
     if (filterState.title && item.title !== filterState.title) return false;
-    if (filterState.reviewed === "reviewed" && !item.reviewed) return false;
-    if (filterState.reviewed === "unreviewed" && item.reviewed) return false;
+    if (filterState.reviewed === "reviewed" && !isReviewItemReviewed(item)) return false;
+    if (filterState.reviewed === "unreviewed" && isReviewItemReviewed(item)) return false;
     return true;
   };
   const filteredItems = items.filter(item => !item.correct && hasUserAnswer(item)).filter(matchesFilter);
@@ -5376,7 +5371,7 @@ async function openProgressDashboard(filterState = {}, options = {}) {
         <small>${escapeHtml(item.title)} · ${item.type === "test" ? "Test" : "Quiz"} · ${item.correct ? "Needs reinforcement" : "Incorrect"} · Next: ${new Date(item.nextReviewAt).toLocaleDateString()}</small>
       </div>
       <div class="study-review-actions">
-        <button class="${item.reviewed ? "reviewed" : ""}" data-action="review" data-id="${escapeHtml(item.id)}">${item.reviewed ? "Reviewed" : "Review"}</button>
+        <button class="${isReviewItemReviewed(item) ? "reviewed" : ""}" data-action="review" data-id="${escapeHtml(item.id)}">${isReviewItemReviewed(item) ? "Reviewed" : "Review"}</button>
       </div>
     </div>
   `).join("") || `<div class="study-empty">Your mistake notebook is empty.</div>`;
@@ -5385,9 +5380,6 @@ async function openProgressDashboard(filterState = {}, options = {}) {
   if (!existingOverlay) {
     overlay.id = "studyDashboardOverlay";
     overlay.className = "study-dashboard-overlay";
-    overlay.onclick = event => {
-      if (event.target === overlay) closeProgressDashboard();
-    };
     document.body.appendChild(overlay);
   }
 
@@ -5581,7 +5573,7 @@ function openReviewItem(item) {
         <p>${escapeHtml(item.title)}</p>
       </div>
       <div class="study-review-header-side">
-        <span class="study-review-status">${item.reviewed ? "Reviewed" : "Needs review"}</span>
+        <span class="study-review-status">${isReviewItemReviewed(item) ? "Reviewed" : "Needs review"}</span>
         <button class="study-close-btn" data-close aria-label="Close review question" title="Close">✖</button>
       </div>
     </div>
@@ -5595,7 +5587,7 @@ function openReviewItem(item) {
     </div>
     ${item.explanation ? `<div class="study-explanation"><span class="study-review-label">Why this is correct</span><p>${escapeHtml(item.explanation)}</p></div>` : ""}
     <div class="study-review-actions">
-      <button data-close>Close</button><button data-remove-reviewed>Remove from notebook</button><button class="save" data-done>Mark review done</button>
+      <button data-remove-reviewed>Remove from notebook</button><button class="save" data-done>Mark review done</button>
     </div>
   `;
   const close = () => { overlay.remove(); modal.remove(); };
@@ -5612,7 +5604,6 @@ function openReviewItem(item) {
     const refreshedTop = refreshedRow.getBoundingClientRect().top - refreshedContent.getBoundingClientRect().top;
     refreshedContent.scrollTop += refreshedTop - reviewRowTop;
   };
-  overlay.onclick = event => { if (event.target === overlay) close(); };
   modal.onclick = async event => {
     if (event.target.closest("[data-close]")) return close();
     if (event.target.closest("[data-done]")) {
