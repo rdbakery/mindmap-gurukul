@@ -2531,18 +2531,23 @@ body.dark-mode .node.drop-after {
 }
 
 .important-notice-kicker {
-  display: block;
-  margin-bottom: 3px;
-  color: #b45309;
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #b91c1c;
+  color: #ffffff;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   text-transform: uppercase;
 }
 
 .important-notice-header h3 {
   margin: 0;
-  font-size: 21px;
+  color: #9a3412;
+  font-size: 23px;
+  font-weight: 800;
   letter-spacing: 0;
 }
 

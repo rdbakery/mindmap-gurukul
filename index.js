@@ -861,15 +861,15 @@ function showBackupWarningPopup() {
   modal.innerHTML = `
     <div class="important-notice-header">
       <div class="important-notice-icon" aria-hidden="true">⚠️</div>
-      <div><span class="important-notice-kicker">Before you begin</span><h3>Important Notice</h3></div>
+      <div><span class="important-notice-kicker">Important reminder</span><h3>Back up your notes</h3></div>
     </div>
     <div class="important-notice-body">
-      <p>Your mindmaps and quizzes are stored locally on this device.</p>
-      <div class="important-notice-callout"><strong>Protect your work</strong><span>Export and back up your mindmaps before clearing browser data or cache.</span></div>
+      <p>Mindmaps and quizzes are saved in this browser.</p>
+      <div class="important-notice-callout"><strong>Back up first</strong><span>Export mindmaps before clearing browser data.</span></div>
     </div>
     <div class="important-notice-actions">
-      <button id="closeBackupWarningBtn" class="save" type="button" disabled>I Understand (5)</button>
-      <span id="backupWarningCountdown" role="status" aria-live="polite">Please wait 5 seconds.</span>
+      <button id="closeBackupWarningBtn" class="save" type="button" disabled>Continue (5)</button>
+      <span id="backupWarningCountdown" role="status" aria-live="polite">Continue in 5 seconds.</span>
     </div>
   `;
 
@@ -883,12 +883,12 @@ function showBackupWarningPopup() {
     if (secondsRemaining <= 0) {
       window.clearInterval(countdownInterval);
       understandButton.disabled = false;
-      understandButton.textContent = 'I Understand';
+      understandButton.textContent = 'Continue';
       countdown.textContent = 'You can continue.';
       return;
     }
-    understandButton.textContent = `I Understand (${secondsRemaining})`;
-    countdown.textContent = `Please wait ${secondsRemaining} seconds.`;
+    understandButton.textContent = `Continue (${secondsRemaining})`;
+    countdown.textContent = `Continue in ${secondsRemaining} seconds.`;
   }, 1000);
 
   const closeModal = () => {
