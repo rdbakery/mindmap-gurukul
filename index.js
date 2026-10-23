@@ -751,6 +751,11 @@ async function markReviewItemComplete(id) {
   await saveStudyProgress(progress);
 }
 
+function isReviewItemReviewed(item, now = Date.now()) {
+  const nextReviewAt = new Date(item?.nextReviewAt).getTime();
+  return Boolean(item?.reviewed && Number.isFinite(nextReviewAt) && nextReviewAt > now);
+}
+
 async function removeReviewItem(id) {
   const progress = await loadStudyProgress();
   if (!progress.reviewItems[id]) return;
@@ -4717,9 +4722,6 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
       <button id="toggleQuizLangBtn" style="background:transparent; border:1px solid #d1d5db; border-radius:4px; padding:4px 8px; font-size:12px; cursor:pointer; color:inherit;">
         🌐 Translate
       </button>
-      <span id="quizModeBadge" style="padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; background:${quizModeState === 'instant' ? '#dbeafe' : '#f3f4f6'}; color:${quizModeState === 'instant' ? '#1d4ed8' : '#374151'};">
-        ${quizModeState === 'instant' ? '⚡ Instant Feedback' : '📝 Submit at End'}
-      </span>
       <select id="quizModeSelect" style="padding:4px 8px; border-radius:6px; border:1px solid #d1d5db; font-size:12px; background:transparent; color:inherit;">
         <option value="submit" ${quizModeState === 'submit' ? 'selected' : ''}>📝 Submit at End</option>
         <option value="instant" ${quizModeState === 'instant' ? 'selected' : ''}>⚡ Instant Feedback</option>
@@ -5017,12 +5019,6 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   if (modeSelect) {
     modeSelect.onchange = async () => {
       quizModeState = modeSelect.value === 'instant' ? 'instant' : 'submit';
-      const badge = document.getElementById('quizModeBadge');
-      if (badge) {
-        badge.textContent = quizModeState === 'instant' ? '⚡ Instant Feedback' : '📝 Submit at End';
-        badge.style.background = quizModeState === 'instant' ? '#dbeafe' : '#f3f4f6';
-        badge.style.color = quizModeState === 'instant' ? '#1d4ed8' : '#374151';
-      }
       await persistQuizMode();
       showFlashMessage(`✅ Quiz mode set to ${quizModeState === 'instant' ? 'Instant Feedback' : 'Submit at End'}`);
     };
@@ -5313,8 +5309,8 @@ async function openProgressDashboard(filterState = {}, options = {}) {
     if (filterState.subject && item.subject !== filterState.subject) return false;
     if (filterState.source && item.type !== filterState.source) return false;
     if (filterState.title && item.title !== filterState.title) return false;
-    if (filterState.reviewed === "reviewed" && !item.reviewed) return false;
-    if (filterState.reviewed === "unreviewed" && item.reviewed) return false;
+    if (filterState.reviewed === "reviewed" && !isReviewItemReviewed(item)) return false;
+    if (filterState.reviewed === "unreviewed" && isReviewItemReviewed(item)) return false;
     return true;
   };
   const filteredItems = items.filter(item => !item.correct && hasUserAnswer(item)).filter(matchesFilter);
@@ -5375,7 +5371,7 @@ async function openProgressDashboard(filterState = {}, options = {}) {
         <small>${escapeHtml(item.title)} · ${item.type === "test" ? "Test" : "Quiz"} · ${item.correct ? "Needs reinforcement" : "Incorrect"} · Next: ${new Date(item.nextReviewAt).toLocaleDateString()}</small>
       </div>
       <div class="study-review-actions">
-        <button class="${item.reviewed ? "reviewed" : ""}" data-action="review" data-id="${escapeHtml(item.id)}">${item.reviewed ? "Reviewed" : "Review"}</button>
+        <button class="${isReviewItemReviewed(item) ? "reviewed" : ""}" data-action="review" data-id="${escapeHtml(item.id)}">${isReviewItemReviewed(item) ? "Reviewed" : "Review"}</button>
       </div>
     </div>
   `).join("") || `<div class="study-empty">Your mistake notebook is empty.</div>`;
@@ -5580,7 +5576,7 @@ function openReviewItem(item) {
         <p>${escapeHtml(item.title)}</p>
       </div>
       <div class="study-review-header-side">
-        <span class="study-review-status">${item.reviewed ? "Reviewed" : "Needs review"}</span>
+        <span class="study-review-status">${isReviewItemReviewed(item) ? "Reviewed" : "Needs review"}</span>
         <button class="study-close-btn" data-close aria-label="Close review question" title="Close">✖</button>
       </div>
     </div>

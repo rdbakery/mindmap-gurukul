@@ -1879,6 +1879,12 @@ body.dark-mode .study-review-modal .study-review-actions button.save {
   background: #f0f7f5;
 }
 
+.study-review-actions button.reviewed:hover {
+  border-color: #166534;
+  background: #166534;
+  color: #ffffff;
+}
+
 .study-review-modal {
   width: min(700px, 92vw);
   max-height: 90vh;
@@ -2031,6 +2037,8 @@ body.dark-mode .study-history-topic { background: #24394a; border-color: #3a5060
 body.dark-mode .study-list-row strong { color: #f0a19a; }
 body.dark-mode .study-review-actions button,
 body.dark-mode .study-mistakes-actions button { background: #263b4d; color: #dce8ef; border-color: #40596b; }
+body.dark-mode .study-review-actions button.reviewed { background: #34856c; border-color: #34856c; color: #ffffff; }
+body.dark-mode .study-review-actions button.reviewed:hover { background: #3d9a7d; border-color: #3d9a7d; color: #ffffff; }
 
 body.dark-mode .study-review-modal {
   background: #172534;
