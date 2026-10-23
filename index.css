@@ -5877,6 +5877,30 @@ body.dark-mode #filterBtn:focus-visible {
   line-height: 1.55;
 }
 
+.close,
+.study-close-btn,
+.copy-node-close,
+.api-key-close,
+#nodeQuizEditor .quiz-editor-close,
+.exam-popup-header button {
+  color: #b91c1c !important;
+}
+
+.close:hover,
+.close:focus-visible,
+.study-close-btn:hover,
+.study-close-btn:focus-visible,
+.copy-node-close:hover,
+.copy-node-close:focus-visible,
+.api-key-close:hover,
+.api-key-close:focus-visible,
+#nodeQuizEditor .quiz-editor-close:hover,
+#nodeQuizEditor .quiz-editor-close:focus-visible,
+.exam-popup-header button:hover,
+.exam-popup-header button:focus-visible {
+  color: #991b1b !important;
+}
+
 .note-viewer-body blockquote {
   border-left-color: #c6cbd0;
   background: #f3f4f5;
