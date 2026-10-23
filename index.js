@@ -5380,9 +5380,6 @@ async function openProgressDashboard(filterState = {}, options = {}) {
   if (!existingOverlay) {
     overlay.id = "studyDashboardOverlay";
     overlay.className = "study-dashboard-overlay";
-    overlay.onclick = event => {
-      if (event.target === overlay) closeProgressDashboard();
-    };
     document.body.appendChild(overlay);
   }
 
@@ -5590,7 +5587,7 @@ function openReviewItem(item) {
     </div>
     ${item.explanation ? `<div class="study-explanation"><span class="study-review-label">Why this is correct</span><p>${escapeHtml(item.explanation)}</p></div>` : ""}
     <div class="study-review-actions">
-      <button data-close>Close</button><button data-remove-reviewed>Remove from notebook</button><button class="save" data-done>Mark review done</button>
+      <button data-remove-reviewed>Remove from notebook</button><button class="save" data-done>Mark review done</button>
     </div>
   `;
   const close = () => { overlay.remove(); modal.remove(); };
@@ -5607,7 +5604,6 @@ function openReviewItem(item) {
     const refreshedTop = refreshedRow.getBoundingClientRect().top - refreshedContent.getBoundingClientRect().top;
     refreshedContent.scrollTop += refreshedTop - reviewRowTop;
   };
-  overlay.onclick = event => { if (event.target === overlay) close(); };
   modal.onclick = async event => {
     if (event.target.closest("[data-close]")) return close();
     if (event.target.closest("[data-done]")) {
