@@ -2420,7 +2420,7 @@ body.dark-mode .node.drop-after {
 /* ===== Floating Note Editor ===== */
 .note-editor {
   position: absolute;
-  width: 420px;
+  width: min(520px, calc(100vw - 32px));
   background: #ffffff;
   border-radius: 10px;
   padding: 12px;
@@ -2441,7 +2441,7 @@ body.dark-mode .node.drop-after {
 /* Textarea */
 .note-editor-textarea {
   width: 100%;
-  min-height: min(440px, max(180px, calc(100vh - 260px)));
+  min-height: min(560px, max(180px, calc(100vh - 300px)));
   resize: vertical;
   padding: 8px 10px;
   border-radius: 8px;
@@ -2487,6 +2487,7 @@ body.dark-mode .node.drop-after {
 
 /* ===== IMPORTANT NOTICE ===== */
 .important-notice-modal {
+  --notice-gutter: 24px;
   position: fixed;
   top: 50%;
   left: 50%;
@@ -2511,12 +2512,10 @@ body.dark-mode .node.drop-after {
 }
 
 .important-notice-header {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 22px 24px 18px;
+  padding: 22px var(--notice-gutter) 18px;
   background: linear-gradient(135deg, #fffaf0, #fffdf7);
   border-bottom: 1px solid #f1e4bd;
+  text-align: center;
 }
 
 .important-notice-icon {
@@ -2526,13 +2525,15 @@ body.dark-mode .node.drop-after {
   flex-shrink: 0;
   place-items: center;
   border-radius: 12px;
-  background: #fff1c7;
+  background: #fee2e2;
+  color: #b91c1c;
   font-size: 23px;
+  font-weight: 800;
 }
 
 .important-notice-kicker {
   display: inline-block;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   padding: 4px 8px;
   border-radius: 4px;
   background: #b91c1c;
@@ -2548,11 +2549,12 @@ body.dark-mode .node.drop-after {
   color: #9a3412;
   font-size: 23px;
   font-weight: 800;
+  line-height: 1.2;
   letter-spacing: 0;
 }
 
 .important-notice-body {
-  padding: 20px 24px 4px;
+  padding: 20px var(--notice-gutter) 4px;
 }
 
 .important-notice-body > p {
@@ -2581,7 +2583,7 @@ body.dark-mode .node.drop-after {
 }
 
 .important-notice-actions {
-  padding: 20px 24px 24px;
+  padding: 20px var(--notice-gutter) 24px;
 }
 
 .important-notice-actions button {
@@ -3165,7 +3167,7 @@ body.dark-mode .node.drop-after {
   }
 
   .note-editor-textarea {
-    min-height: min(440px, max(100px, calc(100vh - 400px)));
+    min-height: min(520px, max(180px, calc(100vh - 300px)));
   }
 
   .note-viewer {

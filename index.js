@@ -860,7 +860,6 @@ function showBackupWarningPopup() {
 
   modal.innerHTML = `
     <div class="important-notice-header">
-      <div class="important-notice-icon" aria-hidden="true">⚠️</div>
       <div><span class="important-notice-kicker">Important reminder</span><h3>Back up your notes</h3></div>
     </div>
     <div class="important-notice-body">
