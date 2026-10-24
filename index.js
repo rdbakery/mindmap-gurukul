@@ -2409,14 +2409,25 @@ function closeNoteViewers(){
   if (n.children.length && n._realW) {
     const toggle = document.createElement("div");
     toggle.className = "connector-toggle";
-    toggle.textContent = n.collapsed ? ">" : "<";
+    toggle.setAttribute("role", "button");
+    toggle.tabIndex = 0;
+    toggle.setAttribute("aria-expanded", String(!n.collapsed));
+    toggle.setAttribute("aria-label", `${n.collapsed ? "Expand" : "Collapse"} ${n.children.length} child nodes`);
+    toggle.title = `${n.collapsed ? "Expand" : "Collapse"} ${n.children.length} child nodes`;
+    toggle.innerHTML = `<span class="connector-toggle-arrow" aria-hidden="true">${n.collapsed ? ">" : "<"}</span><span class="connector-toggle-count">${n.children.length}</span>`;
 
     toggle.style.left = (n._x + n._realW + 8) + "px";
     toggle.dataset.id = n.id;
-    toggle.style.top = (n._y - 11) + "px";
+    toggle.style.top = (n._y - 12) + "px";
 
 
     toggle.onclick = e => {
+      e.stopPropagation();
+      toggleNode(n.id);
+    };
+    toggle.onkeydown = e => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
       e.stopPropagation();
       toggleNode(n.id);
     };
@@ -2452,7 +2463,7 @@ function positionToggles() {
       (node._x + (node._realW || 120) + GAP) + "px";
 
     toggle.style.top =
-      (node._y - 11) + "px";
+      (node._y - 12) + "px";
   });
 }
 
