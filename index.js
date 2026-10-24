@@ -635,28 +635,16 @@ async function loadStudyProgress() {
 
 async function saveStudyProgress(progress) {
   const db = await openDB();
-  db.transaction(STORE, "readwrite")
-    .objectStore(STORE)
-    .put({ key: PROGRESS_KEY, json: progress });
+  const transaction = db.transaction(STORE, "readwrite");
+  transaction.objectStore(STORE).put({ key: PROGRESS_KEY, json: progress });
+  await new Promise((resolve, reject) => {
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error || new Error("Unable to save study progress"));
+    transaction.onabort = () => reject(transaction.error || new Error("Study progress save was aborted"));
+  });
 }
 
-async function recordStudyAttempt({ type, title, items, score, total }) {
-  const progress = await loadStudyProgress();
-  const now = new Date();
-  const attempt = {
-    id: uid(),
-    type,
-    title: title || "Untitled",
-    score,
-    total,
-    correct: items.filter(item => item.correct).length,
-    attempted: items.filter(item => item.userAnswer !== null && item.userAnswer !== undefined && item.userAnswer !== "").length,
-    date: now.toISOString()
-  };
-
-  progress.attempts.unshift(attempt);
-  progress.attempts = progress.attempts.slice(0, 200);
-
+function updateStudyReviewItems(progress, { type, title, items, now, countAttempts = true }) {
   items.forEach(item => {
     const hasUserAnswer = item.userAnswer !== null && item.userAnswer !== undefined && item.userAnswer !== "";
     if (!hasUserAnswer) return;
@@ -678,12 +666,38 @@ async function recordStudyAttempt({ type, title, items, score, total }) {
       explanation: item.explanation || "",
       nodeId: item.nodeId || previous?.nodeId || null,
       correct: item.correct,
-      attempts: (previous?.attempts || 0) + 1,
+      attempts: (previous?.attempts || 0) + (countAttempts ? 1 : 0),
       intervalDays,
       updatedAt: now.toISOString(),
       nextReviewAt: new Date(now.getTime() + intervalDays * 86400000).toISOString()
     };
   });
+}
+
+async function recordStudyReviewItems({ type, title, items }) {
+  const progress = await loadStudyProgress();
+  updateStudyReviewItems(progress, { type, title, items, now: new Date(), countAttempts: false });
+  await saveStudyProgress(progress);
+}
+
+async function recordStudyAttempt({ type, title, items, score, total }) {
+  const progress = await loadStudyProgress();
+  const now = new Date();
+  const attempt = {
+    id: uid(),
+    type,
+    title: title || "Untitled",
+    score,
+    total,
+    correct: items.filter(item => item.correct).length,
+    attempted: items.filter(item => item.userAnswer !== null && item.userAnswer !== undefined && item.userAnswer !== "").length,
+    date: now.toISOString()
+  };
+
+  progress.attempts.unshift(attempt);
+  progress.attempts = progress.attempts.slice(0, 200);
+
+  updateStudyReviewItems(progress, { type, title, items, now });
 
   await saveStudyProgress(progress);
 }
@@ -5024,12 +5038,38 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
     };
   }
 
+  let pendingReviewSave = Promise.resolve();
+  const quizProgressTitle = nodeId && find(currentMap, nodeId)?.text
+    ? find(currentMap, nodeId).text
+    : displayTitle;
+  const buildQuizProgressItem = (q, index, selectedValue) => {
+    const options = Array.isArray(q.options) ? q.options : q.options?.en || [];
+    const hasAnswer = selectedValue !== null && selectedValue !== undefined;
+    return {
+      id: index + 1,
+      subject: currentMap?.text || "General",
+      question: typeof q.question === "string" ? q.question : q.question?.en || q.question?.hi || "",
+      answer: options[q.answer] || "",
+      userAnswer: hasAnswer ? options[parseInt(selectedValue, 10)] || selectedValue : null,
+      correct: hasAnswer && parseInt(selectedValue, 10) === q.answer,
+      nodeId,
+      explanation: typeof q.explanation === "string" ? q.explanation : q.explanation?.en || q.explanation?.hi || ""
+    };
+  };
+
   // Mark as Answered on Click
   modal.querySelectorAll('input[type="radio"]').forEach(radio => {
     radio.addEventListener('change', (e) => {
       if (isSubmitted) return;
       const qIndex = parseInt(e.target.name.substring(1));
       showQuestionFeedback(qIndex, e.target.value, { autoAdvance: false, showResult: quizModeState === 'instant' });
+      const question = quizData[qIndex];
+      if (quizModeState === 'instant' && parseInt(e.target.value, 10) !== question.answer) {
+        const item = buildQuizProgressItem(question, qIndex, e.target.value);
+        pendingReviewSave = pendingReviewSave
+          .then(() => recordStudyReviewItems({ type: "quiz", title: quizProgressTitle, items: [item] }))
+          .catch(error => console.error("Unable to save quiz review progress", error));
+      }
     });
   });
 
@@ -5140,7 +5180,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
     }
   }
   
-  document.getElementById('submitAiQuizBtn').onclick = () => {
+  document.getElementById('submitAiQuizBtn').onclick = async () => {
     if (!skipSubmitConfirm && !isTimeUp && !confirm("Are you sure you want to submit your answers?")) return;
     
     if (timerInterval) clearInterval(timerInterval);
@@ -5163,26 +5203,15 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
       }
     });
 
-    recordStudyAttempt({
+    await pendingReviewSave;
+    await recordStudyAttempt({
       type: "quiz",
-      title: nodeId && find(currentMap, nodeId)?.text ? find(currentMap, nodeId).text : displayTitle,
+      title: quizProgressTitle,
       score,
       total: quizData.length,
       items: quizData.map((q, i) => {
         const selected = document.querySelector(`input[name="q${i}"]:checked`);
-        const options = Array.isArray(q.options) ? q.options : q.options?.en || [];
-        const correctAnswer = options[q.answer] || "";
-        const selectedAnswer = selected ? options[parseInt(selected.value, 10)] || selected.value : null;
-        return {
-          id: i + 1,
-          subject: currentMap?.text || "General",
-          question: typeof q.question === "string" ? q.question : q.question?.en || q.question?.hi || "",
-          answer: correctAnswer,
-          userAnswer: selectedAnswer,
-          correct: Boolean(selected && parseInt(selected.value, 10) === q.answer),
-          nodeId,
-          explanation: typeof q.explanation === "string" ? q.explanation : q.explanation?.en || q.explanation?.hi || ""
-        };
+        return buildQuizProgressItem(q, i, selected ? selected.value : null);
       })
     }).catch(error => console.error("Unable to save quiz progress", error));
     
