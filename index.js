@@ -957,7 +957,17 @@ function showBackupWarningPopup() {
     overlay.remove();
   };
 
-  understandButton.onclick = closeModal;
+  understandButton.onclick = () => {
+    closeModal();
+    const picker = document.querySelector(".preimported-picker");
+    if (!picker) return;
+
+    picker.classList.add("is-highlighting");
+    window.setTimeout(() => {
+      picker.classList.remove("is-highlighting");
+      picker.classList.add("is-highlighted");
+    }, 5000);
+  };
 }
 
 /* ================= MAP MGMT ================= */
