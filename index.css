@@ -3056,9 +3056,14 @@ body.dark-mode .node.drop-after {
 }
 
 .note-viewer-body .search-match {
-  background-color: orange;
+  background-color: #ffeb3b;
   border-radius: 4px;
   padding: 0 2px;
+}
+
+.note-viewer-body .search-match-active {
+  background-color: #ff9800;
+  outline: 2px solid rgba(255, 159, 28, 0.45);
 }
 
 .node.active-hit {
@@ -5840,6 +5845,90 @@ body.dark-mode #filterBtn:focus-visible {
   margin-bottom: 0;
 }
 
+.note-viewer-actions .note-search-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 5px;
+}
+
+.note-viewer-actions {
+  align-items: center;
+}
+
+.note-search-toggle svg {
+  position: static;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.note-viewer-search {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: 270px;
+  max-width: 52vw;
+  box-sizing: border-box;
+  padding: 3px 7px;
+  border: 1px solid #d1d7dc;
+  border-radius: 8px;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.note-viewer-search[hidden] {
+  display: none;
+}
+
+.note-viewer-search-input {
+  box-sizing: border-box;
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  padding: 4px 2px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #28333d;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.note-viewer-search-status {
+  flex: 0 0 auto;
+  color: #66717a;
+  min-width: 34px;
+  padding: 3px 4px;
+  border-radius: 999px;
+  background: rgba(106, 168, 79, 0.08);
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.note-viewer-search button {
+  flex: 0 0 auto;
+  padding: 3px 5px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #374151;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.note-viewer-search button:hover {
+  background: rgba(22, 101, 52, 0.05);
+  color: #111827;
+}
+
 .note-viewer-header span {
   min-width: 0;
   color: #28333d;
@@ -5966,6 +6055,32 @@ body.dark-mode .note-viewer-header button:hover {
   border-color: #626262;
   background: #3a3a3a;
   color: #f0f0f0;
+}
+
+body.dark-mode .note-viewer-search-input {
+  color: #eeeeee;
+}
+
+body.dark-mode .note-viewer-search {
+  border-color: #555555;
+  background: #303030;
+}
+
+body.dark-mode .note-viewer-search-status {
+  color: #c4c4c4;
+}
+
+body.dark-mode .note-viewer-search button {
+  color: #e0e0e0;
+}
+
+body.dark-mode .note-viewer-search button:hover {
+  background: #3a3a3a;
+  color: #ffffff;
+}
+
+body.dark-mode .note-viewer-search-status {
+  background: rgba(106, 168, 79, 0.16);
 }
 
 body.dark-mode .note-viewer.arrow-left::before {

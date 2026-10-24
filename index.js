@@ -2228,21 +2228,85 @@ function openNoteViewer(id){
   const noteHtml = APP_CONFIG.features.noteFormatting
     ? renderMarkdown(noteText)
     : escapeHtml(noteText).replace(/\n/g, "<br>");
-  const highlightedNote = searchQuery ? highlightRenderedHtml(noteHtml, searchQuery) : noteHtml;
   const safeTitle = escapeHtml(node.text || "");
 
   viewer.innerHTML = `
     <div class="note-viewer-header">
       <span>${safeTitle}</span>
       <div class="note-viewer-actions">
+        <button class="note-search-toggle" type="button" title="Search this note" aria-label="Search this note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m15.5 15.5 4.2 4.2"></path></svg>
+        </button>
+        <div class="note-viewer-search" role="search" hidden>
+          <input type="search" class="note-viewer-search-input" placeholder="Find in this note…" aria-label="Search this note" minlength="3">
+          <span class="note-viewer-search-status" aria-live="polite">0/0</span>
+          <button class="note-viewer-search-prev" type="button" title="Previous match" aria-label="Previous match">▲</button>
+          <button class="note-viewer-search-next" type="button" title="Next match" aria-label="Next match">▼</button>
+        </div>
         <button class="copy" title="Copy note">❏</button>
         <button class="close" title="Close">✖</button>
       </div>
     </div>
-    <div class="note-viewer-body">${highlightedNote}</div>
+    <div class="note-viewer-body">${searchQuery ? highlightRenderedHtml(noteHtml, searchQuery) : noteHtml}</div>
   `;
 
   canvas.appendChild(viewer);
+
+  const searchInput = viewer.querySelector(".note-viewer-search-input");
+  const searchStatus = viewer.querySelector(".note-viewer-search-status");
+  const noteBody = viewer.querySelector(".note-viewer-body");
+  let noteSearchMatches = [];
+  let noteSearchIndex = -1;
+
+  const updateNoteSearchIndicator = () => {
+    searchStatus.textContent =
+      `${noteSearchIndex >= 0 ? noteSearchIndex + 1 : 0}/${noteSearchMatches.length}`;
+  };
+
+  const selectNoteSearchMatch = (index) => {
+    if (!noteSearchMatches.length) return;
+    noteSearchMatches[noteSearchIndex]?.classList.remove("search-match-active");
+    noteSearchIndex = (index + noteSearchMatches.length) % noteSearchMatches.length;
+    const activeMatch = noteSearchMatches[noteSearchIndex];
+    activeMatch.classList.add("search-match-active");
+    activeMatch.scrollIntoView({ block: "nearest" });
+    updateNoteSearchIndicator();
+  };
+
+  const runNoteSearch = () => {
+    const query = searchInput.value.trim();
+    noteBody.innerHTML = query.length >= 3
+      ? highlightRenderedHtml(noteHtml, query)
+      : noteHtml;
+    noteSearchMatches = Array.from(noteBody.querySelectorAll(".search-match"));
+    noteSearchIndex = noteSearchMatches.length ? 0 : -1;
+    if (noteSearchIndex >= 0) {
+      noteSearchMatches[noteSearchIndex].classList.add("search-match-active");
+      noteSearchMatches[noteSearchIndex].scrollIntoView({ block: "nearest" });
+    }
+    updateNoteSearchIndicator();
+  };
+
+  viewer.querySelector(".note-search-toggle").onclick = () => {
+    const searchBar = viewer.querySelector(".note-viewer-search");
+    searchBar.hidden = false;
+    viewer.querySelector(".note-search-toggle").hidden = true;
+    searchInput.value = searchQuery;
+    searchInput.focus();
+    runNoteSearch();
+  };
+
+  searchInput.oninput = runNoteSearch;
+  searchInput.onkeydown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      selectNoteSearchMatch(noteSearchIndex + (e.shiftKey ? -1 : 1));
+    }
+  };
+  viewer.querySelector(".note-viewer-search-prev").onclick = () =>
+    selectNoteSearchMatch(noteSearchIndex - 1);
+  viewer.querySelector(".note-viewer-search-next").onclick = () =>
+    selectNoteSearchMatch(noteSearchIndex + 1);
 
   /* ✅ CORRECT POSITION */
 // ✅ include scroll offset (IMPORTANT)
