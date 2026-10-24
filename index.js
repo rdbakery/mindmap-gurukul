@@ -794,26 +794,31 @@ let undoStack=[], redoStack=[];
 const LAST_ACTIVE_MAP_KEY = "lastActiveMapId";
 
 async function disableOfflineCaching() {
-  const wasControlled = "serviceWorker" in navigator && Boolean(navigator.serviceWorker.controller);
-  if ("serviceWorker" in navigator) {
-    const registration = await navigator.serviceWorker.getRegistration();
-    if (registration) await registration.unregister();
-  }
+  try {
+    const wasControlled = "serviceWorker" in navigator && Boolean(navigator.serviceWorker.controller);
+    if ("serviceWorker" in navigator) {
+      const registration = await navigator.serviceWorker.getRegistration();
+      if (registration) await registration.unregister();
+    }
 
-  if ("caches" in window) {
-    const appCaches = (await caches.keys()).filter(key => key.startsWith("mindmap-gurukul-"));
-    await Promise.all(appCaches.map(key => caches.delete(key)));
-  }
+    if ("caches" in window) {
+      const appCaches = (await caches.keys()).filter(key => key.startsWith("mindmap-gurukul-"));
+      await Promise.all(appCaches.map(key => caches.delete(key)));
+    }
 
-  const reloadKey = "mindmap-gurukul-service-worker-cleanup";
-  if (wasControlled && sessionStorage.getItem(reloadKey) !== "true") {
-    sessionStorage.setItem(reloadKey, "true");
-    window.location.reload();
-    return true;
-  }
-  if (!wasControlled) sessionStorage.removeItem(reloadKey);
+    const reloadKey = "mindmap-gurukul-service-worker-cleanup";
+    if (wasControlled && sessionStorage.getItem(reloadKey) !== "true") {
+      sessionStorage.setItem(reloadKey, "true");
+      window.location.reload();
+      return true;
+    }
+    if (!wasControlled) sessionStorage.removeItem(reloadKey);
 
-  return false;
+    return false;
+  } catch (error) {
+    console.warn("Unable to fully disable offline caching", error);
+    return false;
+  }
 }
 
 /* ================= INIT ================= */
@@ -876,7 +881,28 @@ currentMap={
   refreshTestSelector();
   await render();
   showBackupWarningPopup();
-})();
+})().catch(error => {
+  console.error("Application failed to initialize", error);
+
+  const errorScreen = document.createElement("main");
+  errorScreen.setAttribute("role", "alert");
+  errorScreen.style.cssText = "position:fixed;inset:0;z-index:100000;display:grid;place-content:center;gap:12px;padding:24px;background:#f8fafc;color:#172033;font:16px system-ui,sans-serif;text-align:center;";
+
+  const heading = document.createElement("h1");
+  heading.textContent = "Mindmap Gurukul could not start";
+
+  const message = document.createElement("p");
+  message.textContent = error?.message || "An unexpected error occurred while loading the app.";
+
+  const retryButton = document.createElement("button");
+  retryButton.type = "button";
+  retryButton.textContent = "Reload page";
+  retryButton.style.cssText = "justify-self:center;padding:10px 16px;border:0;border-radius:8px;background:#2563eb;color:#fff;font:inherit;cursor:pointer;";
+  retryButton.onclick = () => window.location.reload();
+
+  errorScreen.append(heading, message, retryButton);
+  document.body.appendChild(errorScreen);
+});
 
 function showBackupWarningPopup() {
   const existingOverlay = document.getElementById('backupWarningOverlay');
@@ -2082,6 +2108,7 @@ if (focusedNodeId && !isInFocusedPath(n, focusedNodeId)) {
   el.style.top = (n._y - NODE_H / 2) + "px";
   el.style.setProperty("--node-color", nodeColor(depth));
   el.dataset.id = n.id;
+  el.dataset.depth = depth;
 
   /* ================= DRAG ================= */
   el.draggable = n.id !== currentMap.id; // root locked
