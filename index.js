@@ -986,7 +986,7 @@ async function refreshSelector(){
   mapSelector.appendChild(savedGroup);
 
   const preImportedGroup = document.createElement("optgroup");
-  preImportedGroup.label = "Pre Imported";
+  preImportedGroup.label = "PRE-IMPORTED NOTES — select to import";
   APP_CONFIG.preImportedMaps
     .slice()
     .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }))

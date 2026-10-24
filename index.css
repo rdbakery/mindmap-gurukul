@@ -356,6 +356,14 @@ html[data-watermark="off"]::after {
   outline: none;
 }
 
+#mapSelector {
+  background: linear-gradient(135deg, #f0fdf4, #ffffff);
+  border: 2px solid #4daf66;
+  box-shadow: 0 0 0 3px rgba(77, 175, 102, 0.14), 0 4px 12px rgba(22, 101, 52, 0.12);
+  color: #14532d;
+  font-weight: 600;
+}
+
 #darkModeBtn {
   background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(59, 130, 246, 0.10));
   border-color: rgba(250, 204, 21, 0.5);
@@ -2376,6 +2384,7 @@ body.dark-mode .node.drop-after {
   border:none;
   color:#3b7d5a;
   font-size:16px;
+  font-weight:800;
   cursor:pointer;
   position: relative;
   z-index: 10;
@@ -3677,6 +3686,13 @@ body.dark-mode .toolbar input[type="search"] {
   background: #2a2a2a;
   border: 1px solid #444;
   color: #e0e0e0;
+}
+
+body.dark-mode #mapSelector {
+  background: linear-gradient(135deg, #173323, #24352b);
+  border: 2px solid #4daf66;
+  box-shadow: 0 0 0 3px rgba(77, 175, 102, 0.2), 0 4px 12px rgba(0, 0, 0, 0.28);
+  color: #dcfce7;
 }
 
 body.dark-mode .toolbar button:hover {
