@@ -45,7 +45,7 @@ window.APP_CONFIG = {
     { label: "6. History", file: "6_history.json" },
     { label: "7. Economy", file: "7_economy.json" },
     { label: "8. Battles", file: "8_battles.json" },
-    { label: "10. Geography", file: "10_geography_with_quiz.json" },
+    { label: "10. Geography", file: "10_geography.json" },
     { label: "11. Computer Science", file: "11_computer_science_with_quiz.json" }
   ],
   preImportedQuizzes: [
