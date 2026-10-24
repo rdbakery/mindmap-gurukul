@@ -793,16 +793,32 @@ let currentMap=null, activeId=null;
 let undoStack=[], redoStack=[];
 const LAST_ACTIVE_MAP_KEY = "lastActiveMapId";
 
+async function disableOfflineCaching() {
+  const wasControlled = "serviceWorker" in navigator && Boolean(navigator.serviceWorker.controller);
+  if ("serviceWorker" in navigator) {
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (registration) await registration.unregister();
+  }
+
+  if ("caches" in window) {
+    const appCaches = (await caches.keys()).filter(key => key.startsWith("mindmap-gurukul-"));
+    await Promise.all(appCaches.map(key => caches.delete(key)));
+  }
+
+  const reloadKey = "mindmap-gurukul-service-worker-cleanup";
+  if (wasControlled && sessionStorage.getItem(reloadKey) !== "true") {
+    sessionStorage.setItem(reloadKey, "true");
+    window.location.reload();
+    return true;
+  }
+  if (!wasControlled) sessionStorage.removeItem(reloadKey);
+
+  return false;
+}
+
 /* ================= INIT ================= */
 (async()=>{
-  const canRegisterServiceWorker =
-    "serviceWorker" in navigator && ["http:", "https:"].includes(window.location.protocol);
-
-  if (canRegisterServiceWorker) {
-    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
-      .then(registration => registration.update())
-      .catch(error => console.warn("Offline cache registration failed", error));
-  }
+  if (await disableOfflineCaching()) return;
 
   if (localStorage.getItem("isAdmin") === "true") {
     isAdmin = true;
@@ -2673,7 +2689,7 @@ async function importPreImportedMap(fileName){
   if (!fileName) return;
 
   try {
-    const response = await fetch(`notes/${fileName}`);
+    const response = await fetch(`notes/${fileName}`, { cache: "no-store" });
     if (!response.ok) {
       throw new Error("Unable to load pre imported mind map.");
     }
@@ -2739,7 +2755,7 @@ async function importPreImportedQuiz(fileName){
   if (!fileName) return;
 
   try {
-    const response = await fetch(`quiz/${fileName}`);
+    const response = await fetch(`quiz/${fileName}`, { cache: "no-store" });
     if (!response.ok) {
       throw new Error("Unable to load pre imported quiz.");
     }
@@ -3265,7 +3281,7 @@ async function startSelectedTest(filePath) {
 
   try {
     showFlashMessage("📝 Loading test...");
-    const response = await fetch(`test/${filePath}`);
+    const response = await fetch(`test/${filePath}`, { cache: "no-store" });
     if (!response.ok) {
       throw new Error("Unable to load test JSON.");
     }
