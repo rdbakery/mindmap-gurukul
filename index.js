@@ -4858,7 +4858,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   }
   displayTitle = displayTitle || '🤖 AI Generated Quiz';
 
-  const showDeleteBtn = Boolean(savedQuizId || (nodeId && getNodeQuizzes(find(currentMap, nodeId)).length));
+  const showDeleteBtn = isAdmin && Boolean(savedQuizId || (nodeId && getNodeQuizzes(find(currentMap, nodeId)).length));
 
   let html = `
   <style>
@@ -4911,7 +4911,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
     <div id="quizActionButtons" style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
       ${isAdmin && nodeId && nodeQuizId ? `<button class="cancel" id="editAiQuizBtn">✏️ Edit quiz</button>` : ''}
       ${showDeleteBtn ? `<button class="cancel" id="deleteAiQuizBtn" style="background:#fee2e2; color:#ef4444; border-color:#fca5a5;">🗑️ Delete</button>` : ''}
-      <button class="cancel" id="exportAiQuizBtn" style="background:#10b981; border-color:#059669; color:white;">⬇️ Export</button>
+      ${isAdmin ? `<button class="cancel" id="exportAiQuizBtn" style="background:#10b981; border-color:#059669; color:white;">⬇️ Export</button>` : ''}
       <button class="cancel" id="closeAiQuizBtn">Close</button>
       <button class="save" id="submitAiQuizBtn">Submit</button>
     </div>
@@ -5041,6 +5041,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   }
 
   const persistQuizMode = async () => {
+    if (!isAdmin) return;
     try {
       if (savedQuizId) {
         const existing = await loadQuiz(savedQuizId);
@@ -5212,8 +5213,9 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
 
   const bindExport = (scoreText) => {
     const exportBtn = document.getElementById('exportAiQuizBtn');
-    if (exportBtn) {
+    if (isAdmin && exportBtn) {
       exportBtn.onclick = async () => {
+        if (!isAdmin) return;
         showFlashMessage("⬇️ Exporting Quiz JSON...");
         
         let exportName = currentMap.text ? safeName(currentMap.text) + "_quiz" : "quiz";
@@ -5293,8 +5295,9 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
 
   if (savedQuizId || nodeId) {
     const delBtn = document.getElementById('deleteAiQuizBtn');
-    if (delBtn) {
+    if (isAdmin && delBtn) {
       delBtn.onclick = async () => {
+        if (!isAdmin) return;
         if (!confirm("Are you sure you want to delete this saved quiz?")) return;
         if (savedQuizId) {
           await deleteQuizDB(savedQuizId);
@@ -5374,7 +5377,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
     actionsDiv.innerHTML = `
       ${isAdmin && nodeId && nodeQuizId ? `<button class="cancel" id="editAiQuizBtn">✏️ Edit quiz</button>` : ''}
       ${showDeleteBtn ? `<button class="cancel" id="deleteAiQuizBtn" style="background:#fee2e2; color:#ef4444; border-color:#fca5a5;">🗑️ Delete</button>` : ''}
-      <button class="cancel" id="exportAiQuizBtn" style="background:#10b981; border-color:#059669; color:white;">⬇️ Export</button>
+      ${isAdmin ? `<button class="cancel" id="exportAiQuizBtn" style="background:#10b981; border-color:#059669; color:white;">⬇️ Export</button>` : ''}
       <button class="cancel" id="closeAiQuizBtn">Close</button>
       <button class="save" id="retakeAiQuizBtn">🔄 Retake</button>
     `;
@@ -5383,8 +5386,9 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
 
     if (savedQuizId || nodeId) {
       const delBtn2 = document.getElementById('deleteAiQuizBtn');
-      if (delBtn2) {
+      if (isAdmin && delBtn2) {
         delBtn2.onclick = async () => {
+          if (!isAdmin) return;
           if (!confirm("Are you sure you want to delete this saved quiz?")) return;
           if (savedQuizId) {
             await deleteQuizDB(savedQuizId);
