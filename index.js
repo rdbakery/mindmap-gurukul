@@ -1945,13 +1945,27 @@ function startFlashcards(nodeId) {
   modal.setAttribute("aria-modal", "true");
   modal.setAttribute("aria-labelledby", "flashcardTitle");
   modal.innerHTML = `
-    <header><div><span class="study-section-kicker">Flashcard practice</span><h2 id="flashcardTitle"></h2></div><button type="button" data-flashcard-close aria-label="Close flashcards">✕</button></header>
-    <div class="flashcard-count" aria-live="polite"></div>
+    <header class="flashcard-header">
+      <div class="flashcard-heading">
+        <span class="flashcard-eyebrow"><span aria-hidden="true">✦</span> Flashcard practice</span>
+        <h2 id="flashcardTitle"></h2>
+      </div>
+      <button type="button" class="flashcard-close" data-flashcard-close aria-label="Close flashcards" title="Close (Esc)">✕</button>
+    </header>
+    <div class="flashcard-progress">
+      <div class="flashcard-progress-meta"><span class="flashcard-count" aria-live="polite"></span><span class="flashcard-progress-percent"></span></div>
+      <div class="flashcard-progress-track" role="progressbar" aria-label="Flashcard progress" aria-valuemin="0" aria-valuemax="${cards.length}" aria-valuenow="1"><span></span></div>
+    </div>
     <button type="button" class="flashcard-card" aria-expanded="false">
-      <span class="flashcard-face-label">Question</span><strong class="flashcard-question"></strong>
+      <span class="flashcard-face-label"><span class="flashcard-face-icon" aria-hidden="true">?</span><span>Question</span></span><strong class="flashcard-question"></strong>
       <span class="flashcard-answer" hidden></span><span class="flashcard-hint">Tap or press Space to reveal the note</span>
     </button>
-    <footer><button type="button" data-flashcard-prev>◀ Previous</button><button type="button" data-flashcard-flip>Reveal answer</button><button type="button" data-flashcard-next>Next ▶</button></footer>
+    <footer class="flashcard-footer">
+      <nav class="flashcard-controls" aria-label="Flashcard controls">
+        <button type="button" class="flashcard-nav-button" data-flashcard-prev aria-label="Previous card">← <span>Previous</span></button>
+        <button type="button" class="flashcard-nav-button" data-flashcard-next aria-label="Next card"><span>Next</span> →</button>
+      </nav>
+    </footer>
   `;
   modal.querySelector("#flashcardTitle").textContent = root.text || "Mind map";
   document.body.append(overlay, modal);
@@ -1965,15 +1979,26 @@ function startFlashcards(nodeId) {
   const renderCard = () => {
     const card = cards[cardIndex];
     modal.querySelector(".flashcard-count").textContent = `Card ${cardIndex + 1} of ${cards.length}`;
-    modal.querySelector(".flashcard-question").textContent = card.question;
-    modal.querySelector(".flashcard-answer").textContent = card.answer;
-    modal.querySelector(".flashcard-answer").hidden = !revealed;
-    modal.querySelector(".flashcard-face-label").textContent = revealed ? "Answer" : "Question";
+    const questionElement = modal.querySelector(".flashcard-question");
+    const answerElement = modal.querySelector(".flashcard-answer");
+    const progress = modal.querySelector(".flashcard-progress-track");
+    const progressPercent = Math.round(((cardIndex + 1) / cards.length) * 100);
+    questionElement.textContent = card.question;
+    questionElement.hidden = revealed;
+    answerElement.textContent = card.answer;
+    answerElement.hidden = !revealed;
+    const faceLabel = modal.querySelector(".flashcard-face-label");
+    faceLabel.querySelector("span:last-child").textContent = revealed ? "Answer" : "Question";
+    faceLabel.querySelector(".flashcard-face-icon").textContent = revealed ? "✓" : "?";
+    faceLabel.classList.toggle("is-answer", revealed);
     modal.querySelector(".flashcard-hint").hidden = revealed;
-    modal.querySelector("[data-flashcard-flip]").textContent = revealed ? "Show question" : "Reveal answer";
+    modal.querySelector(".flashcard-progress-percent").textContent = `${progressPercent}%`;
+    progress.setAttribute("aria-valuenow", String(cardIndex + 1));
+    progress.querySelector("span").style.width = `${progressPercent}%`;
     modal.querySelector("[data-flashcard-prev]").disabled = cardIndex === 0;
     modal.querySelector("[data-flashcard-next]").disabled = cardIndex === cards.length - 1;
     cardElement.setAttribute("aria-expanded", String(revealed));
+    cardElement.classList.toggle("is-revealed", revealed);
   };
   const flip = () => {
     revealed = !revealed;
@@ -1981,7 +2006,7 @@ function startFlashcards(nodeId) {
   };
   const onKeyDown = event => {
     if (event.key === "Escape") close();
-    else if (event.key === " " && !["BUTTON"].includes(event.target.tagName)) {
+    else if (event.code === "Space" && event.target.tagName !== "BUTTON") {
       event.preventDefault();
       flip();
     } else if (event.key === "ArrowRight" && cardIndex < cards.length - 1) {
@@ -1995,9 +2020,7 @@ function startFlashcards(nodeId) {
     }
   };
   modal.querySelector("[data-flashcard-close]").onclick = close;
-  overlay.onclick = close;
   cardElement.onclick = flip;
-  modal.querySelector("[data-flashcard-flip]").onclick = flip;
   modal.querySelector("[data-flashcard-prev]").onclick = () => {
     if (cardIndex > 0) cardIndex--;
     revealed = false;
@@ -2010,7 +2033,7 @@ function startFlashcards(nodeId) {
   };
   document.addEventListener("keydown", onKeyDown);
   renderCard();
-  modal.querySelector("[data-flashcard-flip]").focus();
+  cardElement.focus();
 }
 
 function revealQuizNode(id) {
@@ -2575,7 +2598,7 @@ function openNoteViewer(id){
     <div class="note-viewer-header">
       <span>${safeTitle}</span>
       <div class="note-viewer-actions">
-        <button class="note-search-toggle" type="button" title="Search this note" aria-label="Search this note">
+        <button class="note-search-toggle note-viewer-icon-button note-viewer-action-button" type="button" title="Search this note" aria-label="Search this note">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m15.5 15.5 4.2 4.2"></path></svg>
         </button>
         <div class="note-viewer-search" role="search" hidden>
@@ -2584,8 +2607,12 @@ function openNoteViewer(id){
           <button class="note-viewer-search-prev" type="button" title="Previous match" aria-label="Previous match">▲</button>
           <button class="note-viewer-search-next" type="button" title="Next match" aria-label="Next match">▼</button>
         </div>
-        <button class="copy" title="Copy note">❏</button>
-        <button class="close" title="Close">✖</button>
+        <button class="copy note-viewer-icon-button note-viewer-action-button" type="button" title="Copy note" aria-label="Copy note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>
+        </button>
+        <button class="close note-viewer-icon-button note-viewer-action-button" type="button" title="Close note" aria-label="Close note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+        </button>
       </div>
     </div>
     <div class="note-viewer-body">${searchQuery ? highlightRenderedHtml(noteHtml, searchQuery) : noteHtml}</div>
@@ -2684,9 +2711,23 @@ let top = rect.top - canvasRect.top + canvas.scrollTop;
 
   viewer.querySelector(".copy").onclick = (e) => {
     navigator.clipboard.writeText(node.note || "").then(() => {
-      const btn = e.target;
-      btn.textContent = "✓";
-      setTimeout(() => btn.textContent = "⧉", 2000);
+      const btn = e.currentTarget;
+      const icon = btn.querySelector("svg");
+      const previousIcon = icon.innerHTML;
+      icon.innerHTML = '<path d="m5 12 4 4L19 6"></path>';
+      btn.classList.add("is-copied");
+      btn.setAttribute("aria-label", "Note copied");
+      btn.title = "Note copied";
+      setTimeout(() => {
+        if (!btn.isConnected) return;
+        icon.innerHTML = previousIcon;
+        btn.classList.remove("is-copied");
+        btn.setAttribute("aria-label", "Copy note");
+        btn.title = "Copy note";
+      }, 1800);
+    }).catch(error => {
+      console.error("Unable to copy note", error);
+      showFlashMessage("Unable to copy note.");
     });
   };
 

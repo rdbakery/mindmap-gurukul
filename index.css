@@ -6289,6 +6289,73 @@ body.dark-mode .note-viewer.arrow-right::after {
   border-color: transparent transparent transparent #262626;
 }
 
+.note-viewer .note-viewer-actions {
+  gap: 8px;
+}
+
+.note-viewer .note-viewer-actions > .note-viewer-action-button {
+  display: inline-flex;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0;
+  border: 1px solid #d5dee4;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #506575 !important;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.note-viewer .note-viewer-actions > .note-viewer-action-button:hover:not(:disabled),
+.note-viewer .note-viewer-actions > .note-viewer-action-button:focus-visible {
+  border-color: #9eb4c2;
+  background: #eef3f6;
+  color: #2e4657 !important;
+  box-shadow: 0 2px 6px rgba(27, 47, 61, 0.1);
+}
+
+.note-viewer .note-viewer-actions > .note-viewer-action-button:focus-visible {
+  outline: 2px solid #7898aa;
+  outline-offset: 2px;
+}
+
+.note-viewer .note-viewer-actions > .note-viewer-action-button svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  pointer-events: none;
+}
+
+.note-viewer .note-viewer-actions > .note-viewer-action-button.is-copied {
+  border-color: #9eb4c2;
+  background: #eef3f6;
+}
+
+body.dark-mode .note-viewer .note-viewer-actions > .note-viewer-action-button {
+  border-color: #415665;
+  background: #263945;
+  color: #d3e0e7 !important;
+}
+
+body.dark-mode .note-viewer .note-viewer-actions > .note-viewer-action-button:hover:not(:disabled),
+body.dark-mode .note-viewer .note-viewer-actions > .note-viewer-action-button:focus-visible,
+body.dark-mode .note-viewer .note-viewer-actions > .note-viewer-action-button.is-copied {
+  border-color: #5b7483;
+  background: #334a58;
+  color: #ffffff !important;
+}
+
 .study-weak-area-list {
   display: grid;
 }
@@ -6398,7 +6465,8 @@ body.dark-mode .study-weak-area-row:hover span {
   position: fixed;
   z-index: 120000;
   inset: 0;
-  background: rgba(15, 23, 42, 0.62);
+  background: rgba(10, 20, 32, 0.72);
+  backdrop-filter: blur(5px);
 }
 
 .flashcard-modal {
@@ -6409,116 +6477,331 @@ body.dark-mode .study-weak-area-row:hover span {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  width: min(620px, calc(100vw - 28px));
-  max-height: min(720px, calc(100vh - 28px));
-  padding: 22px;
+  width: min(1040px, calc(100vw - 40px));
+  height: min(860px, calc(100vh - 40px));
+  max-height: calc(100vh - 40px);
+  padding: 28px 32px 24px;
   transform: translate(-50%, -50%);
-  border: 1px solid #dce5eb;
-  border-radius: 16px;
-  background: #ffffff;
+  border: 1px solid #d7e4ea;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #ffffff 0%, #f8fbfc 100%);
   color: #263d4d;
-  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 32px 100px rgba(7, 18, 30, 0.4);
 }
 
-.flashcard-modal header,
-.flashcard-modal footer {
+.flashcard-modal .flashcard-header,
+.flashcard-modal .flashcard-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
 
+.flashcard-heading {
+  min-width: 0;
+}
+
+.flashcard-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #328367;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.flashcard-eyebrow span {
+  color: #e2a947;
+  font-size: 15px;
+}
+
 .flashcard-modal h2 {
-  margin: 4px 0 0;
-  font-size: 20px;
+  margin: 6px 0 0;
+  color: #20394a;
+  font-size: clamp(20px, 2.5vw, 27px);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .flashcard-modal header > button,
-.flashcard-modal footer > button {
-  padding: 9px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  background: #f8fafc;
+.flashcard-controls > button {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 10px 16px;
+  border: 1px solid #d5e0e7;
+  border-radius: 11px;
+  background: #ffffff;
   color: inherit;
   cursor: pointer;
   font: inherit;
+  font-weight: 600;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
 }
 
 .flashcard-modal header > button:hover:not(:disabled),
-.flashcard-modal footer > button:hover:not(:disabled) {
-  border-color: #6aa84f;
-  background: #eff6f2;
+.flashcard-controls > button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #4b9b7a;
+  background: #eef8f3;
   color: #263d4d;
+  box-shadow: 0 5px 14px rgba(36, 112, 80, 0.12);
 }
 
-.flashcard-modal footer > button:disabled {
-  opacity: 0.5;
+.flashcard-controls > button:disabled {
+  opacity: 0.42;
   cursor: not-allowed;
+  box-shadow: none;
+}
+
+.flashcard-modal .flashcard-close {
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  color: #667b89;
+  font-size: 19px;
+}
+
+.flashcard-progress {
+  margin: 24px 0 16px;
+}
+
+.flashcard-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+  color: #718493;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .flashcard-count {
-  margin: 18px 0 10px;
-  color: #687b8b;
-  font-size: 12px;
-  text-align: center;
+  margin: 0;
+}
+
+.flashcard-progress-percent {
+  color: #328367;
+  font-variant-numeric: tabular-nums;
+}
+
+.flashcard-progress-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e8eef0;
+}
+
+.flashcard-progress-track > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #3e9b79, #8cbf66);
+  transition: width 240ms ease;
 }
 
 .flashcard-card {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  min-height: 220px;
-  margin-bottom: 18px;
-  padding: 28px;
-  border: 1px solid #cbd5e1;
-  border-radius: 14px;
-  background: linear-gradient(145deg, #f8fafc, #edf5f0);
+  gap: 20px;
+  min-height: 0;
+  margin: 0 0 18px;
+  padding: clamp(22px, 4vw, 48px);
+  border: 1px solid #d7e4e6;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #f8fafc, #f1f3f5);
   color: #263d4d;
   cursor: pointer;
   font: inherit;
   text-align: center;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 220ms ease;
 }
 
-.flashcard-card:focus-visible {
-  outline: 3px solid rgba(54, 131, 84, 0.3);
-  outline-offset: 2px;
+.flashcard-card:hover {
+  border-color: #b7d3c5;
+  box-shadow: inset 0 0 0 1px rgba(72, 143, 111, 0.08), 0 12px 30px rgba(27, 63, 53, 0.06);
+}
+
+.flashcard-card.is-revealed {
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.flashcard-card:focus-visible,
+.flashcard-controls > button:focus-visible {
+  outline: 3px solid rgba(54, 135, 107, 0.34);
+  outline-offset: 3px;
 }
 
 .flashcard-face-label {
-  color: #36876b;
-  font-size: 12px;
-  font-weight: 700;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  color: #37856a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
+}
+
+.flashcard-face-icon {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e0f0e6;
+  color: #317b60;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.flashcard-face-label.is-answer .flashcard-face-icon {
+  background: #dcefe4;
 }
 
 .flashcard-question,
 .flashcard-answer {
-  max-height: 40vh;
-  overflow: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .flashcard-question {
-  font-size: 21px;
+  max-width: 760px;
+  max-height: 100%;
+  overflow: auto;
+  color: #263d4d;
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 700;
+  line-height: 1.35;
 }
 
 .flashcard-answer {
   align-self: stretch;
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
   width: 100%;
   box-sizing: border-box;
-  color: #166534;
-  font-size: 16px;
-  line-height: 1.6;
+  overflow: auto;
+  padding: 4px 8px 8px 0;
+  color: #226b4b;
+  font-size: clamp(15px, 1.55vw, 18px);
+  line-height: 1.75;
   text-align: left;
+  scrollbar-width: thin;
+  scrollbar-color: #a7cbb6 transparent;
+}
+
+.flashcard-answer[hidden] {
+  display: none;
 }
 
 .flashcard-hint {
-  color: #687b8b;
+  flex: 0 0 auto;
+  color: #82919a;
   font-size: 12px;
+}
+
+.flashcard-footer {
+  align-items: center;
+}
+
+.flashcard-controls {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+
+.flashcard-controls > .flashcard-nav-button {
+  color: #425968;
+}
+
+body.dark-mode .flashcard-modal {
+  border-color: #3d5667;
+  background: linear-gradient(145deg, #1d3040 0%, #192a38 100%);
+  color: #e4eaf0;
+}
+
+body.dark-mode .flashcard-modal h2,
+body.dark-mode .flashcard-question {
+  color: #e6edf2;
+}
+
+body.dark-mode .flashcard-eyebrow {
+  color: #82c9a6;
+}
+
+body.dark-mode .flashcard-modal header > button,
+body.dark-mode .flashcard-controls > .flashcard-nav-button {
+  border-color: #40596a;
+  background: #253b4b;
+  color: #e4eaf0;
+}
+
+body.dark-mode .flashcard-modal header > button:hover:not(:disabled),
+body.dark-mode .flashcard-controls > .flashcard-nav-button:hover:not(:disabled) {
+  border-color: #63ad89;
+  background: #315343;
+  color: #f0fdf4;
+}
+
+body.dark-mode .flashcard-progress-meta {
+  color: #a9bac5;
+}
+
+body.dark-mode .flashcard-progress-track {
+  background: #304554;
+}
+
+body.dark-mode .flashcard-progress-percent {
+  color: #8dd4ac;
+}
+
+body.dark-mode .flashcard-card {
+  border-color: #40596a;
+  background: linear-gradient(145deg, #293846, #222f3a);
+  color: #e4eaf0;
+}
+
+body.dark-mode .flashcard-card.is-revealed {
+  border-color: #40596a;
+  background: linear-gradient(145deg, #293846, #222f3a);
+}
+
+body.dark-mode .flashcard-face-label {
+  color: #8dd4ac;
+}
+
+body.dark-mode .flashcard-face-icon {
+  background: #315343;
+  color: #c1f0d2;
+}
+
+body.dark-mode .flashcard-answer {
+  color: #9ce8b6;
+  scrollbar-color: #527967 transparent;
+}
+
+body.dark-mode .flashcard-hint {
+  color: #a9bac5;
 }
 
 body.dark-mode .node-mastery-badge.mastery-learning {
@@ -6538,8 +6821,7 @@ body.dark-mode .study-mastery-panel {
   background: #303030;
 }
 
-body.dark-mode .study-mastery-header > strong,
-body.dark-mode .flashcard-answer {
+body.dark-mode .study-mastery-header > strong {
   color: #86efac;
 }
 
@@ -6560,49 +6842,56 @@ body.dark-mode .study-weak-area-row strong {
   color: #f0a19a;
 }
 
-body.dark-mode .flashcard-modal {
-  border-color: #465b70;
-  background: #1b2c3b;
-  color: #e4e4e4;
-}
-
-body.dark-mode .flashcard-modal header > button,
-body.dark-mode .flashcard-modal footer > button {
-  border-color: #465b70;
-  background: #24394a;
-  color: #e4e4e4;
-}
-
-body.dark-mode .flashcard-modal header > button:hover:not(:disabled),
-body.dark-mode .flashcard-modal footer > button:hover:not(:disabled) {
-  border-color: #6aa84f;
-  background: #315343;
-  color: #f0fdf4;
-}
-
-body.dark-mode .flashcard-card {
-  border-color: #465b70;
-  background: linear-gradient(145deg, #24394a, #1d3440);
-  color: #e4e4e4;
-}
-
-body.dark-mode .flashcard-count,
-body.dark-mode .flashcard-hint {
-  color: #aebdca;
+@media (prefers-reduced-motion: reduce) {
+  .flashcard-controls > button,
+  .flashcard-card,
+  .flashcard-progress-track > span {
+    transition: none;
+  }
 }
 
 @media (max-width: 640px) {
   .flashcard-modal {
-    padding: 16px;
+    width: calc(100vw - 20px);
+    height: calc(100vh - 20px);
+    max-height: calc(100vh - 20px);
+    padding: 17px;
+    border-radius: 16px;
   }
 
-  .flashcard-modal footer {
-    flex-wrap: wrap;
+  .flashcard-progress {
+    margin: 18px 0 12px;
   }
 
-  .flashcard-modal footer > button {
-    flex: 1 1 30%;
-    padding: 8px 6px;
+  .flashcard-card {
+    gap: 14px;
+    margin-bottom: 14px;
+    padding: 20px;
+    border-radius: 14px;
+  }
+
+  .flashcard-footer {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .flashcard-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .flashcard-controls > button {
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 9px;
     font-size: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .flashcard-controls > button span {
+    display: none;
   }
 }
