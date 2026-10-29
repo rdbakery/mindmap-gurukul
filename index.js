@@ -5948,18 +5948,18 @@ async function openProgressDashboard(filterState = {}, options = {}) {
           </div>
         </div>
       </section>
+      <section class="study-day-panel">
+        <div class="study-day-header"><div><span class="study-section-kicker">Daily plan</span><h3>Daily Study Tasks</h3><p class="study-muted">Organize and monitor node-based study tasks by date.</p></div><div class="study-day-controls"><button data-day-shift="-1" title="Previous day">◀</button><input type="date" data-day-picker value="${selectedDate}"><button data-day-shift="1" title="Next day">▶</button></div></div>
+        <div class="study-todo-header"><h4>Todos for ${selectedDate === localDateKey() ? "Today" : selectedDate}</h4><span>${completedTodos}/${dayTodos.length} complete</span></div>
+        <div class="study-progress-track"><span style="width:${todoProgress}%"></span></div>
+        <div class="study-todo-list">${dayTodos.map(todo => `<div class="study-todo-row"><label><input type="checkbox" data-todo-id="${escapeHtml(todo.id)}" ${todo.completed ? "checked" : ""}><span class="${todo.completed ? "completed" : ""}">${escapeHtml(todo.nodeText)}</span></label><span class="study-todo-actions"><button type="button" data-todo-action="remove" data-todo-id="${escapeHtml(todo.id)}" title="Remove task">🗑</button></span></div>`).join("") || `<div class="study-empty">No study tasks are scheduled for this date. Add one from a node menu.</div>`}</div>
+      </section>
     </div>
     ${APP_CONFIG.features.mastery ? `<section class="study-mastery-panel">
       <div class="study-mastery-header"><div><span class="study-section-kicker">Current map</span><h3>Node Mastery</h3></div><strong>${masteryCounts.mastered}/${mapNodes.length} mastered</strong></div>
       <div class="study-mastery-summary"><span>${masteryCounts["not-started"]} Not started</span><span>${masteryCounts.learning} Learning</span><span>${masteryCounts.mastered} Mastered</span></div>
       <div class="study-mastery-list">${trackedMasteryRows}${mapNodes.filter(({ node }) => masteryStatusFor(node.id) === "learning" || masteryStatusFor(node.id) === "mastered").length > 50 ? `<div class="study-empty">Showing first 50 tracked nodes.</div>` : ""}</div>
     </section>` : ""}
-    <section class="study-day-panel">
-      <div class="study-day-header"><div><span class="study-section-kicker">Daily plan</span><h3>Daily Study Tasks</h3><p class="study-muted">Organize and monitor node-based study tasks by date.</p></div><div class="study-day-controls"><button data-day-shift="-1" title="Previous day">◀</button><input type="date" data-day-picker value="${selectedDate}"><button data-day-shift="1" title="Next day">▶</button></div></div>
-      <div class="study-todo-header"><h4>Todos for ${selectedDate === localDateKey() ? "Today" : selectedDate}</h4><span>${completedTodos}/${dayTodos.length} complete</span></div>
-      <div class="study-progress-track"><span style="width:${todoProgress}%"></span></div>
-      <div class="study-todo-list">${dayTodos.map(todo => `<div class="study-todo-row"><label><input type="checkbox" data-todo-id="${escapeHtml(todo.id)}" ${todo.completed ? "checked" : ""}><span class="${todo.completed ? "completed" : ""}">${escapeHtml(todo.nodeText)}</span></label><span class="study-todo-actions"><button type="button" data-todo-action="remove" data-todo-id="${escapeHtml(todo.id)}" title="Remove task">🗑</button></span></div>`).join("") || `<div class="study-empty">No study tasks are scheduled for this date. Add one from a node menu.</div>`}</div>
-    </section>
     <section class="study-mistakes">
       <div class="study-mistakes-header"><div><h3>Mistake Notebook</h3><span>${filteredItems.length} shown</span></div><div class="study-mistakes-actions"><label><input type="checkbox" data-review-select-all> Select all shown</label><button type="button" data-action="remove-selected" disabled>Remove selected</button></div></div>
       <div class="study-filter-grid">
