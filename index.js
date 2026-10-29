@@ -45,6 +45,10 @@ let activeRenderTree = null; // 🔥 global
 
 let searchResults = [];
 let searchIndex = -1;
+let globalSearchActive = false;
+let crossMapSearchResults = [];
+let crossMapSearchVersion = 0;
+let masteryByMap = {};
 let quizMode = false;
 let quizRevealed = new Set();
 
@@ -206,6 +210,10 @@ function disableAdminMode() {
 
 function searchNodes(q){
   const normalizedQuery = q.trim().toLowerCase();
+  if (globalSearchActive) {
+    searchAllMaps(normalizedQuery);
+    return;
+  }
   searchQuery = normalizedQuery.length >= 3 ? normalizedQuery : "";
 
   searchResults = [];
@@ -223,6 +231,122 @@ function searchNodes(q){
     }
     updateSearchIndicator();
   });
+}
+
+async function searchAllMaps(query) {
+  const searchVersion = ++crossMapSearchVersion;
+  crossMapSearchResults = [];
+  searchQuery = "";
+  searchResults = [];
+  searchIndex = -1;
+  const countEl = document.getElementById("searchCount");
+  document.querySelectorAll(".node.search-hit, .node.active-hit").forEach(node => {
+    node.classList.remove("search-hit", "active-hit");
+  });
+  renderCrossMapSearchResults();
+  if (query.length < 3) {
+    if (countEl) countEl.textContent = "0/0";
+    return;
+  }
+
+  try {
+    const maps = await listMaps();
+    const results = [];
+    for (const map of maps) {
+      const root = await loadMap(map.id);
+      if (!root) continue;
+      const visit = node => {
+        if (`${node.text || ""}\n${node.note || ""}`.toLowerCase().includes(query)) {
+          results.push({
+            mapId: map.id,
+            mapName: map.name || root.text || "Untitled Map",
+            nodeId: node.id,
+            nodeText: node.text || "Untitled node"
+          });
+        }
+        (node.children || []).forEach(visit);
+      };
+      visit(root);
+    }
+
+    if (searchVersion !== crossMapSearchVersion) return;
+    crossMapSearchResults = results;
+    renderCrossMapSearchResults();
+    if (countEl) countEl.textContent = `${results.length}/${results.length}`;
+  } catch (error) {
+    console.error("Unable to search saved mind maps", error);
+    showFlashMessage("Unable to search all saved maps.");
+  }
+}
+
+function renderCrossMapSearchResults() {
+  const searchBox = document.querySelector(".search-box");
+  if (!searchBox) return;
+  let list = document.querySelector(".cross-map-search-results");
+  const query = document.getElementById("searchInput").value.trim();
+  if (!globalSearchActive || (!crossMapSearchResults.length && query.length < 3)) {
+    list?.remove();
+    return;
+  }
+  if (!list) {
+    list = document.createElement("div");
+    list.className = "cross-map-search-results";
+    list.setAttribute("role", "listbox");
+    document.body.appendChild(list);
+  }
+  const searchRect = searchBox.getBoundingClientRect();
+  const listWidth = Math.min(Math.max(searchRect.width, 280), window.innerWidth - 20);
+  list.style.left = `${Math.max(10, Math.min(searchRect.left, window.innerWidth - listWidth - 10))}px`;
+  list.style.top = `${Math.min(searchRect.bottom + 6, Math.max(10, window.innerHeight - 340))}px`;
+  list.style.width = `${listWidth}px`;
+  list.innerHTML = crossMapSearchResults.slice(0, 30).map(result => `
+    <button type="button" class="cross-map-search-result" role="option" data-map-id="${escapeHtml(result.mapId)}" data-node-id="${escapeHtml(result.nodeId)}">
+      <strong>${escapeHtml(result.nodeText)}</strong><small>${escapeHtml(result.mapName)}</small>
+    </button>
+  `).join("") + (crossMapSearchResults.length > 30
+    ? `<div class="cross-map-search-more">Showing first 30 of ${crossMapSearchResults.length} matches</div>`
+    : crossMapSearchResults.length ? "" : `<div class="cross-map-search-more">No matching nodes found.</div>`);
+  list.onclick = async event => {
+    const resultButton = event.target.closest("[data-map-id][data-node-id]");
+    if (!resultButton) return;
+    const result = crossMapSearchResults.find(item =>
+      item.mapId === resultButton.dataset.mapId && item.nodeId === resultButton.dataset.nodeId
+    );
+    if (!result) return;
+    try {
+      if (activeId !== result.mapId) {
+        const selectedMap = await loadMap(result.mapId);
+        if (!selectedMap) {
+          alert("The selected mind map could not be loaded.");
+          return;
+        }
+        currentMap = selectedMap;
+        activeId = result.mapId;
+        localStorage.setItem(LAST_ACTIVE_MAP_KEY, activeId);
+        undoStack = [];
+        redoStack = [];
+        resetQuizState();
+        await refreshSelector();
+      }
+      globalSearchActive = false;
+      const scopeButton = document.getElementById("searchScopeBtn");
+      scopeButton.setAttribute("aria-pressed", "false");
+      scopeButton.textContent = "This map";
+      scopeButton.title = "Search only the current map";
+      searchQuery = document.getElementById("searchInput").value.trim().toLowerCase();
+      searchResults = [];
+      collectSearchResults(currentMap);
+      expandPathToNode(currentMap, result.nodeId);
+      searchIndex = searchResults.indexOf(result.nodeId);
+      list.remove();
+      await render();
+      focusNode(result.nodeId);
+      updateSearchIndicator();
+    } catch (error) {
+      console.error("Unable to open the selected cross-map search result", error);
+      alert("Unable to open the selected mind map result.");
+    }
+  };
 }
 
 function nodeMatchesSearch(node) {
@@ -471,20 +595,26 @@ function stripLayoutState(node) {
 }
 
 function openDB(){
-  return new Promise(res=>{
+  return new Promise((resolve, reject)=>{
     const r=indexedDB.open(DB_NAME,1);
     r.onupgradeneeded=e=>{
       e.target.result.createObjectStore(STORE,{keyPath:"key"});
     };
-    r.onsuccess=()=>res(r.result);
+    r.onsuccess=()=>resolve(r.result);
+    r.onerror=()=>reject(r.error || new Error("Unable to open the mind map database."));
   });
 }
 
 async function saveMap(id,name,data){
   const db=await openDB();
-  db.transaction(STORE,"readwrite")
-    .objectStore(STORE)
+  const transaction = db.transaction(STORE,"readwrite");
+  transaction.objectStore(STORE)
     .put({key:`mindmaps/${id}.json`,id,name,json:stripLayoutState(data)});
+  await new Promise((resolve, reject) => {
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error || new Error("Unable to save the mind map."));
+    transaction.onabort = () => reject(transaction.error || new Error("Saving the mind map was aborted."));
+  });
 }
 
 async function loadMap(id){
@@ -607,7 +737,18 @@ const PROGRESS_KEY = "progress/dashboard.json";
 const studyTodoDates = new Map();
 
 function emptyStudyProgress() {
-  return { attempts: [], reviewItems: {}, todos: [], reviewHistory: [], dailyGoals: {} };
+  return { attempts: [], reviewItems: {}, todos: [], reviewHistory: [], dailyGoals: {}, mastery: {} };
+}
+
+function normalizeNodeMasteryData(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const validStatuses = new Set(["learning", "mastered"]);
+  return Object.fromEntries(Object.entries(value)
+    .filter(([, nodes]) => nodes && typeof nodes === "object" && !Array.isArray(nodes))
+    .map(([mapId, nodes]) => [
+      mapId,
+      Object.fromEntries(Object.entries(nodes).filter(([, status]) => validStatuses.has(status)))
+    ]));
 }
 
 async function loadStudyProgress() {
@@ -627,7 +768,8 @@ async function loadStudyProgress() {
           reviewItems,
           todos: Array.isArray(data.todos) ? data.todos : [],
           reviewHistory: Array.isArray(data.reviewHistory) ? data.reviewHistory : [],
-          dailyGoals: data.dailyGoals && typeof data.dailyGoals === "object" ? data.dailyGoals : {}
+          dailyGoals: data.dailyGoals && typeof data.dailyGoals === "object" ? data.dailyGoals : {},
+          mastery: normalizeNodeMasteryData(data.mastery)
         });
       };
   });
@@ -635,28 +777,16 @@ async function loadStudyProgress() {
 
 async function saveStudyProgress(progress) {
   const db = await openDB();
-  db.transaction(STORE, "readwrite")
-    .objectStore(STORE)
-    .put({ key: PROGRESS_KEY, json: progress });
+  const transaction = db.transaction(STORE, "readwrite");
+  transaction.objectStore(STORE).put({ key: PROGRESS_KEY, json: progress });
+  await new Promise((resolve, reject) => {
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error || new Error("Unable to save study progress"));
+    transaction.onabort = () => reject(transaction.error || new Error("Study progress save was aborted"));
+  });
 }
 
-async function recordStudyAttempt({ type, title, items, score, total }) {
-  const progress = await loadStudyProgress();
-  const now = new Date();
-  const attempt = {
-    id: uid(),
-    type,
-    title: title || "Untitled",
-    score,
-    total,
-    correct: items.filter(item => item.correct).length,
-    attempted: items.filter(item => item.userAnswer !== null && item.userAnswer !== undefined && item.userAnswer !== "").length,
-    date: now.toISOString()
-  };
-
-  progress.attempts.unshift(attempt);
-  progress.attempts = progress.attempts.slice(0, 200);
-
+function updateStudyReviewItems(progress, { type, title, items, now, countAttempts = true }) {
   items.forEach(item => {
     const hasUserAnswer = item.userAnswer !== null && item.userAnswer !== undefined && item.userAnswer !== "";
     if (!hasUserAnswer) return;
@@ -678,14 +808,78 @@ async function recordStudyAttempt({ type, title, items, score, total }) {
       explanation: item.explanation || "",
       nodeId: item.nodeId || previous?.nodeId || null,
       correct: item.correct,
-      attempts: (previous?.attempts || 0) + 1,
+      attempts: (previous?.attempts || 0) + (countAttempts ? 1 : 0),
+      wrongAttempts: (previous?.wrongAttempts || 0) + (countAttempts && !item.correct ? 1 : 0),
       intervalDays,
       updatedAt: now.toISOString(),
       nextReviewAt: new Date(now.getTime() + intervalDays * 86400000).toISOString()
     };
   });
+}
+
+async function recordStudyReviewItems({ type, title, items }) {
+  const progress = await loadStudyProgress();
+  updateStudyReviewItems(progress, { type, title, items, now: new Date(), countAttempts: false });
+  await saveStudyProgress(progress);
+}
+
+async function recordStudyAttempt({ type, title, items, score, total }) {
+  const progress = await loadStudyProgress();
+  const now = new Date();
+  const attempt = {
+    id: uid(),
+    type,
+    title: title || "Untitled",
+    score,
+    total,
+    correct: items.filter(item => item.correct).length,
+    attempted: items.filter(item => item.userAnswer !== null && item.userAnswer !== undefined && item.userAnswer !== "").length,
+    date: now.toISOString()
+  };
+
+  progress.attempts.unshift(attempt);
+  progress.attempts = progress.attempts.slice(0, 200);
+
+  updateStudyReviewItems(progress, { type, title, items, now });
 
   await saveStudyProgress(progress);
+}
+
+function getNodeMastery(nodeId) {
+  const mapMastery = masteryByMap[activeId];
+  return mapMastery && Object.hasOwn(mapMastery, nodeId) ? mapMastery[nodeId] : "not-started";
+}
+
+async function setNodeMastery(nodeId, status) {
+  const allowedStatuses = ["not-started", "learning", "mastered"];
+  if (!APP_CONFIG.features.mastery || !allowedStatuses.includes(status) || !find(currentMap, nodeId)) return;
+
+  const progress = await loadStudyProgress();
+  progress.mastery = progress.mastery && typeof progress.mastery === "object" ? progress.mastery : {};
+  const mapMastery = progress.mastery[activeId] || {};
+  progress.mastery[activeId] = Object.fromEntries([
+    ...Object.entries(mapMastery).filter(([id]) => id !== nodeId),
+    ...(status === "not-started" ? [] : [[nodeId, status]])
+  ]);
+
+  await saveStudyProgress(progress);
+  masteryByMap = progress.mastery;
+  await render();
+}
+
+async function cycleNodeMastery(nodeId) {
+  if (!APP_CONFIG.features.mastery) return;
+  const nextStatus = {
+    "not-started": "learning",
+    learning: "mastered",
+    mastered: "not-started"
+  }[getNodeMastery(nodeId)];
+  try {
+    await setNodeMastery(nodeId, nextStatus);
+  } catch (error) {
+    console.error("Unable to update node mastery", error);
+    alert("Unable to save this node's mastery status.");
+  }
 }
 
 function localDateKey(date = new Date()) {
@@ -779,16 +973,37 @@ let currentMap=null, activeId=null;
 let undoStack=[], redoStack=[];
 const LAST_ACTIVE_MAP_KEY = "lastActiveMapId";
 
+async function disableOfflineCaching() {
+  try {
+    const wasControlled = "serviceWorker" in navigator && Boolean(navigator.serviceWorker.controller);
+    if ("serviceWorker" in navigator) {
+      const registration = await navigator.serviceWorker.getRegistration();
+      if (registration) await registration.unregister();
+    }
+
+    if ("caches" in window) {
+      const appCaches = (await caches.keys()).filter(key => key.startsWith("mindmap-gurukul-"));
+      await Promise.all(appCaches.map(key => caches.delete(key)));
+    }
+
+    const reloadKey = "mindmap-gurukul-service-worker-cleanup";
+    if (wasControlled && sessionStorage.getItem(reloadKey) !== "true") {
+      sessionStorage.setItem(reloadKey, "true");
+      window.location.reload();
+      return true;
+    }
+    if (!wasControlled) sessionStorage.removeItem(reloadKey);
+
+    return false;
+  } catch (error) {
+    console.warn("Unable to fully disable offline caching", error);
+    return false;
+  }
+}
+
 /* ================= INIT ================= */
 (async()=>{
-  const canRegisterServiceWorker =
-    "serviceWorker" in navigator && ["http:", "https:"].includes(window.location.protocol);
-
-  if (canRegisterServiceWorker) {
-    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
-      .then(registration => registration.update())
-      .catch(error => console.warn("Offline cache registration failed", error));
-  }
+  if (await disableOfflineCaching()) return;
 
   if (localStorage.getItem("isAdmin") === "true") {
     isAdmin = true;
@@ -821,6 +1036,7 @@ currentMap={
 
     const savedStudyProgress = await loadStudyProgress();
     savedStudyProgress.todos.forEach(todo => studyTodoDates.set(todo.nodeId, todo.date));
+    masteryByMap = savedStudyProgress.mastery;
 
   if (APP_CONFIG.features.darkMode) {
     const toolbarInner = document.querySelector('.toolbar-inner');
@@ -846,7 +1062,28 @@ currentMap={
   refreshTestSelector();
   await render();
   showBackupWarningPopup();
-})();
+})().catch(error => {
+  console.error("Application failed to initialize", error);
+
+  const errorScreen = document.createElement("main");
+  errorScreen.setAttribute("role", "alert");
+  errorScreen.style.cssText = "position:fixed;inset:0;z-index:100000;display:grid;place-content:center;gap:12px;padding:24px;background:#f8fafc;color:#172033;font:16px system-ui,sans-serif;text-align:center;";
+
+  const heading = document.createElement("h1");
+  heading.textContent = "Mindmap Gurukul could not start";
+
+  const message = document.createElement("p");
+  message.textContent = error?.message || "An unexpected error occurred while loading the app.";
+
+  const retryButton = document.createElement("button");
+  retryButton.type = "button";
+  retryButton.textContent = "Reload page";
+  retryButton.style.cssText = "justify-self:center;padding:10px 16px;border:0;border-radius:8px;background:#2563eb;color:#fff;font:inherit;cursor:pointer;";
+  retryButton.onclick = () => window.location.reload();
+
+  errorScreen.append(heading, message, retryButton);
+  document.body.appendChild(errorScreen);
+});
 
 function showBackupWarningPopup() {
   const existingOverlay = document.getElementById('backupWarningOverlay');
@@ -901,7 +1138,17 @@ function showBackupWarningPopup() {
     overlay.remove();
   };
 
-  understandButton.onclick = closeModal;
+  understandButton.onclick = () => {
+    closeModal();
+    const picker = document.querySelector(".preimported-picker");
+    if (!picker) return;
+
+    picker.classList.add("is-highlighting");
+    window.setTimeout(() => {
+      picker.classList.remove("is-highlighting");
+      picker.classList.add("is-highlighted");
+    }, 5000);
+  };
 }
 
 /* ================= MAP MGMT ================= */
@@ -930,7 +1177,7 @@ async function refreshSelector(){
   mapSelector.appendChild(savedGroup);
 
   const preImportedGroup = document.createElement("optgroup");
-  preImportedGroup.label = "Pre Imported";
+  preImportedGroup.label = "PRE-IMPORTED NOTES — select to import";
   APP_CONFIG.preImportedMaps
     .slice()
     .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }))
@@ -1668,6 +1915,104 @@ function toggleQuizMode(){
   render();   // full redraw (nodes + connectors)
 }
 
+function startFlashcards(nodeId) {
+  const root = find(currentMap, nodeId);
+  if (!root) return;
+  const cards = [];
+  const collectCards = node => {
+    if (typeof node.note === "string" && node.note.trim()) {
+      cards.push({ question: node.text || "Untitled node", answer: node.note.trim() });
+    }
+    (node.children || []).forEach(collectCards);
+  };
+  collectCards(root);
+  if (!cards.length) {
+    showFlashMessage("Add notes to nodes to create flashcards.");
+    return;
+  }
+
+  document.getElementById("flashcardOverlay")?.remove();
+  document.getElementById("flashcardModal")?.remove();
+  let cardIndex = 0;
+  let revealed = false;
+  const overlay = document.createElement("div");
+  overlay.className = "flashcard-overlay";
+  overlay.id = "flashcardOverlay";
+  const modal = document.createElement("section");
+  modal.className = "flashcard-modal";
+  modal.id = "flashcardModal";
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  modal.setAttribute("aria-labelledby", "flashcardTitle");
+  modal.innerHTML = `
+    <header><div><span class="study-section-kicker">Flashcard practice</span><h2 id="flashcardTitle"></h2></div><button type="button" data-flashcard-close aria-label="Close flashcards">✕</button></header>
+    <div class="flashcard-count" aria-live="polite"></div>
+    <button type="button" class="flashcard-card" aria-expanded="false">
+      <span class="flashcard-face-label">Question</span><strong class="flashcard-question"></strong>
+      <span class="flashcard-answer" hidden></span><span class="flashcard-hint">Tap or press Space to reveal the note</span>
+    </button>
+    <footer><button type="button" data-flashcard-prev>◀ Previous</button><button type="button" data-flashcard-flip>Reveal answer</button><button type="button" data-flashcard-next>Next ▶</button></footer>
+  `;
+  modal.querySelector("#flashcardTitle").textContent = root.text || "Mind map";
+  document.body.append(overlay, modal);
+
+  const close = () => {
+    document.removeEventListener("keydown", onKeyDown);
+    overlay.remove();
+    modal.remove();
+  };
+  const cardElement = modal.querySelector(".flashcard-card");
+  const renderCard = () => {
+    const card = cards[cardIndex];
+    modal.querySelector(".flashcard-count").textContent = `Card ${cardIndex + 1} of ${cards.length}`;
+    modal.querySelector(".flashcard-question").textContent = card.question;
+    modal.querySelector(".flashcard-answer").textContent = card.answer;
+    modal.querySelector(".flashcard-answer").hidden = !revealed;
+    modal.querySelector(".flashcard-face-label").textContent = revealed ? "Answer" : "Question";
+    modal.querySelector(".flashcard-hint").hidden = revealed;
+    modal.querySelector("[data-flashcard-flip]").textContent = revealed ? "Show question" : "Reveal answer";
+    modal.querySelector("[data-flashcard-prev]").disabled = cardIndex === 0;
+    modal.querySelector("[data-flashcard-next]").disabled = cardIndex === cards.length - 1;
+    cardElement.setAttribute("aria-expanded", String(revealed));
+  };
+  const flip = () => {
+    revealed = !revealed;
+    renderCard();
+  };
+  const onKeyDown = event => {
+    if (event.key === "Escape") close();
+    else if (event.key === " " && !["BUTTON"].includes(event.target.tagName)) {
+      event.preventDefault();
+      flip();
+    } else if (event.key === "ArrowRight" && cardIndex < cards.length - 1) {
+      cardIndex++;
+      revealed = false;
+      renderCard();
+    } else if (event.key === "ArrowLeft" && cardIndex > 0) {
+      cardIndex--;
+      revealed = false;
+      renderCard();
+    }
+  };
+  modal.querySelector("[data-flashcard-close]").onclick = close;
+  overlay.onclick = close;
+  cardElement.onclick = flip;
+  modal.querySelector("[data-flashcard-flip]").onclick = flip;
+  modal.querySelector("[data-flashcard-prev]").onclick = () => {
+    if (cardIndex > 0) cardIndex--;
+    revealed = false;
+    renderCard();
+  };
+  modal.querySelector("[data-flashcard-next]").onclick = () => {
+    if (cardIndex < cards.length - 1) cardIndex++;
+    revealed = false;
+    renderCard();
+  };
+  document.addEventListener("keydown", onKeyDown);
+  renderCard();
+  modal.querySelector("[data-flashcard-flip]").focus();
+}
+
 function revealQuizNode(id) {
   if (!quizMode || quizRevealed.has(id)) return;
 
@@ -1703,7 +2048,7 @@ function expandAllChildren(id) {
 }
 
 function focusNode(id){
-  const el = document.querySelector(`.node[data-id="${id}"]`);
+  const el = [...document.querySelectorAll(".node[data-id]")].find(node => node.dataset.id === id);
   if(!el) return;
 
   el.scrollIntoView({
@@ -1841,6 +2186,10 @@ async function render(){
   const searchBox = document.querySelector(".search-box");
   if (searchBox) {
     searchBox.style.display = APP_CONFIG.features.search ? "flex" : "none";
+  }
+  const flashcardsBtn = document.getElementById("flashcardsBtn");
+  if (flashcardsBtn) {
+    flashcardsBtn.style.display = APP_CONFIG.features.notes ? "" : "none";
   }
 
   const filterBtn = document.getElementById("filterBtn");
@@ -2028,6 +2377,7 @@ const el = document.createElement("div");
 const studyTodoDate = studyTodoDates.get(n.id);
 const hiddenInQuiz = isNodeHiddenInQuiz(n);
 const nodeLabel = hiddenInQuiz ? "?" : n.text;
+const masteryStatus = getNodeMastery(n.id);
 const hasExplanation = Boolean(n.youtube);
 const hasViewMap = Boolean(n.viewMap);
 const hasBothLinks = hasExplanation && hasViewMap;
@@ -2052,6 +2402,7 @@ if (focusedNodeId && !isInFocusedPath(n, focusedNodeId)) {
   el.style.top = (n._y - NODE_H / 2) + "px";
   el.style.setProperty("--node-color", nodeColor(depth));
   el.dataset.id = n.id;
+  el.dataset.depth = depth;
 
   /* ================= DRAG ================= */
   el.draggable = n.id !== currentMap.id; // root locked
@@ -2100,12 +2451,14 @@ el.ondragover = e => {
 h.innerHTML = `
   <div class="node-body">
     <div class="node-body">
-      <span class="node-text">${nodeLabel}</span>
+      <span class="node-text"></span>
+      ${APP_CONFIG.features.mastery && masteryStatus !== "not-started" ? `<span class="node-mastery-badge mastery-${masteryStatus}" title="Mastery: ${masteryStatus === "mastered" ? "Mastered" : "Learning"}">${masteryStatus === "mastered" ? "✓ Mastered" : "◐ Learning"}</span>` : ""}
       ${renderExamBadge(n)}${renderQuizBadge(n)}
     </div>
   </div>
   <button class="menu-btn${quizMode ? " quiz-disabled" : ""}">⋮</button>
 `;
+h.querySelector(".node-text").textContent = nodeLabel;
 
   const m = document.createElement("div");
   m.className = "menu";
@@ -2119,6 +2472,8 @@ h.innerHTML = `
   ${APP_CONFIG.features.importantMarker ? `<button onclick="toggleImportant('${n.id}')">${n.important ? "⭐ Remove Important" : "⭐ Mark Important"}</button>` : ""}
   ${APP_CONFIG.features.focusMode ? `<button onclick="toggleFocus('${n.id}')">${focusedNodeId === n.id ? "🎯 Exit focus" : "🎯 Focus"}</button>` : ""}
   ${APP_CONFIG.features.notes ? `<button onclick="editNote('${n.id}')">📝 Add note</button>` : ""}
+  ${APP_CONFIG.features.notes ? `<button onclick="startFlashcards('${n.id}')">🃏 Flashcards revision</button>` : ""}
+  ${APP_CONFIG.features.mastery ? `<button onclick="cycleNodeMastery('${n.id}')">🎓 Mastery: ${masteryStatus === "mastered" ? "Mastered" : masteryStatus === "learning" ? "Learning" : "Not started"}</button>` : ""}
   ${APP_CONFIG.features.studyDashboard ? `<button onclick="addStudyTodo('${n.id}')">${studyTodoDate ? `✅ Todo: ${studyTodoDate}` : "📌 Add Study Todo"}</button>` : ""}
   ${isAdmin ? `<button onclick="openQuizSettingsModal('${n.id}')">🤖 Generate AI Quiz</button>` : ""}
 ${(isAdmin && APP_CONFIG.features.pyq) ? `
@@ -2214,21 +2569,85 @@ function openNoteViewer(id){
   const noteHtml = APP_CONFIG.features.noteFormatting
     ? renderMarkdown(noteText)
     : escapeHtml(noteText).replace(/\n/g, "<br>");
-  const highlightedNote = searchQuery ? highlightRenderedHtml(noteHtml, searchQuery) : noteHtml;
   const safeTitle = escapeHtml(node.text || "");
 
   viewer.innerHTML = `
     <div class="note-viewer-header">
       <span>${safeTitle}</span>
       <div class="note-viewer-actions">
+        <button class="note-search-toggle" type="button" title="Search this note" aria-label="Search this note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m15.5 15.5 4.2 4.2"></path></svg>
+        </button>
+        <div class="note-viewer-search" role="search" hidden>
+          <input type="search" class="note-viewer-search-input" placeholder="Find in this note…" aria-label="Search this note" minlength="3">
+          <span class="note-viewer-search-status" aria-live="polite">0/0</span>
+          <button class="note-viewer-search-prev" type="button" title="Previous match" aria-label="Previous match">▲</button>
+          <button class="note-viewer-search-next" type="button" title="Next match" aria-label="Next match">▼</button>
+        </div>
         <button class="copy" title="Copy note">❏</button>
         <button class="close" title="Close">✖</button>
       </div>
     </div>
-    <div class="note-viewer-body">${highlightedNote}</div>
+    <div class="note-viewer-body">${searchQuery ? highlightRenderedHtml(noteHtml, searchQuery) : noteHtml}</div>
   `;
 
   canvas.appendChild(viewer);
+
+  const searchInput = viewer.querySelector(".note-viewer-search-input");
+  const searchStatus = viewer.querySelector(".note-viewer-search-status");
+  const noteBody = viewer.querySelector(".note-viewer-body");
+  let noteSearchMatches = [];
+  let noteSearchIndex = -1;
+
+  const updateNoteSearchIndicator = () => {
+    searchStatus.textContent =
+      `${noteSearchIndex >= 0 ? noteSearchIndex + 1 : 0}/${noteSearchMatches.length}`;
+  };
+
+  const selectNoteSearchMatch = (index) => {
+    if (!noteSearchMatches.length) return;
+    noteSearchMatches[noteSearchIndex]?.classList.remove("search-match-active");
+    noteSearchIndex = (index + noteSearchMatches.length) % noteSearchMatches.length;
+    const activeMatch = noteSearchMatches[noteSearchIndex];
+    activeMatch.classList.add("search-match-active");
+    activeMatch.scrollIntoView({ block: "nearest" });
+    updateNoteSearchIndicator();
+  };
+
+  const runNoteSearch = () => {
+    const query = searchInput.value.trim();
+    noteBody.innerHTML = query.length >= 3
+      ? highlightRenderedHtml(noteHtml, query)
+      : noteHtml;
+    noteSearchMatches = Array.from(noteBody.querySelectorAll(".search-match"));
+    noteSearchIndex = noteSearchMatches.length ? 0 : -1;
+    if (noteSearchIndex >= 0) {
+      noteSearchMatches[noteSearchIndex].classList.add("search-match-active");
+      noteSearchMatches[noteSearchIndex].scrollIntoView({ block: "nearest" });
+    }
+    updateNoteSearchIndicator();
+  };
+
+  viewer.querySelector(".note-search-toggle").onclick = () => {
+    const searchBar = viewer.querySelector(".note-viewer-search");
+    searchBar.hidden = false;
+    viewer.querySelector(".note-search-toggle").hidden = true;
+    searchInput.value = searchQuery;
+    searchInput.focus();
+    runNoteSearch();
+  };
+
+  searchInput.oninput = runNoteSearch;
+  searchInput.onkeydown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      selectNoteSearchMatch(noteSearchIndex + (e.shiftKey ? -1 : 1));
+    }
+  };
+  viewer.querySelector(".note-viewer-search-prev").onclick = () =>
+    selectNoteSearchMatch(noteSearchIndex - 1);
+  viewer.querySelector(".note-viewer-search-next").onclick = () =>
+    selectNoteSearchMatch(noteSearchIndex + 1);
 
   /* ✅ CORRECT POSITION */
 // ✅ include scroll offset (IMPORTANT)
@@ -2288,14 +2707,25 @@ function closeNoteViewers(){
   if (n.children.length && n._realW) {
     const toggle = document.createElement("div");
     toggle.className = "connector-toggle";
-    toggle.textContent = n.collapsed ? ">" : "<";
+    toggle.setAttribute("role", "button");
+    toggle.tabIndex = 0;
+    toggle.setAttribute("aria-expanded", String(!n.collapsed));
+    toggle.setAttribute("aria-label", `${n.collapsed ? "Expand" : "Collapse"} ${n.children.length} child nodes`);
+    toggle.title = `${n.collapsed ? "Expand" : "Collapse"} ${n.children.length} child nodes`;
+    toggle.innerHTML = `<span class="connector-toggle-arrow" aria-hidden="true">${n.collapsed ? ">" : "<"}</span><span class="connector-toggle-count">${n.children.length}</span>`;
 
     toggle.style.left = (n._x + n._realW + 8) + "px";
     toggle.dataset.id = n.id;
-    toggle.style.top = (n._y - 11) + "px";
+    toggle.style.top = (n._y - 12) + "px";
 
 
     toggle.onclick = e => {
+      e.stopPropagation();
+      toggleNode(n.id);
+    };
+    toggle.onkeydown = e => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
       e.stopPropagation();
       toggleNode(n.id);
     };
@@ -2331,7 +2761,7 @@ function positionToggles() {
       (node._x + (node._realW || 120) + GAP) + "px";
 
     toggle.style.top =
-      (node._y - 11) + "px";
+      (node._y - 12) + "px";
   });
 }
 
@@ -2470,8 +2900,10 @@ async function importStudyDashboard(event) {
     progress.dailyGoals = data.dailyGoals && typeof data.dailyGoals === "object" && !Array.isArray(data.dailyGoals)
       ? data.dailyGoals
       : {};
+    progress.mastery = normalizeNodeMasteryData(data.mastery);
 
     await saveStudyProgress(progress);
+    masteryByMap = progress.mastery;
     studyTodoDates.clear();
     progress.todos.forEach(todo => {
       if (todo.nodeId && todo.date) studyTodoDates.set(todo.nodeId, todo.date);
@@ -2595,7 +3027,7 @@ async function importPreImportedMap(fileName){
   if (!fileName) return;
 
   try {
-    const response = await fetch(`notes/${fileName}`);
+    const response = await fetch(`notes/${fileName}`, { cache: "no-store" });
     if (!response.ok) {
       throw new Error("Unable to load pre imported mind map.");
     }
@@ -2661,7 +3093,7 @@ async function importPreImportedQuiz(fileName){
   if (!fileName) return;
 
   try {
-    const response = await fetch(`quiz/${fileName}`);
+    const response = await fetch(`quiz/${fileName}`, { cache: "no-store" });
     if (!response.ok) {
       throw new Error("Unable to load pre imported quiz.");
     }
@@ -2927,6 +3359,7 @@ document.querySelector('input[type="search"]')
 
     if (e.key === "Enter") {
       e.preventDefault();
+      if (globalSearchActive) return;
 
       if (!searchResults.length) return;
 
@@ -2943,9 +3376,26 @@ render().then(() => {
     }
 });
 
+document.getElementById("searchScopeBtn").onclick = event => {
+  globalSearchActive = !globalSearchActive;
+  const button = event.currentTarget;
+  button.textContent = globalSearchActive ? "All maps" : "This map";
+  button.title = globalSearchActive ? "Search all saved maps" : "Search only the current map";
+  button.setAttribute("aria-pressed", String(globalSearchActive));
+  crossMapSearchVersion++;
+  crossMapSearchResults = [];
+  renderCrossMapSearchResults();
+  searchNodes(document.getElementById("searchInput").value);
+};
+
 function updateSearchIndicator() {
   const countEl = document.getElementById("searchCount");
+  if (!countEl) return;
 
+  if (globalSearchActive) {
+    countEl.textContent = `${crossMapSearchResults.length}/${crossMapSearchResults.length}`;
+    return;
+  }
   if (!searchQuery || searchResults.length === 0) {
     countEl.textContent = "0/0";
     return;
@@ -2956,6 +3406,7 @@ function updateSearchIndicator() {
 }
 
 function nextSearch() {
+  if (globalSearchActive) return;
   if (!searchResults.length) return;
 
   searchIndex = (searchIndex + 1) % searchResults.length;
@@ -2963,6 +3414,7 @@ function nextSearch() {
 }
 
 function prevSearch() {
+  if (globalSearchActive) return;
   if (!searchResults.length) return;
 
   searchIndex =
@@ -2983,11 +3435,14 @@ function jumpToSearch() {
 }
 
 function clearSearch() {
+  crossMapSearchVersion++;
+  crossMapSearchResults = [];
   searchQuery = "";
   searchResults = [];
   searchIndex = -1;
 
   document.getElementById("searchInput").value = "";
+  renderCrossMapSearchResults();
   document.querySelectorAll(".note-viewer").forEach(e => e.remove());
 
   render();
@@ -3187,7 +3642,7 @@ async function startSelectedTest(filePath) {
 
   try {
     showFlashMessage("📝 Loading test...");
-    const response = await fetch(`test/${filePath}`);
+    const response = await fetch(`test/${filePath}`, { cache: "no-store" });
     if (!response.ok) {
       throw new Error("Unable to load test JSON.");
     }
@@ -3548,6 +4003,8 @@ function validateExamTestJSON(examJson) {
 
 function openExamTestScreen(examJson) {
   const exam = examJson.exam;
+  const shift = String(exam.shift || "").trim();
+  const shiftLabel = shift && !/^shift\b/i.test(shift) ? `Shift ${shift}` : shift;
   let questions = [];
 
   // Shuffle questions within each section
@@ -3593,7 +4050,7 @@ function openExamTestScreen(examJson) {
     <div class="exam-test-header">
       <div>
         <h2>${escapeHtml(exam.name)}</h2>
-        <div>${escapeHtml(exam.heldOn || "")}${exam.shift ? ` · Shift ${escapeHtml(exam.shift)}` : ""} · ${questions.length} Questions</div>
+        <div>${escapeHtml(exam.heldOn || "")}${shiftLabel ? ` · ${escapeHtml(shiftLabel)}` : ""} · ${questions.length} Questions</div>
       </div>
       <div class="exam-test-header-actions">
         <button id="examLangBtn">🌐 Translate</button>
@@ -4707,7 +5164,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   }
   displayTitle = displayTitle || '🤖 AI Generated Quiz';
 
-  const showDeleteBtn = Boolean(savedQuizId || (nodeId && getNodeQuizzes(find(currentMap, nodeId)).length));
+  const showDeleteBtn = isAdmin && Boolean(savedQuizId || (nodeId && getNodeQuizzes(find(currentMap, nodeId)).length));
 
   let html = `
   <style>
@@ -4760,7 +5217,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
     <div id="quizActionButtons" style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
       ${isAdmin && nodeId && nodeQuizId ? `<button class="cancel" id="editAiQuizBtn">✏️ Edit quiz</button>` : ''}
       ${showDeleteBtn ? `<button class="cancel" id="deleteAiQuizBtn" style="background:#fee2e2; color:#ef4444; border-color:#fca5a5;">🗑️ Delete</button>` : ''}
-      <button class="cancel" id="exportAiQuizBtn" style="background:#10b981; border-color:#059669; color:white;">⬇️ Export</button>
+      ${isAdmin ? `<button class="cancel" id="exportAiQuizBtn" style="background:#10b981; border-color:#059669; color:white;">⬇️ Export</button>` : ''}
       <button class="cancel" id="closeAiQuizBtn">Close</button>
       <button class="save" id="submitAiQuizBtn">Submit</button>
     </div>
@@ -4890,6 +5347,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   }
 
   const persistQuizMode = async () => {
+    if (!isAdmin) return;
     try {
       if (savedQuizId) {
         const existing = await loadQuiz(savedQuizId);
@@ -5024,19 +5482,46 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
     };
   }
 
+  let pendingReviewSave = Promise.resolve();
+  const quizProgressTitle = nodeId && find(currentMap, nodeId)?.text
+    ? find(currentMap, nodeId).text
+    : displayTitle;
+  const buildQuizProgressItem = (q, index, selectedValue) => {
+    const options = Array.isArray(q.options) ? q.options : q.options?.en || [];
+    const hasAnswer = selectedValue !== null && selectedValue !== undefined;
+    return {
+      id: index + 1,
+      subject: currentMap?.text || "General",
+      question: typeof q.question === "string" ? q.question : q.question?.en || q.question?.hi || "",
+      answer: options[q.answer] || "",
+      userAnswer: hasAnswer ? options[parseInt(selectedValue, 10)] || selectedValue : null,
+      correct: hasAnswer && parseInt(selectedValue, 10) === q.answer,
+      nodeId,
+      explanation: typeof q.explanation === "string" ? q.explanation : q.explanation?.en || q.explanation?.hi || ""
+    };
+  };
+
   // Mark as Answered on Click
   modal.querySelectorAll('input[type="radio"]').forEach(radio => {
     radio.addEventListener('change', (e) => {
       if (isSubmitted) return;
       const qIndex = parseInt(e.target.name.substring(1));
       showQuestionFeedback(qIndex, e.target.value, { autoAdvance: false, showResult: quizModeState === 'instant' });
+      const question = quizData[qIndex];
+      if (quizModeState === 'instant' && parseInt(e.target.value, 10) !== question.answer) {
+        const item = buildQuizProgressItem(question, qIndex, e.target.value);
+        pendingReviewSave = pendingReviewSave
+          .then(() => recordStudyReviewItems({ type: "quiz", title: quizProgressTitle, items: [item] }))
+          .catch(error => console.error("Unable to save quiz review progress", error));
+      }
     });
   });
 
   const bindExport = (scoreText) => {
     const exportBtn = document.getElementById('exportAiQuizBtn');
-    if (exportBtn) {
+    if (isAdmin && exportBtn) {
       exportBtn.onclick = async () => {
+        if (!isAdmin) return;
         showFlashMessage("⬇️ Exporting Quiz JSON...");
         
         let exportName = currentMap.text ? safeName(currentMap.text) + "_quiz" : "quiz";
@@ -5116,8 +5601,9 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
 
   if (savedQuizId || nodeId) {
     const delBtn = document.getElementById('deleteAiQuizBtn');
-    if (delBtn) {
+    if (isAdmin && delBtn) {
       delBtn.onclick = async () => {
+        if (!isAdmin) return;
         if (!confirm("Are you sure you want to delete this saved quiz?")) return;
         if (savedQuizId) {
           await deleteQuizDB(savedQuizId);
@@ -5140,7 +5626,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
     }
   }
   
-  document.getElementById('submitAiQuizBtn').onclick = () => {
+  document.getElementById('submitAiQuizBtn').onclick = async () => {
     if (!skipSubmitConfirm && !isTimeUp && !confirm("Are you sure you want to submit your answers?")) return;
     
     if (timerInterval) clearInterval(timerInterval);
@@ -5163,26 +5649,15 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
       }
     });
 
-    recordStudyAttempt({
+    await pendingReviewSave;
+    await recordStudyAttempt({
       type: "quiz",
-      title: nodeId && find(currentMap, nodeId)?.text ? find(currentMap, nodeId).text : displayTitle,
+      title: quizProgressTitle,
       score,
       total: quizData.length,
       items: quizData.map((q, i) => {
         const selected = document.querySelector(`input[name="q${i}"]:checked`);
-        const options = Array.isArray(q.options) ? q.options : q.options?.en || [];
-        const correctAnswer = options[q.answer] || "";
-        const selectedAnswer = selected ? options[parseInt(selected.value, 10)] || selected.value : null;
-        return {
-          id: i + 1,
-          subject: currentMap?.text || "General",
-          question: typeof q.question === "string" ? q.question : q.question?.en || q.question?.hi || "",
-          answer: correctAnswer,
-          userAnswer: selectedAnswer,
-          correct: Boolean(selected && parseInt(selected.value, 10) === q.answer),
-          nodeId,
-          explanation: typeof q.explanation === "string" ? q.explanation : q.explanation?.en || q.explanation?.hi || ""
-        };
+        return buildQuizProgressItem(q, i, selected ? selected.value : null);
       })
     }).catch(error => console.error("Unable to save quiz progress", error));
     
@@ -5208,7 +5683,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
     actionsDiv.innerHTML = `
       ${isAdmin && nodeId && nodeQuizId ? `<button class="cancel" id="editAiQuizBtn">✏️ Edit quiz</button>` : ''}
       ${showDeleteBtn ? `<button class="cancel" id="deleteAiQuizBtn" style="background:#fee2e2; color:#ef4444; border-color:#fca5a5;">🗑️ Delete</button>` : ''}
-      <button class="cancel" id="exportAiQuizBtn" style="background:#10b981; border-color:#059669; color:white;">⬇️ Export</button>
+      ${isAdmin ? `<button class="cancel" id="exportAiQuizBtn" style="background:#10b981; border-color:#059669; color:white;">⬇️ Export</button>` : ''}
       <button class="cancel" id="closeAiQuizBtn">Close</button>
       <button class="save" id="retakeAiQuizBtn">🔄 Retake</button>
     `;
@@ -5217,8 +5692,9 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
 
     if (savedQuizId || nodeId) {
       const delBtn2 = document.getElementById('deleteAiQuizBtn');
-      if (delBtn2) {
+      if (isAdmin && delBtn2) {
         delBtn2.onclick = async () => {
+          if (!isAdmin) return;
           if (!confirm("Are you sure you want to delete this saved quiz?")) return;
           if (savedQuizId) {
             await deleteQuizDB(savedQuizId);
@@ -5352,6 +5828,53 @@ async function openProgressDashboard(filterState = {}, options = {}) {
     .slice(0, 5)
     .map(([subject, count]) => `<div class="study-list-row"><span>${escapeHtml(subject)}</span><strong>${count} weak</strong></div>`)
     .join("") || `<div class="study-empty">Complete a quiz or test to identify weak subjects.</div>`;
+  const weakAreas = new Map();
+  items.forEach(item => {
+    const attempts = Math.max(Number(item.attempts) || 0, 1);
+    const wrongAttempts = Math.max(Number(item.wrongAttempts) || (!item.correct ? 1 : 0), 0);
+    if (!wrongAttempts) return;
+    const title = item.title || "Untitled";
+    const area = weakAreas.get(title) || { attempts: 0, wrongAttempts: 0, questions: 0 };
+    area.attempts += attempts;
+    area.wrongAttempts += wrongAttempts;
+    area.questions++;
+    weakAreas.set(title, area);
+  });
+  const weakAreaRows = [...weakAreas.entries()]
+    .sort(([, a], [, b]) => b.wrongAttempts - a.wrongAttempts || b.wrongAttempts / b.attempts - a.wrongAttempts / a.attempts)
+    .slice(0, 5)
+    .map(([title, area]) => `
+      <button type="button" class="study-weak-area-row" data-weak-title="${escapeHtml(title)}">
+        <span>${escapeHtml(title)}</span><strong>${area.questions} questions · ${area.wrongAttempts} missed · ${Math.max(0, Math.round((1 - area.wrongAttempts / area.attempts) * 100))}% accuracy</strong>
+      </button>
+    `).join("") || `<div class="study-empty">Submit quizzes to see topics that need more practice.</div>`;
+  const mapNodes = [];
+  const collectMapNodes = (node, depth = 0) => {
+    mapNodes.push({ node, depth });
+    (node.children || []).forEach(child => collectMapNodes(child, depth + 1));
+  };
+  collectMapNodes(currentMap);
+  const currentMapMastery = progress.mastery?.[activeId] || {};
+  const masteryStatusFor = nodeId => Object.hasOwn(currentMapMastery, nodeId)
+    ? currentMapMastery[nodeId]
+    : "not-started";
+  const masteryCounts = mapNodes.reduce((counts, { node }) => {
+    const status = masteryStatusFor(node.id);
+    counts[status] = (counts[status] || 0) + 1;
+    return counts;
+  }, { "not-started": 0, learning: 0, mastered: 0 });
+  const trackedMasteryRows = mapNodes
+    .filter(({ node }) => masteryStatusFor(node.id) === "learning" || masteryStatusFor(node.id) === "mastered")
+    .slice(0, 50)
+    .map(({ node, depth }) => `
+      <label class="study-mastery-row"><span>${"· ".repeat(Math.min(depth, 4))}${escapeHtml(node.text || "Untitled node")}</span>
+        <select data-mastery-node="${escapeHtml(node.id)}" aria-label="Mastery for ${escapeHtml(node.text || "node")}">
+          <option value="not-started">Not started</option>
+          <option value="learning" ${masteryStatusFor(node.id) === "learning" ? "selected" : ""}>Learning</option>
+          <option value="mastered" ${masteryStatusFor(node.id) === "mastered" ? "selected" : ""}>Mastered</option>
+        </select>
+      </label>
+    `).join("") || `<div class="study-empty">Set a node to Learning or Mastered from its menu to track progress.</div>`;
   const optionMarkup = (options, selected, placeholder) => `<option value="">${placeholder}</option>${options.map(option => {
     const labels = {
       quiz: "Quiz",
@@ -5398,6 +5921,7 @@ async function openProgressDashboard(filterState = {}, options = {}) {
     </div>
     <div class="study-dashboard-columns">
       <section><h3>Weak Subjects</h3>${weakSubjectRows}</section>
+      <section><h3>Quiz Weak Areas</h3><div class="study-weak-area-list">${weakAreaRows}</div></section>
       <section>
         <h3>Previous Progress</h3>
         <div class="study-history-card">
@@ -5424,13 +5948,18 @@ async function openProgressDashboard(filterState = {}, options = {}) {
           </div>
         </div>
       </section>
+      <section class="study-day-panel">
+        <div class="study-day-header"><div><span class="study-section-kicker">Daily plan</span><h3>Daily Study Tasks</h3><p class="study-muted">Organize and monitor node-based study tasks by date.</p></div><div class="study-day-controls"><button data-day-shift="-1" title="Previous day">◀</button><input type="date" data-day-picker value="${selectedDate}"><button data-day-shift="1" title="Next day">▶</button></div></div>
+        <div class="study-todo-header"><h4>Todos for ${selectedDate === localDateKey() ? "Today" : selectedDate}</h4><span>${completedTodos}/${dayTodos.length} complete</span></div>
+        <div class="study-progress-track"><span style="width:${todoProgress}%"></span></div>
+        <div class="study-todo-list">${dayTodos.map(todo => `<div class="study-todo-row"><label><input type="checkbox" data-todo-id="${escapeHtml(todo.id)}" ${todo.completed ? "checked" : ""}><span class="${todo.completed ? "completed" : ""}">${escapeHtml(todo.nodeText)}</span></label><span class="study-todo-actions"><button type="button" data-todo-action="remove" data-todo-id="${escapeHtml(todo.id)}" title="Remove task">🗑</button></span></div>`).join("") || `<div class="study-empty">No study tasks are scheduled for this date. Add one from a node menu.</div>`}</div>
+      </section>
     </div>
-    <section class="study-day-panel">
-      <div class="study-day-header"><div><span class="study-section-kicker">Daily plan</span><h3>Daily Study Tasks</h3><p class="study-muted">Organize and monitor node-based study tasks by date.</p></div><div class="study-day-controls"><button data-day-shift="-1" title="Previous day">◀</button><input type="date" data-day-picker value="${selectedDate}"><button data-day-shift="1" title="Next day">▶</button></div></div>
-      <div class="study-todo-header"><h4>Todos for ${selectedDate === localDateKey() ? "Today" : selectedDate}</h4><span>${completedTodos}/${dayTodos.length} complete</span></div>
-      <div class="study-progress-track"><span style="width:${todoProgress}%"></span></div>
-      <div class="study-todo-list">${dayTodos.map(todo => `<div class="study-todo-row"><label><input type="checkbox" data-todo-id="${escapeHtml(todo.id)}" ${todo.completed ? "checked" : ""}><span class="${todo.completed ? "completed" : ""}">${escapeHtml(todo.nodeText)}</span></label><span class="study-todo-actions"><button type="button" data-todo-action="remove" data-todo-id="${escapeHtml(todo.id)}" title="Remove task">🗑</button></span></div>`).join("") || `<div class="study-empty">No study tasks are scheduled for this date. Add one from a node menu.</div>`}</div>
-    </section>
+    ${APP_CONFIG.features.mastery ? `<section class="study-mastery-panel">
+      <div class="study-mastery-header"><div><span class="study-section-kicker">Current map</span><h3>Node Mastery</h3></div><strong>${masteryCounts.mastered}/${mapNodes.length} mastered</strong></div>
+      <div class="study-mastery-summary"><span>${masteryCounts["not-started"]} Not started</span><span>${masteryCounts.learning} Learning</span><span>${masteryCounts.mastered} Mastered</span></div>
+      <div class="study-mastery-list">${trackedMasteryRows}${mapNodes.filter(({ node }) => masteryStatusFor(node.id) === "learning" || masteryStatusFor(node.id) === "mastered").length > 50 ? `<div class="study-empty">Showing first 50 tracked nodes.</div>` : ""}</div>
+    </section>` : ""}
     <section class="study-mistakes">
       <div class="study-mistakes-header"><div><h3>Mistake Notebook</h3><span>${filteredItems.length} shown</span></div><div class="study-mistakes-actions"><label><input type="checkbox" data-review-select-all> Select all shown</label><button type="button" data-action="remove-selected" disabled>Remove selected</button></div></div>
       <div class="study-filter-grid">
@@ -5464,6 +5993,7 @@ async function openProgressDashboard(filterState = {}, options = {}) {
   modal.onclick = async event => {
     const button = event.target.closest("[data-action]");
     const todoButton = event.target.closest("[data-todo-action]");
+    const weakAreaButton = event.target.closest("[data-weak-title]");
     if (todoButton) {
       const todoId = todoButton.dataset.todoId;
       if (todoButton.dataset.todoAction === "remove") {
@@ -5471,6 +6001,9 @@ async function openProgressDashboard(filterState = {}, options = {}) {
         await removeStudyTodo(todoId);
       }
       return openProgressDashboard({ ...filterState, date: selectedDate });
+    }
+    if (weakAreaButton) {
+      return openProgressDashboard({ ...filterState, title: weakAreaButton.dataset.weakTitle, date: selectedDate });
     }
     if (!button) return;
     const action = button.dataset.action;
@@ -5510,6 +6043,17 @@ async function openProgressDashboard(filterState = {}, options = {}) {
     }
     openProgressDashboard();
   };
+  modal.querySelectorAll("select[data-mastery-node]").forEach(select => {
+    select.onchange = async () => {
+      try {
+        await setNodeMastery(select.dataset.masteryNode, select.value);
+        await openProgressDashboard({ ...filterState, date: selectedDate }, { skipAnimation: true });
+      } catch (error) {
+        console.error("Unable to update mastery from the progress dashboard", error);
+        alert("Unable to save this node's mastery status.");
+      }
+    };
+  });
   modal.querySelector("[data-dashboard-export]").onclick = exportStudyDashboard;
   modal.querySelector("[data-dashboard-import]").onchange = importStudyDashboard;
   const selectAll = modal.querySelector("[data-review-select-all]");

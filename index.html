@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="icon" href="mm-gurukul-logo.png" type="image/png">
-<title>Mindmap Gurukul - Visual Knowledge Mapping</title>
+<link rel="icon" href="mindmap_learners_logo_v2.png" type="image/png">
+<title>Mindmap Learners - Visual Knowledge Mapping</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<link rel="stylesheet" href="index.css">
+<link rel="stylesheet" href="index.css?v=20261029-4">
 
 </head>
 <!-- Google tag (gtag.js) -->
@@ -25,7 +25,9 @@
 
 <div class="toolbar">
   <div class="toolbar-inner">
-    <select id="mapSelector"></select>
+  <div class="preimported-picker">
+    <select id="mapSelector" aria-label="Choose a saved mind map or pre-imported note" title="Choose a pre-imported note to import it"></select>
+  </div>
 
     <!-- Map management -->
     <button onclick="createMap()">➕ New</button>
@@ -55,6 +57,7 @@
       <input type="search" placeholder="Search node…" minlength="3"
         oninput="searchNodes(this.value)" id="searchInput">
 
+      <button id="searchScopeBtn" type="button" aria-pressed="false" title="Search only the current map">This map</button>
       <span id="searchCount">0/0</span>
 
       <button onclick="prevSearch()">▲</button>
@@ -80,6 +83,7 @@
     <button id="quizModeBtn" onclick="toggleQuizMode()">🧠 Quiz Mode</button>
     <button id="revealQuizBtn" onclick="revealAllQuizAnswers()" hidden>Reveal All</button>
     <button id="progressDashboardBtn" onclick="openProgressDashboard()">📊 Progress</button>
+    <button id="flashcardsBtn" onclick="startFlashcards(currentMap.id)">🃏 Flashcards</button>
 
     <button onclick="window.open('https://youtu.be/5iraDyHm6WY', '_blank')" title="View User Guide">🎥 User Guide</button>
     <button onclick="isAdmin ? disableAdminMode() : enableAdminMode()">🔐 Admin</button>
@@ -92,8 +96,8 @@
 <div id="canvas">
   <svg id="svg"></svg>
 </div>
-<script src="config.js"></script>
-<script src="index.js"></script>
-<script src="prevent.js"></script>
+<script src="config.js?v=20261029-1"></script>
+<script src="index.js?v=20261029-5"></script>
+<script src="prevent.js?v=20261025"></script>
 </body>
 </html>
