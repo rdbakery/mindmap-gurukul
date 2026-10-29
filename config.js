@@ -26,7 +26,8 @@ window.APP_CONFIG = {
     watermark: true,
     exportImage: false,
     exportPDF: false,
-    studyDashboard: true
+    studyDashboard: true,
+    mastery: false
   },
   dev: {
     mockAIQuizResponse: false, // Set to true to return mock quiz data

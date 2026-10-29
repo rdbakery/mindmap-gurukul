@@ -8,7 +8,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<link rel="stylesheet" href="index.css?v=20261029-2">
+<link rel="stylesheet" href="index.css?v=20261029-4">
 
 </head>
 <!-- Google tag (gtag.js) -->
@@ -57,6 +57,7 @@
       <input type="search" placeholder="Search node…" minlength="3"
         oninput="searchNodes(this.value)" id="searchInput">
 
+      <button id="searchScopeBtn" type="button" aria-pressed="false" title="Search only the current map">This map</button>
       <span id="searchCount">0/0</span>
 
       <button onclick="prevSearch()">▲</button>
@@ -82,6 +83,7 @@
     <button id="quizModeBtn" onclick="toggleQuizMode()">🧠 Quiz Mode</button>
     <button id="revealQuizBtn" onclick="revealAllQuizAnswers()" hidden>Reveal All</button>
     <button id="progressDashboardBtn" onclick="openProgressDashboard()">📊 Progress</button>
+    <button id="flashcardsBtn" onclick="startFlashcards(currentMap.id)">🃏 Flashcards</button>
 
     <button onclick="window.open('https://youtu.be/5iraDyHm6WY', '_blank')" title="View User Guide">🎥 User Guide</button>
     <button onclick="isAdmin ? disableAdminMode() : enableAdminMode()">🔐 Admin</button>
@@ -94,8 +96,8 @@
 <div id="canvas">
   <svg id="svg"></svg>
 </div>
-<script src="config.js?v=20261025"></script>
-<script src="index.js?v=20261025"></script>
+<script src="config.js?v=20261029-1"></script>
+<script src="index.js?v=20261029-4"></script>
 <script src="prevent.js?v=20261025"></script>
 </body>
 </html>

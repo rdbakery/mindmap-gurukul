@@ -45,6 +45,10 @@ let activeRenderTree = null; // 🔥 global
 
 let searchResults = [];
 let searchIndex = -1;
+let globalSearchActive = false;
+let crossMapSearchResults = [];
+let crossMapSearchVersion = 0;
+let masteryByMap = {};
 let quizMode = false;
 let quizRevealed = new Set();
 
@@ -206,6 +210,10 @@ function disableAdminMode() {
 
 function searchNodes(q){
   const normalizedQuery = q.trim().toLowerCase();
+  if (globalSearchActive) {
+    searchAllMaps(normalizedQuery);
+    return;
+  }
   searchQuery = normalizedQuery.length >= 3 ? normalizedQuery : "";
 
   searchResults = [];
@@ -223,6 +231,122 @@ function searchNodes(q){
     }
     updateSearchIndicator();
   });
+}
+
+async function searchAllMaps(query) {
+  const searchVersion = ++crossMapSearchVersion;
+  crossMapSearchResults = [];
+  searchQuery = "";
+  searchResults = [];
+  searchIndex = -1;
+  const countEl = document.getElementById("searchCount");
+  document.querySelectorAll(".node.search-hit, .node.active-hit").forEach(node => {
+    node.classList.remove("search-hit", "active-hit");
+  });
+  renderCrossMapSearchResults();
+  if (query.length < 3) {
+    if (countEl) countEl.textContent = "0/0";
+    return;
+  }
+
+  try {
+    const maps = await listMaps();
+    const results = [];
+    for (const map of maps) {
+      const root = await loadMap(map.id);
+      if (!root) continue;
+      const visit = node => {
+        if (`${node.text || ""}\n${node.note || ""}`.toLowerCase().includes(query)) {
+          results.push({
+            mapId: map.id,
+            mapName: map.name || root.text || "Untitled Map",
+            nodeId: node.id,
+            nodeText: node.text || "Untitled node"
+          });
+        }
+        (node.children || []).forEach(visit);
+      };
+      visit(root);
+    }
+
+    if (searchVersion !== crossMapSearchVersion) return;
+    crossMapSearchResults = results;
+    renderCrossMapSearchResults();
+    if (countEl) countEl.textContent = `${results.length}/${results.length}`;
+  } catch (error) {
+    console.error("Unable to search saved mind maps", error);
+    showFlashMessage("Unable to search all saved maps.");
+  }
+}
+
+function renderCrossMapSearchResults() {
+  const searchBox = document.querySelector(".search-box");
+  if (!searchBox) return;
+  let list = document.querySelector(".cross-map-search-results");
+  const query = document.getElementById("searchInput").value.trim();
+  if (!globalSearchActive || (!crossMapSearchResults.length && query.length < 3)) {
+    list?.remove();
+    return;
+  }
+  if (!list) {
+    list = document.createElement("div");
+    list.className = "cross-map-search-results";
+    list.setAttribute("role", "listbox");
+    document.body.appendChild(list);
+  }
+  const searchRect = searchBox.getBoundingClientRect();
+  const listWidth = Math.min(Math.max(searchRect.width, 280), window.innerWidth - 20);
+  list.style.left = `${Math.max(10, Math.min(searchRect.left, window.innerWidth - listWidth - 10))}px`;
+  list.style.top = `${Math.min(searchRect.bottom + 6, Math.max(10, window.innerHeight - 340))}px`;
+  list.style.width = `${listWidth}px`;
+  list.innerHTML = crossMapSearchResults.slice(0, 30).map(result => `
+    <button type="button" class="cross-map-search-result" role="option" data-map-id="${escapeHtml(result.mapId)}" data-node-id="${escapeHtml(result.nodeId)}">
+      <strong>${escapeHtml(result.nodeText)}</strong><small>${escapeHtml(result.mapName)}</small>
+    </button>
+  `).join("") + (crossMapSearchResults.length > 30
+    ? `<div class="cross-map-search-more">Showing first 30 of ${crossMapSearchResults.length} matches</div>`
+    : crossMapSearchResults.length ? "" : `<div class="cross-map-search-more">No matching nodes found.</div>`);
+  list.onclick = async event => {
+    const resultButton = event.target.closest("[data-map-id][data-node-id]");
+    if (!resultButton) return;
+    const result = crossMapSearchResults.find(item =>
+      item.mapId === resultButton.dataset.mapId && item.nodeId === resultButton.dataset.nodeId
+    );
+    if (!result) return;
+    try {
+      if (activeId !== result.mapId) {
+        const selectedMap = await loadMap(result.mapId);
+        if (!selectedMap) {
+          alert("The selected mind map could not be loaded.");
+          return;
+        }
+        currentMap = selectedMap;
+        activeId = result.mapId;
+        localStorage.setItem(LAST_ACTIVE_MAP_KEY, activeId);
+        undoStack = [];
+        redoStack = [];
+        resetQuizState();
+        await refreshSelector();
+      }
+      globalSearchActive = false;
+      const scopeButton = document.getElementById("searchScopeBtn");
+      scopeButton.setAttribute("aria-pressed", "false");
+      scopeButton.textContent = "This map";
+      scopeButton.title = "Search only the current map";
+      searchQuery = document.getElementById("searchInput").value.trim().toLowerCase();
+      searchResults = [];
+      collectSearchResults(currentMap);
+      expandPathToNode(currentMap, result.nodeId);
+      searchIndex = searchResults.indexOf(result.nodeId);
+      list.remove();
+      await render();
+      focusNode(result.nodeId);
+      updateSearchIndicator();
+    } catch (error) {
+      console.error("Unable to open the selected cross-map search result", error);
+      alert("Unable to open the selected mind map result.");
+    }
+  };
 }
 
 function nodeMatchesSearch(node) {
@@ -613,7 +737,18 @@ const PROGRESS_KEY = "progress/dashboard.json";
 const studyTodoDates = new Map();
 
 function emptyStudyProgress() {
-  return { attempts: [], reviewItems: {}, todos: [], reviewHistory: [], dailyGoals: {} };
+  return { attempts: [], reviewItems: {}, todos: [], reviewHistory: [], dailyGoals: {}, mastery: {} };
+}
+
+function normalizeNodeMasteryData(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const validStatuses = new Set(["learning", "mastered"]);
+  return Object.fromEntries(Object.entries(value)
+    .filter(([, nodes]) => nodes && typeof nodes === "object" && !Array.isArray(nodes))
+    .map(([mapId, nodes]) => [
+      mapId,
+      Object.fromEntries(Object.entries(nodes).filter(([, status]) => validStatuses.has(status)))
+    ]));
 }
 
 async function loadStudyProgress() {
@@ -633,7 +768,8 @@ async function loadStudyProgress() {
           reviewItems,
           todos: Array.isArray(data.todos) ? data.todos : [],
           reviewHistory: Array.isArray(data.reviewHistory) ? data.reviewHistory : [],
-          dailyGoals: data.dailyGoals && typeof data.dailyGoals === "object" ? data.dailyGoals : {}
+          dailyGoals: data.dailyGoals && typeof data.dailyGoals === "object" ? data.dailyGoals : {},
+          mastery: normalizeNodeMasteryData(data.mastery)
         });
       };
   });
@@ -673,6 +809,7 @@ function updateStudyReviewItems(progress, { type, title, items, now, countAttemp
       nodeId: item.nodeId || previous?.nodeId || null,
       correct: item.correct,
       attempts: (previous?.attempts || 0) + (countAttempts ? 1 : 0),
+      wrongAttempts: (previous?.wrongAttempts || 0) + (countAttempts && !item.correct ? 1 : 0),
       intervalDays,
       updatedAt: now.toISOString(),
       nextReviewAt: new Date(now.getTime() + intervalDays * 86400000).toISOString()
@@ -706,6 +843,43 @@ async function recordStudyAttempt({ type, title, items, score, total }) {
   updateStudyReviewItems(progress, { type, title, items, now });
 
   await saveStudyProgress(progress);
+}
+
+function getNodeMastery(nodeId) {
+  const mapMastery = masteryByMap[activeId];
+  return mapMastery && Object.hasOwn(mapMastery, nodeId) ? mapMastery[nodeId] : "not-started";
+}
+
+async function setNodeMastery(nodeId, status) {
+  const allowedStatuses = ["not-started", "learning", "mastered"];
+  if (!APP_CONFIG.features.mastery || !allowedStatuses.includes(status) || !find(currentMap, nodeId)) return;
+
+  const progress = await loadStudyProgress();
+  progress.mastery = progress.mastery && typeof progress.mastery === "object" ? progress.mastery : {};
+  const mapMastery = progress.mastery[activeId] || {};
+  progress.mastery[activeId] = Object.fromEntries([
+    ...Object.entries(mapMastery).filter(([id]) => id !== nodeId),
+    ...(status === "not-started" ? [] : [[nodeId, status]])
+  ]);
+
+  await saveStudyProgress(progress);
+  masteryByMap = progress.mastery;
+  await render();
+}
+
+async function cycleNodeMastery(nodeId) {
+  if (!APP_CONFIG.features.mastery) return;
+  const nextStatus = {
+    "not-started": "learning",
+    learning: "mastered",
+    mastered: "not-started"
+  }[getNodeMastery(nodeId)];
+  try {
+    await setNodeMastery(nodeId, nextStatus);
+  } catch (error) {
+    console.error("Unable to update node mastery", error);
+    alert("Unable to save this node's mastery status.");
+  }
 }
 
 function localDateKey(date = new Date()) {
@@ -862,6 +1036,7 @@ currentMap={
 
     const savedStudyProgress = await loadStudyProgress();
     savedStudyProgress.todos.forEach(todo => studyTodoDates.set(todo.nodeId, todo.date));
+    masteryByMap = savedStudyProgress.mastery;
 
   if (APP_CONFIG.features.darkMode) {
     const toolbarInner = document.querySelector('.toolbar-inner');
@@ -1740,6 +1915,104 @@ function toggleQuizMode(){
   render();   // full redraw (nodes + connectors)
 }
 
+function startFlashcards(nodeId) {
+  const root = find(currentMap, nodeId);
+  if (!root) return;
+  const cards = [];
+  const collectCards = node => {
+    if (typeof node.note === "string" && node.note.trim()) {
+      cards.push({ question: node.text || "Untitled node", answer: node.note.trim() });
+    }
+    (node.children || []).forEach(collectCards);
+  };
+  collectCards(root);
+  if (!cards.length) {
+    showFlashMessage("Add notes to nodes to create flashcards.");
+    return;
+  }
+
+  document.getElementById("flashcardOverlay")?.remove();
+  document.getElementById("flashcardModal")?.remove();
+  let cardIndex = 0;
+  let revealed = false;
+  const overlay = document.createElement("div");
+  overlay.className = "flashcard-overlay";
+  overlay.id = "flashcardOverlay";
+  const modal = document.createElement("section");
+  modal.className = "flashcard-modal";
+  modal.id = "flashcardModal";
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  modal.setAttribute("aria-labelledby", "flashcardTitle");
+  modal.innerHTML = `
+    <header><div><span class="study-section-kicker">Flashcard practice</span><h2 id="flashcardTitle"></h2></div><button type="button" data-flashcard-close aria-label="Close flashcards">✕</button></header>
+    <div class="flashcard-count" aria-live="polite"></div>
+    <button type="button" class="flashcard-card" aria-expanded="false">
+      <span class="flashcard-face-label">Question</span><strong class="flashcard-question"></strong>
+      <span class="flashcard-answer" hidden></span><span class="flashcard-hint">Tap or press Space to reveal the note</span>
+    </button>
+    <footer><button type="button" data-flashcard-prev>◀ Previous</button><button type="button" data-flashcard-flip>Reveal answer</button><button type="button" data-flashcard-next>Next ▶</button></footer>
+  `;
+  modal.querySelector("#flashcardTitle").textContent = root.text || "Mind map";
+  document.body.append(overlay, modal);
+
+  const close = () => {
+    document.removeEventListener("keydown", onKeyDown);
+    overlay.remove();
+    modal.remove();
+  };
+  const cardElement = modal.querySelector(".flashcard-card");
+  const renderCard = () => {
+    const card = cards[cardIndex];
+    modal.querySelector(".flashcard-count").textContent = `Card ${cardIndex + 1} of ${cards.length}`;
+    modal.querySelector(".flashcard-question").textContent = card.question;
+    modal.querySelector(".flashcard-answer").textContent = card.answer;
+    modal.querySelector(".flashcard-answer").hidden = !revealed;
+    modal.querySelector(".flashcard-face-label").textContent = revealed ? "Answer" : "Question";
+    modal.querySelector(".flashcard-hint").hidden = revealed;
+    modal.querySelector("[data-flashcard-flip]").textContent = revealed ? "Show question" : "Reveal answer";
+    modal.querySelector("[data-flashcard-prev]").disabled = cardIndex === 0;
+    modal.querySelector("[data-flashcard-next]").disabled = cardIndex === cards.length - 1;
+    cardElement.setAttribute("aria-expanded", String(revealed));
+  };
+  const flip = () => {
+    revealed = !revealed;
+    renderCard();
+  };
+  const onKeyDown = event => {
+    if (event.key === "Escape") close();
+    else if (event.key === " " && !["BUTTON"].includes(event.target.tagName)) {
+      event.preventDefault();
+      flip();
+    } else if (event.key === "ArrowRight" && cardIndex < cards.length - 1) {
+      cardIndex++;
+      revealed = false;
+      renderCard();
+    } else if (event.key === "ArrowLeft" && cardIndex > 0) {
+      cardIndex--;
+      revealed = false;
+      renderCard();
+    }
+  };
+  modal.querySelector("[data-flashcard-close]").onclick = close;
+  overlay.onclick = close;
+  cardElement.onclick = flip;
+  modal.querySelector("[data-flashcard-flip]").onclick = flip;
+  modal.querySelector("[data-flashcard-prev]").onclick = () => {
+    if (cardIndex > 0) cardIndex--;
+    revealed = false;
+    renderCard();
+  };
+  modal.querySelector("[data-flashcard-next]").onclick = () => {
+    if (cardIndex < cards.length - 1) cardIndex++;
+    revealed = false;
+    renderCard();
+  };
+  document.addEventListener("keydown", onKeyDown);
+  renderCard();
+  modal.querySelector("[data-flashcard-flip]").focus();
+}
+
 function revealQuizNode(id) {
   if (!quizMode || quizRevealed.has(id)) return;
 
@@ -1775,7 +2048,7 @@ function expandAllChildren(id) {
 }
 
 function focusNode(id){
-  const el = document.querySelector(`.node[data-id="${id}"]`);
+  const el = [...document.querySelectorAll(".node[data-id]")].find(node => node.dataset.id === id);
   if(!el) return;
 
   el.scrollIntoView({
@@ -1913,6 +2186,10 @@ async function render(){
   const searchBox = document.querySelector(".search-box");
   if (searchBox) {
     searchBox.style.display = APP_CONFIG.features.search ? "flex" : "none";
+  }
+  const flashcardsBtn = document.getElementById("flashcardsBtn");
+  if (flashcardsBtn) {
+    flashcardsBtn.style.display = APP_CONFIG.features.notes ? "" : "none";
   }
 
   const filterBtn = document.getElementById("filterBtn");
@@ -2100,6 +2377,7 @@ const el = document.createElement("div");
 const studyTodoDate = studyTodoDates.get(n.id);
 const hiddenInQuiz = isNodeHiddenInQuiz(n);
 const nodeLabel = hiddenInQuiz ? "?" : n.text;
+const masteryStatus = getNodeMastery(n.id);
 const hasExplanation = Boolean(n.youtube);
 const hasViewMap = Boolean(n.viewMap);
 const hasBothLinks = hasExplanation && hasViewMap;
@@ -2174,6 +2452,7 @@ h.innerHTML = `
   <div class="node-body">
     <div class="node-body">
       <span class="node-text"></span>
+      ${APP_CONFIG.features.mastery && masteryStatus !== "not-started" ? `<span class="node-mastery-badge mastery-${masteryStatus}" title="Mastery: ${masteryStatus === "mastered" ? "Mastered" : "Learning"}">${masteryStatus === "mastered" ? "✓ Mastered" : "◐ Learning"}</span>` : ""}
       ${renderExamBadge(n)}${renderQuizBadge(n)}
     </div>
   </div>
@@ -2193,6 +2472,8 @@ h.querySelector(".node-text").textContent = nodeLabel;
   ${APP_CONFIG.features.importantMarker ? `<button onclick="toggleImportant('${n.id}')">${n.important ? "⭐ Remove Important" : "⭐ Mark Important"}</button>` : ""}
   ${APP_CONFIG.features.focusMode ? `<button onclick="toggleFocus('${n.id}')">${focusedNodeId === n.id ? "🎯 Exit focus" : "🎯 Focus"}</button>` : ""}
   ${APP_CONFIG.features.notes ? `<button onclick="editNote('${n.id}')">📝 Add note</button>` : ""}
+  ${APP_CONFIG.features.notes ? `<button onclick="startFlashcards('${n.id}')">🃏 Flashcards revision</button>` : ""}
+  ${APP_CONFIG.features.mastery ? `<button onclick="cycleNodeMastery('${n.id}')">🎓 Mastery: ${masteryStatus === "mastered" ? "Mastered" : masteryStatus === "learning" ? "Learning" : "Not started"}</button>` : ""}
   ${APP_CONFIG.features.studyDashboard ? `<button onclick="addStudyTodo('${n.id}')">${studyTodoDate ? `✅ Todo: ${studyTodoDate}` : "📌 Add Study Todo"}</button>` : ""}
   ${isAdmin ? `<button onclick="openQuizSettingsModal('${n.id}')">🤖 Generate AI Quiz</button>` : ""}
 ${(isAdmin && APP_CONFIG.features.pyq) ? `
@@ -2619,8 +2900,10 @@ async function importStudyDashboard(event) {
     progress.dailyGoals = data.dailyGoals && typeof data.dailyGoals === "object" && !Array.isArray(data.dailyGoals)
       ? data.dailyGoals
       : {};
+    progress.mastery = normalizeNodeMasteryData(data.mastery);
 
     await saveStudyProgress(progress);
+    masteryByMap = progress.mastery;
     studyTodoDates.clear();
     progress.todos.forEach(todo => {
       if (todo.nodeId && todo.date) studyTodoDates.set(todo.nodeId, todo.date);
@@ -3076,6 +3359,7 @@ document.querySelector('input[type="search"]')
 
     if (e.key === "Enter") {
       e.preventDefault();
+      if (globalSearchActive) return;
 
       if (!searchResults.length) return;
 
@@ -3092,9 +3376,26 @@ render().then(() => {
     }
 });
 
+document.getElementById("searchScopeBtn").onclick = event => {
+  globalSearchActive = !globalSearchActive;
+  const button = event.currentTarget;
+  button.textContent = globalSearchActive ? "All maps" : "This map";
+  button.title = globalSearchActive ? "Search all saved maps" : "Search only the current map";
+  button.setAttribute("aria-pressed", String(globalSearchActive));
+  crossMapSearchVersion++;
+  crossMapSearchResults = [];
+  renderCrossMapSearchResults();
+  searchNodes(document.getElementById("searchInput").value);
+};
+
 function updateSearchIndicator() {
   const countEl = document.getElementById("searchCount");
+  if (!countEl) return;
 
+  if (globalSearchActive) {
+    countEl.textContent = `${crossMapSearchResults.length}/${crossMapSearchResults.length}`;
+    return;
+  }
   if (!searchQuery || searchResults.length === 0) {
     countEl.textContent = "0/0";
     return;
@@ -3105,6 +3406,7 @@ function updateSearchIndicator() {
 }
 
 function nextSearch() {
+  if (globalSearchActive) return;
   if (!searchResults.length) return;
 
   searchIndex = (searchIndex + 1) % searchResults.length;
@@ -3112,6 +3414,7 @@ function nextSearch() {
 }
 
 function prevSearch() {
+  if (globalSearchActive) return;
   if (!searchResults.length) return;
 
   searchIndex =
@@ -3132,11 +3435,14 @@ function jumpToSearch() {
 }
 
 function clearSearch() {
+  crossMapSearchVersion++;
+  crossMapSearchResults = [];
   searchQuery = "";
   searchResults = [];
   searchIndex = -1;
 
   document.getElementById("searchInput").value = "";
+  renderCrossMapSearchResults();
   document.querySelectorAll(".note-viewer").forEach(e => e.remove());
 
   render();
@@ -5522,6 +5828,53 @@ async function openProgressDashboard(filterState = {}, options = {}) {
     .slice(0, 5)
     .map(([subject, count]) => `<div class="study-list-row"><span>${escapeHtml(subject)}</span><strong>${count} weak</strong></div>`)
     .join("") || `<div class="study-empty">Complete a quiz or test to identify weak subjects.</div>`;
+  const weakAreas = new Map();
+  items.forEach(item => {
+    const attempts = Math.max(Number(item.attempts) || 0, 1);
+    const wrongAttempts = Math.max(Number(item.wrongAttempts) || (!item.correct ? 1 : 0), 0);
+    if (!wrongAttempts) return;
+    const title = item.title || "Untitled";
+    const area = weakAreas.get(title) || { attempts: 0, wrongAttempts: 0, questions: 0 };
+    area.attempts += attempts;
+    area.wrongAttempts += wrongAttempts;
+    area.questions++;
+    weakAreas.set(title, area);
+  });
+  const weakAreaRows = [...weakAreas.entries()]
+    .sort(([, a], [, b]) => b.wrongAttempts - a.wrongAttempts || b.wrongAttempts / b.attempts - a.wrongAttempts / a.attempts)
+    .slice(0, 5)
+    .map(([title, area]) => `
+      <button type="button" class="study-weak-area-row" data-weak-title="${escapeHtml(title)}">
+        <span>${escapeHtml(title)}</span><strong>${area.questions} questions · ${area.wrongAttempts} missed · ${Math.max(0, Math.round((1 - area.wrongAttempts / area.attempts) * 100))}% accuracy</strong>
+      </button>
+    `).join("") || `<div class="study-empty">Submit quizzes to see topics that need more practice.</div>`;
+  const mapNodes = [];
+  const collectMapNodes = (node, depth = 0) => {
+    mapNodes.push({ node, depth });
+    (node.children || []).forEach(child => collectMapNodes(child, depth + 1));
+  };
+  collectMapNodes(currentMap);
+  const currentMapMastery = progress.mastery?.[activeId] || {};
+  const masteryStatusFor = nodeId => Object.hasOwn(currentMapMastery, nodeId)
+    ? currentMapMastery[nodeId]
+    : "not-started";
+  const masteryCounts = mapNodes.reduce((counts, { node }) => {
+    const status = masteryStatusFor(node.id);
+    counts[status] = (counts[status] || 0) + 1;
+    return counts;
+  }, { "not-started": 0, learning: 0, mastered: 0 });
+  const trackedMasteryRows = mapNodes
+    .filter(({ node }) => masteryStatusFor(node.id) === "learning" || masteryStatusFor(node.id) === "mastered")
+    .slice(0, 50)
+    .map(({ node, depth }) => `
+      <label class="study-mastery-row"><span>${"· ".repeat(Math.min(depth, 4))}${escapeHtml(node.text || "Untitled node")}</span>
+        <select data-mastery-node="${escapeHtml(node.id)}" aria-label="Mastery for ${escapeHtml(node.text || "node")}">
+          <option value="not-started">Not started</option>
+          <option value="learning" ${masteryStatusFor(node.id) === "learning" ? "selected" : ""}>Learning</option>
+          <option value="mastered" ${masteryStatusFor(node.id) === "mastered" ? "selected" : ""}>Mastered</option>
+        </select>
+      </label>
+    `).join("") || `<div class="study-empty">Set a node to Learning or Mastered from its menu to track progress.</div>`;
   const optionMarkup = (options, selected, placeholder) => `<option value="">${placeholder}</option>${options.map(option => {
     const labels = {
       quiz: "Quiz",
@@ -5568,6 +5921,7 @@ async function openProgressDashboard(filterState = {}, options = {}) {
     </div>
     <div class="study-dashboard-columns">
       <section><h3>Weak Subjects</h3>${weakSubjectRows}</section>
+      <section><h3>Quiz Weak Areas</h3><div class="study-weak-area-list">${weakAreaRows}</div></section>
       <section>
         <h3>Previous Progress</h3>
         <div class="study-history-card">
@@ -5595,6 +5949,11 @@ async function openProgressDashboard(filterState = {}, options = {}) {
         </div>
       </section>
     </div>
+    ${APP_CONFIG.features.mastery ? `<section class="study-mastery-panel">
+      <div class="study-mastery-header"><div><span class="study-section-kicker">Current map</span><h3>Node Mastery</h3></div><strong>${masteryCounts.mastered}/${mapNodes.length} mastered</strong></div>
+      <div class="study-mastery-summary"><span>${masteryCounts["not-started"]} Not started</span><span>${masteryCounts.learning} Learning</span><span>${masteryCounts.mastered} Mastered</span></div>
+      <div class="study-mastery-list">${trackedMasteryRows}${mapNodes.filter(({ node }) => masteryStatusFor(node.id) === "learning" || masteryStatusFor(node.id) === "mastered").length > 50 ? `<div class="study-empty">Showing first 50 tracked nodes.</div>` : ""}</div>
+    </section>` : ""}
     <section class="study-day-panel">
       <div class="study-day-header"><div><span class="study-section-kicker">Daily plan</span><h3>Daily Study Tasks</h3><p class="study-muted">Organize and monitor node-based study tasks by date.</p></div><div class="study-day-controls"><button data-day-shift="-1" title="Previous day">◀</button><input type="date" data-day-picker value="${selectedDate}"><button data-day-shift="1" title="Next day">▶</button></div></div>
       <div class="study-todo-header"><h4>Todos for ${selectedDate === localDateKey() ? "Today" : selectedDate}</h4><span>${completedTodos}/${dayTodos.length} complete</span></div>
@@ -5634,6 +5993,7 @@ async function openProgressDashboard(filterState = {}, options = {}) {
   modal.onclick = async event => {
     const button = event.target.closest("[data-action]");
     const todoButton = event.target.closest("[data-todo-action]");
+    const weakAreaButton = event.target.closest("[data-weak-title]");
     if (todoButton) {
       const todoId = todoButton.dataset.todoId;
       if (todoButton.dataset.todoAction === "remove") {
@@ -5641,6 +6001,9 @@ async function openProgressDashboard(filterState = {}, options = {}) {
         await removeStudyTodo(todoId);
       }
       return openProgressDashboard({ ...filterState, date: selectedDate });
+    }
+    if (weakAreaButton) {
+      return openProgressDashboard({ ...filterState, title: weakAreaButton.dataset.weakTitle, date: selectedDate });
     }
     if (!button) return;
     const action = button.dataset.action;
@@ -5680,6 +6043,17 @@ async function openProgressDashboard(filterState = {}, options = {}) {
     }
     openProgressDashboard();
   };
+  modal.querySelectorAll("select[data-mastery-node]").forEach(select => {
+    select.onchange = async () => {
+      try {
+        await setNodeMastery(select.dataset.masteryNode, select.value);
+        await openProgressDashboard({ ...filterState, date: selectedDate }, { skipAnimation: true });
+      } catch (error) {
+        console.error("Unable to update mastery from the progress dashboard", error);
+        alert("Unable to save this node's mastery status.");
+      }
+    };
+  });
   modal.querySelector("[data-dashboard-export]").onclick = exportStudyDashboard;
   modal.querySelector("[data-dashboard-import]").onchange = importStudyDashboard;
   const selectAll = modal.querySelector("[data-review-select-all]");
