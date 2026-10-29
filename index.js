@@ -471,20 +471,26 @@ function stripLayoutState(node) {
 }
 
 function openDB(){
-  return new Promise(res=>{
+  return new Promise((resolve, reject)=>{
     const r=indexedDB.open(DB_NAME,1);
     r.onupgradeneeded=e=>{
       e.target.result.createObjectStore(STORE,{keyPath:"key"});
     };
-    r.onsuccess=()=>res(r.result);
+    r.onsuccess=()=>resolve(r.result);
+    r.onerror=()=>reject(r.error || new Error("Unable to open the mind map database."));
   });
 }
 
 async function saveMap(id,name,data){
   const db=await openDB();
-  db.transaction(STORE,"readwrite")
-    .objectStore(STORE)
+  const transaction = db.transaction(STORE,"readwrite");
+  transaction.objectStore(STORE)
     .put({key:`mindmaps/${id}.json`,id,name,json:stripLayoutState(data)});
+  await new Promise((resolve, reject) => {
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error || new Error("Unable to save the mind map."));
+    transaction.onabort = () => reject(transaction.error || new Error("Saving the mind map was aborted."));
+  });
 }
 
 async function loadMap(id){
@@ -2167,12 +2173,13 @@ el.ondragover = e => {
 h.innerHTML = `
   <div class="node-body">
     <div class="node-body">
-      <span class="node-text">${nodeLabel}</span>
+      <span class="node-text"></span>
       ${renderExamBadge(n)}${renderQuizBadge(n)}
     </div>
   </div>
   <button class="menu-btn${quizMode ? " quiz-disabled" : ""}">⋮</button>
 `;
+h.querySelector(".node-text").textContent = nodeLabel;
 
   const m = document.createElement("div");
   m.className = "menu";
@@ -3690,6 +3697,8 @@ function validateExamTestJSON(examJson) {
 
 function openExamTestScreen(examJson) {
   const exam = examJson.exam;
+  const shift = String(exam.shift || "").trim();
+  const shiftLabel = shift && !/^shift\b/i.test(shift) ? `Shift ${shift}` : shift;
   let questions = [];
 
   // Shuffle questions within each section
@@ -3735,7 +3744,7 @@ function openExamTestScreen(examJson) {
     <div class="exam-test-header">
       <div>
         <h2>${escapeHtml(exam.name)}</h2>
-        <div>${escapeHtml(exam.heldOn || "")}${exam.shift ? ` · Shift ${escapeHtml(exam.shift)}` : ""} · ${questions.length} Questions</div>
+        <div>${escapeHtml(exam.heldOn || "")}${shiftLabel ? ` · ${escapeHtml(shiftLabel)}` : ""} · ${questions.length} Questions</div>
       </div>
       <div class="exam-test-header-actions">
         <button id="examLangBtn">🌐 Translate</button>

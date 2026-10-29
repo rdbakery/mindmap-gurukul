@@ -2305,6 +2305,13 @@ body.dark-mode .node.drop-after {
   z-index: 3;
 }
 
+.node.important:hover {
+  box-shadow:
+    0 0 0 2px #ef4444,
+    0 5px 10px rgba(31, 70, 48, 0.1),
+    0 16px 28px rgba(31, 70, 48, 0.2);
+}
+
 .node.has-note {
   border-color: color-mix(in srgb, var(--node-color, #e6f2e9) 48%, #476b55);
 }
@@ -3759,9 +3766,13 @@ body.dark-mode .node {
 body.dark-mode .node.important {
   box-shadow:
     0 0 0 2px red,
-    0 0 0 4px rgba(245, 158, 11, 0.22),
-    0 6px 16px rgba(245, 158, 11, 0.25);
-  border: 1px solid rgba(251, 191, 36, 0.65);
+    0 6px 16px rgba(239, 68, 68, 0.25);
+}
+
+body.dark-mode .node.important:hover {
+  box-shadow:
+    0 0 0 2px red,
+    0 6px 16px rgba(239, 68, 68, 0.25);
 }
 
 body.dark-mode .node-text,
