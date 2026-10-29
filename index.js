@@ -2709,26 +2709,59 @@ let top = rect.top - canvasRect.top + canvas.scrollTop;
   viewer.style.left = left + "px";
   viewer.style.top = top + "px";
 
-  viewer.querySelector(".copy").onclick = (e) => {
-    navigator.clipboard.writeText(node.note || "").then(() => {
-      const btn = e.currentTarget;
-      const icon = btn.querySelector("svg");
-      const previousIcon = icon.innerHTML;
-      icon.innerHTML = '<path d="m5 12 4 4L19 6"></path>';
-      btn.classList.add("is-copied");
-      btn.setAttribute("aria-label", "Note copied");
-      btn.title = "Note copied";
-      setTimeout(() => {
-        if (!btn.isConnected) return;
-        icon.innerHTML = previousIcon;
-        btn.classList.remove("is-copied");
-        btn.setAttribute("aria-label", "Copy note");
-        btn.title = "Copy note";
-      }, 1800);
-    }).catch(error => {
-      console.error("Unable to copy note", error);
-      showFlashMessage("Unable to copy note.");
-    });
+  viewer.querySelector(".copy").onclick = async (e) => {
+    const btn = e.currentTarget;
+    const noteToCopy = node.note || "";
+    let copied = false;
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(noteToCopy);
+        copied = true;
+      }
+    } catch {
+      // Fall back for local files and browsers that deny clipboard permissions.
+    }
+
+    if (!copied) {
+      const temporaryInput = document.createElement("textarea");
+      temporaryInput.value = noteToCopy;
+      temporaryInput.setAttribute("readonly", "");
+      temporaryInput.setAttribute("aria-hidden", "true");
+      temporaryInput.style.position = "fixed";
+      temporaryInput.style.left = "-9999px";
+      temporaryInput.style.top = "0";
+      let fallbackError;
+      try {
+        document.body.appendChild(temporaryInput);
+        temporaryInput.select();
+        copied = document.execCommand("copy");
+      } catch (error) {
+        fallbackError = error;
+      } finally {
+        temporaryInput.remove();
+      }
+      if (!copied) {
+        console.error("Unable to copy note", fallbackError || new Error("Clipboard copy command was rejected."));
+        showFlashMessage("Unable to copy note.");
+        return;
+      }
+    }
+
+    const icon = btn.querySelector("svg");
+    const previousIcon = icon.innerHTML;
+    icon.innerHTML = '<path d="m5 12 4 4L19 6"></path>';
+    btn.classList.add("is-copied");
+    btn.setAttribute("aria-label", "Note copied");
+    btn.title = "Note copied";
+    showFlashMessage("Note copied.");
+    setTimeout(() => {
+      if (!btn.isConnected) return;
+      icon.innerHTML = previousIcon;
+      btn.classList.remove("is-copied");
+      btn.setAttribute("aria-label", "Copy note");
+      btn.title = "Copy note";
+    }, 1800);
   };
 
   viewer.querySelector(".close").onclick = () => {

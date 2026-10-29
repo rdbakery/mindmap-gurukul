@@ -6326,6 +6326,9 @@ body.dark-mode .note-viewer.arrow-right::after {
 }
 
 .note-viewer .note-viewer-actions > .note-viewer-action-button svg {
+  position: static;
+  top: auto;
+  left: auto;
   display: block;
   width: 17px;
   height: 17px;
@@ -6354,6 +6357,22 @@ body.dark-mode .note-viewer .note-viewer-actions > .note-viewer-action-button.is
   border-color: #5b7483;
   background: #334a58;
   color: #ffffff !important;
+}
+
+.note-viewer .note-viewer-actions > .note-viewer-action-button.close,
+.note-viewer .note-viewer-actions > .note-viewer-action-button.close:hover:not(:disabled),
+.note-viewer .note-viewer-actions > .note-viewer-action-button.close:focus-visible {
+  color: #a00000 !important;
+}
+
+body.dark-mode .note-viewer .note-viewer-actions > .note-viewer-action-button.close,
+body.dark-mode .note-viewer .note-viewer-actions > .note-viewer-action-button.close:hover:not(:disabled),
+body.dark-mode .note-viewer .note-viewer-actions > .note-viewer-action-button.close:focus-visible {
+  color: #a00000 !important;
+}
+
+.note-viewer .note-viewer-actions > .note-viewer-action-button.close svg {
+  stroke-width: 2.5;
 }
 
 .study-weak-area-list {
