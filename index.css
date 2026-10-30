@@ -6527,13 +6527,18 @@ body.dark-mode .note-viewer .note-viewer-actions > .note-viewer-action-button.is
 body.dark-mode .note-viewer .note-viewer-actions > .note-viewer-action-button.close,
 body.dark-mode .note-viewer .note-viewer-actions > .note-viewer-action-button.close:hover:not(:disabled),
 body.dark-mode .note-viewer .note-viewer-actions > .note-viewer-action-button.close:focus-visible {
-  color: #a00000 !important;
+  color: #ef4444 !important;
 }
 
 .note-viewer .note-viewer-actions > .note-viewer-action-button.close svg,
 body.dark-mode .note-viewer .note-viewer-actions > .note-viewer-action-button.close svg {
-  stroke: #a00000 !important;
+  color: #ef4444 !important;
+  stroke: #ef4444 !important;
   stroke-width: 2.5;
+}
+
+body.dark-mode .note-viewer .note-viewer-actions > .note-viewer-action-button.close svg path {
+  stroke: #ef4444 !important;
 }
 
 .study-weak-area-list {
