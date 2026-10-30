@@ -2143,7 +2143,13 @@ function startFlashcards(nodeId) {
   const cards = [];
   const collectCards = node => {
     if (typeof node.note === "string" && node.note.trim()) {
-      cards.push({ question: node.text || "Untitled node", answer: node.note.trim() });
+      const answer = node.note.trim();
+      const answerHtml = typeof node.noteHtml === "string" && node.noteHtml
+        ? sanitizeNoteHtml(node.noteHtml)
+        : APP_CONFIG.features.noteFormatting
+          ? renderMarkdown(answer)
+          : escapeHtml(answer).replace(/\n/g, "<br>");
+      cards.push({ question: node.text || "Untitled node", answerHtml });
     }
     (node.children || []).forEach(collectCards);
   };
@@ -2207,7 +2213,7 @@ function startFlashcards(nodeId) {
     const progressPercent = Math.round(((cardIndex + 1) / cards.length) * 100);
     questionElement.textContent = card.question;
     questionElement.hidden = revealed;
-    answerElement.textContent = card.answer;
+    answerElement.innerHTML = card.answerHtml;
     answerElement.hidden = !revealed;
     const faceLabel = modal.querySelector(".flashcard-face-label");
     faceLabel.querySelector("span:last-child").textContent = revealed ? "Answer" : "Question";
