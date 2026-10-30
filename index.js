@@ -367,6 +367,75 @@ function escapeHtml(text) {
     .replace(/'/g, "&#39;");
 }
 
+function sanitizeNoteHtml(rawHtml) {
+  const template = document.createElement("template");
+  template.innerHTML = String(rawHtml || "");
+  const safeContainer = document.createElement("div");
+  const allowedTags = new Set([
+    "B", "BLOCKQUOTE", "BR", "CODE", "DIV", "EM", "FONT", "I", "LI",
+    "OL", "P", "PRE", "S", "SPAN", "STRIKE", "STRONG", "U", "UL"
+  ]);
+  const blockedTags = new Set(["IFRAME", "OBJECT", "SCRIPT", "STYLE", "SVG"]);
+
+  const copySafeNodes = (source, target) => {
+    Array.from(source.childNodes).forEach((sourceNode) => {
+      if (sourceNode.nodeType === Node.TEXT_NODE) {
+        target.appendChild(document.createTextNode(sourceNode.nodeValue || ""));
+        return;
+      }
+      if (sourceNode.nodeType !== Node.ELEMENT_NODE) return;
+
+      const sourceElement = sourceNode;
+      const tagName = sourceElement.tagName.toUpperCase();
+      if (blockedTags.has(tagName)) return;
+
+      if (!allowedTags.has(tagName)) {
+        copySafeNodes(sourceElement, target);
+        return;
+      }
+
+      const outputTag = tagName === "FONT" ? "SPAN" : tagName.toLowerCase();
+      const safeElement = document.createElement(outputTag);
+      if (tagName === "FONT" || tagName === "SPAN") {
+        const color = sourceElement.getAttribute("color") || sourceElement.style.color || "";
+        safeElement.style.color = color;
+      }
+      target.appendChild(safeElement);
+      copySafeNodes(sourceElement, safeElement);
+    });
+  };
+
+  copySafeNodes(template.content, safeContainer);
+  return safeContainer.innerHTML;
+}
+
+function noteHtmlToText(rawHtml) {
+  const container = document.createElement("div");
+  container.innerHTML = sanitizeNoteHtml(rawHtml);
+  const blockTags = new Set(["BLOCKQUOTE", "DIV", "LI", "P", "PRE"]);
+  let text = "";
+
+  const appendText = (node) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      text += node.nodeValue || "";
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+    if (node.tagName === "BR") {
+      text += "\n";
+      return;
+    }
+
+    const isBlock = blockTags.has(node.tagName);
+    if (isBlock && text && !text.endsWith("\n")) text += "\n";
+    Array.from(node.childNodes).forEach(appendText);
+  };
+
+  Array.from(container.childNodes).forEach(appendText);
+  return text === "\n" ? "" : text;
+}
+
 function renderMarkdown(raw) {
   let text = String(raw || "").replace(/\r/g, "");
 
@@ -1648,7 +1717,7 @@ function viewExamHistory(id){
 function editNote(id){
   const node = find(currentMap, id); // ✅ FIX DATA SOURCE
   const nodeEl = document.querySelector(`.node[data-id="${id}"]`);
-  if (!nodeEl) return;
+  if (!node || !nodeEl) return;
 
   closeNoteEditors();
 
@@ -1657,14 +1726,25 @@ function editNote(id){
   editor.dataset.id = id;
 
   editor.innerHTML = `
-    <div class="note-editor-header"><span>${node.text}</span></div>
-    <div class="note-editor-hint">${APP_CONFIG.features.noteFormatting ? "Markdown supported: headings, **bold**, *italic*, `code`, lists, and [links](https://example.com)." : "Plain text notes only; markdown rendering is disabled in this build."}</div>
-    <textarea class="note-editor-textarea">${node.note || ""}</textarea>
+    <div class="note-editor-header"><span>${escapeHtml(node.text || "")}</span></div>
+    <div class="note-editor-hint">Select text and use the toolbar to format it.</div>
+    <div class="note-editor-toolbar" role="toolbar" aria-label="Note formatting">
+      <button class="note-format-bold" type="button" title="Bold selected text" aria-label="Bold selected text"><strong>B</strong></button>
+      <label class="note-format-color" title="Font color">
+        <span aria-hidden="true">A</span>
+        <input class="note-format-color-input" type="color" value="#1f2937" aria-label="Font color">
+      </label>
+    </div>
+    <div class="note-editor-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Node note" spellcheck="true"></div>
     <div class="note-editor-actions">
       <button class="cancel">Cancel</button>
       <button class="save">Save</button>
     </div>
   `;
+  const textarea = editor.querySelector(".note-editor-textarea");
+  textarea.innerHTML = typeof node.noteHtml === "string" && node.noteHtml
+    ? sanitizeNoteHtml(node.noteHtml)
+    : escapeHtml(node.note || "").replace(/\r\n?/g, "\n").replace(/\n/g, "<br>");
 
   const canvasEl = document.getElementById("canvas");
   canvasEl.appendChild(editor);
@@ -1706,14 +1786,52 @@ editor.classList.add(arrowClass);
 editor.style.left = left + "px";
 editor.style.top = top + "px";
 
-  const textarea = editor.querySelector("textarea");
+  let savedSelection = null;
+  const rememberSelection = () => {
+    const selection = window.getSelection();
+    if (selection?.rangeCount && selection.anchorNode && editor.contains(selection.anchorNode)) {
+      savedSelection = selection.getRangeAt(0).cloneRange();
+    }
+  };
+  const restoreSelection = () => {
+    if (!savedSelection || !editor.contains(savedSelection.commonAncestorContainer)) return;
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(savedSelection);
+  };
+
+  const boldButton = editor.querySelector(".note-format-bold");
+  boldButton.addEventListener("mousedown", (event) => {
+    rememberSelection();
+    event.preventDefault();
+  });
+  boldButton.onclick = () => {
+    restoreSelection();
+    document.execCommand("bold");
+    textarea.focus();
+    rememberSelection();
+  };
+
+  const colorInput = editor.querySelector(".note-format-color-input");
+  colorInput.addEventListener("pointerdown", rememberSelection);
+  colorInput.addEventListener("change", () => {
+    restoreSelection();
+    document.execCommand("foreColor", false, colorInput.value);
+    textarea.focus();
+    rememberSelection();
+  });
+  textarea.addEventListener("mouseup", rememberSelection);
+  textarea.addEventListener("keyup", rememberSelection);
+  textarea.addEventListener("input", rememberSelection);
+
   textarea.focus();
 
   editor.querySelector(".cancel").onclick = () => editor.remove();
 
   editor.querySelector(".save").onclick = () => {
     pushHistory();
-    node.note = textarea.value;
+    node.noteHtml = sanitizeNoteHtml(textarea.innerHTML);
+    node.note = noteHtmlToText(node.noteHtml);
     editor.remove();
     render();
   };
@@ -2589,9 +2707,11 @@ function openNoteViewer(id){
   viewer.className = "note-viewer";
 
   const noteText = node.note || "No note";
-  const noteHtml = APP_CONFIG.features.noteFormatting
-    ? renderMarkdown(noteText)
-    : escapeHtml(noteText).replace(/\n/g, "<br>");
+  const noteHtml = typeof node.noteHtml === "string" && node.noteHtml
+    ? sanitizeNoteHtml(node.noteHtml)
+    : APP_CONFIG.features.noteFormatting
+      ? renderMarkdown(noteText)
+      : escapeHtml(noteText).replace(/\n/g, "<br>");
   const safeTitle = escapeHtml(node.text || "");
 
   viewer.innerHTML = `
