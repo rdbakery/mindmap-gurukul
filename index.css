@@ -2557,10 +2557,16 @@ body.dark-mode .node.drop-after {
 /* ===== Floating Note Editor ===== */
 .note-editor {
   position: absolute;
-  width: min(520px, calc(100vw - 32px));
-  background: #ffffff;
-  border-radius: 10px;
-  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  border: 1px solid var(--note-container-border);
+  background: var(--note-container-bg);
+  border-radius: 14px;
+  padding: 16px;
   box-shadow: 0 12px 30px rgba(0,0,0,0.25);
   z-index: 9000;
   box-sizing: border-box;
@@ -2569,24 +2575,29 @@ body.dark-mode .node.drop-after {
 
 /* Header */
 .note-editor-header {
-  font-size: 14px;
-  font-weight: 600;
-  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 0;
   color: #1b1b1b;
 }
 
 /* Editable note content */
 .note-editor-textarea {
   width: 100%;
-  min-height: min(560px, max(180px, calc(100vh - 300px)));
-  max-height: min(560px, calc(100vh - 300px));
-  overflow-y: auto;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid #9fb5aa;
-  font-family: Segoe UI, sans-serif;
-  font-size: 14px;
-  line-height: 1.45;
+  height: min(560px, calc(100vh - 300px));
+  min-height: min(560px, max(180px, calc(100vh - 420px)));
+  max-height: calc(100vh - 300px);
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 15px 17px;
+  border: 1px solid var(--note-content-border);
+  border-radius: 10px;
+  background: var(--note-content-bg);
+  color: var(--note-content-color);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.7;
   box-sizing: border-box;
   white-space: pre-wrap;
 }
@@ -2595,7 +2606,7 @@ body.dark-mode .node.drop-after {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 8px;
+  margin-bottom: 0;
 }
 
 .note-editor-toolbar button {
@@ -2750,7 +2761,7 @@ body.dark-mode .node.drop-after {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 0;
 }
 
 .note-editor-actions button {
@@ -3352,7 +3363,7 @@ body.dark-mode .node.drop-after {
 .note-editor-hint {
   font-size: 12px;
   color: #6b7280;
-  margin-bottom: 10px;
+  margin-bottom: 0;
   line-height: 1.4;
 }
 .note-viewer-body h1,
@@ -3450,7 +3461,7 @@ body.dark-mode .node.drop-after {
 
 @media (max-width: 768px) {
   .note-editor {
-    width: min(90vw, 560px);
+    width: min(90vw, 720px);
     max-height: calc(100vh - 96px);
     overflow-y: auto;
     left: 5vw !important;
@@ -3458,7 +3469,7 @@ body.dark-mode .node.drop-after {
   }
 
   .note-editor-textarea {
-    min-height: min(520px, max(180px, calc(100vh - 300px)));
+    min-height: min(520px, max(180px, calc(100vh - 420px)));
   }
 
   .note-viewer {
@@ -4132,9 +4143,9 @@ body.dark-mode .note-viewer-header button:hover {
 }
 
 body.dark-mode .note-editor-textarea {
-  background: #303030;
-  color: #eaf9ef;
-  border-color: #4f6c5e;
+  background: var(--note-content-bg);
+  color: var(--note-content-color);
+  border-color: var(--note-content-border);
 }
 
 body.dark-mode .note-editor-toolbar button,
@@ -4194,14 +4205,14 @@ body.dark-mode .exam-section-btn:hover {
 }
 
 body.dark-mode .note-editor {
-  border-color: #484848;
-  background: #262626;
+  border-color: var(--note-container-border);
+  background: var(--note-container-bg);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
 }
 
 body.dark-mode .note-editor-textarea,
 body.dark-mode .note-editor-textarea:focus {
-  border-color: #565656;
+  border-color: var(--note-content-border);
 }
 
 body.dark-mode .note-editor-textarea:focus {
