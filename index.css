@@ -7074,6 +7074,13 @@ body.dark-mode .flashcard-face-icon {
   color: #c1f0d2;
 }
 
+body.dark-mode .flashcard-face-label.is-answer .flashcard-face-icon {
+  border: 1px solid #86efac;
+  background: #86efac;
+  color: #14532d;
+  font-weight: 800;
+}
+
 body.dark-mode .flashcard-answer {
   border-color: var(--note-content-border);
   background: var(--note-content-bg);
