@@ -1719,6 +1719,18 @@ function editNote(id){
   const nodeEl = document.querySelector(`.node[data-id="${id}"]`);
   if (!node || !nodeEl) return;
 
+  const noteColorPalette = [
+    ["#000000", "#434343", "#666666", "#808080", "#999999", "#b7b7b7", "#d9d9d9", "#ffffff"],
+    ["#f4cccc", "#ea9999", "#e06666", "#cc4125", "#e6b8af", "#dd7e6b", "#cc0000", "#660000"],
+    ["#fce5cd", "#f9cb9c", "#f6b26b", "#e69138", "#f4b183", "#ed7d31", "#b45f06", "#783f04"],
+    ["#fff2cc", "#ffe599", "#ffd966", "#f1c232", "#bf9000", "#d6b656", "#a68a00", "#7f6000"],
+    ["#d9ead3", "#b6d7a8", "#93c47d", "#6aa84f", "#38761d", "#274e13", "#a9d18e", "#548235"],
+    ["#d0e0e3", "#a2c4c9", "#76a5af", "#45818e", "#134f5c", "#0c343d", "#00b0f0", "#0070c0"],
+    ["#c9daf8", "#a4c2f4", "#6d9eeb", "#3c78d8", "#1155cc", "#1c4587", "#4472c4", "#203864"],
+    ["#d9d2e9", "#b4a7d6", "#8e7cc3", "#674ea7", "#351c75", "#20124d", "#7030a0", "#4b1f6f"],
+    ["#ead1dc", "#d5a6bd", "#c27ba0", "#a64d79", "#741b47", "#4c1130", "#ff6699", "#c0007f"]
+  ].flat();
+
   closeNoteEditors();
 
   const editor = document.createElement("div");
@@ -1730,10 +1742,24 @@ function editNote(id){
     <div class="note-editor-hint">Select text and use the toolbar to format it.</div>
     <div class="note-editor-toolbar" role="toolbar" aria-label="Note formatting">
       <button class="note-format-bold" type="button" title="Bold selected text" aria-label="Bold selected text"><strong>B</strong></button>
-      <label class="note-format-color" title="Font color">
-        <span aria-hidden="true">A</span>
-        <input class="note-format-color-input" type="color" value="#1f2937" aria-label="Font color">
-      </label>
+      <div class="note-format-color-control">
+        <button class="note-format-color-toggle" type="button" title="Font color" aria-label="Font color" aria-expanded="false">
+          <span aria-hidden="true">A</span>
+        </button>
+        <div class="note-format-popover" hidden>
+          <div class="note-format-palette" role="group" aria-label="Font color presets">
+            ${noteColorPalette.map(color => `<button class="note-format-swatch" type="button" data-color="${color}" style="--swatch-color:${color}" title="Apply ${color} text color" aria-label="Apply ${color} text color"></button>`).join("")}
+          </div>
+          <div class="note-format-recent" hidden>
+            <span>Recent colors</span>
+            <div class="note-format-recent-swatches"></div>
+          </div>
+          <label class="note-format-color-picker">
+            <span>Custom color</span>
+            <input class="note-format-color-input" type="color" value="#1f2937" aria-label="Choose custom font color">
+          </label>
+        </div>
+      </div>
     </div>
     <div class="note-editor-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Node note" spellcheck="true"></div>
     <div class="note-editor-actions">
@@ -1799,6 +1825,63 @@ editor.style.top = top + "px";
     selection.removeAllRanges();
     selection.addRange(savedSelection);
   };
+  const applyTextColor = (color) => {
+    restoreSelection();
+    document.execCommand("foreColor", false, color);
+    textarea.focus();
+    rememberSelection();
+  };
+
+  const colorToggle = editor.querySelector(".note-format-color-toggle");
+  const colorPopover = editor.querySelector(".note-format-popover");
+  const recentColorKey = "noteRecentFontColors";
+  let recentColors = [];
+  try {
+    const storedColors = JSON.parse(localStorage.getItem(recentColorKey) || "[]");
+    if (Array.isArray(storedColors)) {
+      recentColors = storedColors
+        .filter(color => typeof color === "string" && /^#[\da-f]{6}$/i.test(color))
+        .slice(0, 2);
+    }
+  } catch (error) {
+    console.warn("Unable to load recent note colors.", error);
+  }
+
+  const recentContainer = editor.querySelector(".note-format-recent");
+  const recentSwatchesContainer = editor.querySelector(".note-format-recent-swatches");
+  const updateRecentSwatches = () => {
+    recentContainer.hidden = recentColors.length === 0;
+    recentSwatchesContainer.innerHTML = recentColors.map((color, index) =>
+      `<button class="note-format-swatch" type="button" data-color="${color}" style="--swatch-color:${color}" title="Apply ${index === 0 ? "most recent" : "second most recent"} custom color ${color}" aria-label="Apply ${color} text color"></button>`
+    ).join("");
+    recentSwatchesContainer.querySelectorAll(".note-format-swatch").forEach((swatch) => {
+      swatch.addEventListener("mousedown", (event) => {
+        rememberSelection();
+        event.preventDefault();
+      });
+      swatch.onclick = () => {
+        applyTextColor(swatch.dataset.color);
+        colorPopover.hidden = true;
+        colorToggle.setAttribute("aria-expanded", "false");
+      };
+    });
+  };
+  updateRecentSwatches();
+
+  colorToggle.addEventListener("mousedown", (event) => {
+    rememberSelection();
+    event.preventDefault();
+  });
+  colorToggle.onclick = () => {
+    colorPopover.hidden = !colorPopover.hidden;
+    colorToggle.setAttribute("aria-expanded", String(!colorPopover.hidden));
+  };
+  editor.addEventListener("click", (event) => {
+    if (!colorPopover.contains(event.target) && !colorToggle.contains(event.target)) {
+      colorPopover.hidden = true;
+      colorToggle.setAttribute("aria-expanded", "false");
+    }
+  });
 
   const boldButton = editor.querySelector(".note-format-bold");
   boldButton.addEventListener("mousedown", (event) => {
@@ -1812,13 +1895,34 @@ editor.style.top = top + "px";
     rememberSelection();
   };
 
+  editor.querySelectorAll(".note-format-palette .note-format-swatch").forEach((swatch) => {
+    swatch.addEventListener("mousedown", (event) => {
+      rememberSelection();
+      event.preventDefault();
+    });
+    swatch.onclick = () => {
+      if (!swatch.dataset.color) return;
+      applyTextColor(swatch.dataset.color);
+      colorPopover.hidden = true;
+      colorToggle.setAttribute("aria-expanded", "false");
+    };
+  });
+
   const colorInput = editor.querySelector(".note-format-color-input");
   colorInput.addEventListener("pointerdown", rememberSelection);
   colorInput.addEventListener("change", () => {
-    restoreSelection();
-    document.execCommand("foreColor", false, colorInput.value);
-    textarea.focus();
-    rememberSelection();
+    const selectedColor = colorInput.value.toLowerCase();
+    recentColors = [selectedColor, ...recentColors.filter(color => color !== selectedColor)].slice(0, 2);
+    updateRecentSwatches();
+    try {
+      localStorage.setItem(recentColorKey, JSON.stringify(recentColors));
+    } catch (error) {
+      console.error("Unable to save recent note colors.", error);
+      showFlashMessage("Unable to save recent colors.");
+    }
+    applyTextColor(selectedColor);
+    colorPopover.hidden = true;
+    colorToggle.setAttribute("aria-expanded", "false");
   });
   textarea.addEventListener("mouseup", rememberSelection);
   textarea.addEventListener("keyup", rememberSelection);
