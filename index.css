@@ -2613,7 +2613,28 @@ body.dark-mode .node.drop-after {
   box-sizing: border-box;
 }
 
+.note-editor-toolbar select {
+  height: 32px;
+  padding: 4px 7px;
+  border: 1px solid #a3b5aa;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #26352c;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.note-editor-toolbar .note-format-font-family {
+  width: 126px;
+}
+
+.note-editor-toolbar .note-format-font-size {
+  width: 62px;
+}
+
 .note-editor-toolbar button:hover,
+.note-editor-toolbar select:hover,
 .note-format-color-toggle:hover {
   background: #eef4f1;
 }
@@ -4117,6 +4138,7 @@ body.dark-mode .note-editor-textarea {
 }
 
 body.dark-mode .note-editor-toolbar button,
+body.dark-mode .note-editor-toolbar select,
 body.dark-mode .note-format-color-picker {
   background: #383838;
   color: #eaf9ef;
@@ -4124,6 +4146,7 @@ body.dark-mode .note-format-color-picker {
 }
 
 body.dark-mode .note-editor-toolbar button:hover,
+body.dark-mode .note-editor-toolbar select:hover,
 body.dark-mode .note-format-color-toggle:hover {
   background: #414141;
 }

@@ -376,6 +376,29 @@ function sanitizeNoteHtml(rawHtml) {
     "OL", "P", "PRE", "S", "SPAN", "STRIKE", "STRONG", "U", "UL"
   ]);
   const blockedTags = new Set(["IFRAME", "OBJECT", "SCRIPT", "STYLE", "SVG"]);
+  const allowedFontFamilies = new Map([
+    ["arial", "Arial"],
+    ["courier new", "Courier New"],
+    ["georgia", "Georgia"],
+    ["segoe ui", "Segoe UI"],
+    ["times new roman", "Times New Roman"],
+    ["verdana", "Verdana"]
+  ]);
+  const allowedFontSizes = new Map([
+    ["1", "12px"],
+    ["2", "12px"],
+    ["3", "14px"],
+    ["4", "16px"],
+    ["5", "18px"],
+    ["6", "24px"],
+    ["7", "32px"],
+    ["12px", "12px"],
+    ["14px", "14px"],
+    ["16px", "16px"],
+    ["18px", "18px"],
+    ["24px", "24px"],
+    ["32px", "32px"]
+  ]);
 
   const copySafeNodes = (source, target) => {
     Array.from(source.childNodes).forEach((sourceNode) => {
@@ -399,6 +422,17 @@ function sanitizeNoteHtml(rawHtml) {
       if (tagName === "FONT" || tagName === "SPAN") {
         const color = sourceElement.getAttribute("color") || sourceElement.style.color || "";
         safeElement.style.color = color;
+        const fontFamily = (sourceElement.getAttribute("face") || sourceElement.style.fontFamily || "")
+          .replace(/["']/g, "")
+          .trim()
+          .toLowerCase();
+        if (allowedFontFamilies.has(fontFamily)) {
+          safeElement.style.fontFamily = allowedFontFamilies.get(fontFamily);
+        }
+        const fontSize = sourceElement.getAttribute("size") || sourceElement.style.fontSize || "";
+        if (allowedFontSizes.has(fontSize.toLowerCase())) {
+          safeElement.style.fontSize = allowedFontSizes.get(fontSize.toLowerCase());
+        }
       }
       target.appendChild(safeElement);
       copySafeNodes(sourceElement, safeElement);
@@ -1742,6 +1776,24 @@ function editNote(id){
     <div class="note-editor-hint">Select text and use the toolbar to format it.</div>
     <div class="note-editor-toolbar" role="toolbar" aria-label="Note formatting">
       <button class="note-format-bold" type="button" title="Bold selected text" aria-label="Bold selected text"><strong>B</strong></button>
+      <button class="note-format-italic" type="button" title="Italic selected text" aria-label="Italic selected text"><em>I</em></button>
+      <button class="note-format-underline" type="button" title="Underline selected text" aria-label="Underline selected text"><u>U</u></button>
+      <select class="note-format-font-family" aria-label="Font style" title="Font style">
+        <option value="Arial">Arial</option>
+        <option value="Segoe UI" selected>Segoe UI</option>
+        <option value="Georgia">Georgia</option>
+        <option value="Times New Roman">Times New Roman</option>
+        <option value="Verdana">Verdana</option>
+        <option value="Courier New">Courier New</option>
+      </select>
+      <select class="note-format-font-size" aria-label="Font size" title="Font size">
+        <option value="2">12</option>
+        <option value="3">14</option>
+        <option value="4" selected>16</option>
+        <option value="5">18</option>
+        <option value="6">24</option>
+        <option value="7">32</option>
+      </select>
       <div class="note-format-color-control">
         <button class="note-format-color-toggle" type="button" title="Font color" aria-label="Font color" aria-expanded="false">
           <span aria-hidden="true">A</span>
@@ -1888,12 +1940,35 @@ editor.style.top = top + "px";
     rememberSelection();
     event.preventDefault();
   });
-  boldButton.onclick = () => {
+  const applySelectionCommand = (command, value = null) => {
     restoreSelection();
-    document.execCommand("bold");
+    document.execCommand(command, false, value);
     textarea.focus();
     rememberSelection();
   };
+  boldButton.onclick = () => applySelectionCommand("bold");
+
+  [
+    [".note-format-italic", "italic"],
+    [".note-format-underline", "underline"]
+  ].forEach(([selector, command]) => {
+    const button = editor.querySelector(selector);
+    button.addEventListener("mousedown", (event) => {
+      rememberSelection();
+      event.preventDefault();
+    });
+    button.onclick = () => applySelectionCommand(command);
+  });
+
+  const fontFamilySelect = editor.querySelector(".note-format-font-family");
+  fontFamilySelect.addEventListener("pointerdown", rememberSelection);
+  fontFamilySelect.addEventListener("change", () =>
+    applySelectionCommand("fontName", fontFamilySelect.value));
+
+  const fontSizeSelect = editor.querySelector(".note-format-font-size");
+  fontSizeSelect.addEventListener("pointerdown", rememberSelection);
+  fontSizeSelect.addEventListener("change", () =>
+    applySelectionCommand("fontSize", fontSizeSelect.value));
 
   editor.querySelectorAll(".note-format-palette .note-format-swatch").forEach((swatch) => {
     swatch.addEventListener("mousedown", (event) => {
