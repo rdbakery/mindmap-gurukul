@@ -6821,8 +6821,15 @@ body.dark-mode .study-weak-area-row:hover span {
   min-height: 44px;
   padding: 0;
   border-radius: 50%;
-  color: #667b89;
+  color: #dc2626;
   font-size: 19px;
+}
+
+.flashcard-modal .flashcard-close:hover:not(:disabled),
+.flashcard-modal .flashcard-close:focus-visible {
+  border-color: #ef4444;
+  background: #fef2f2;
+  color: #b91c1c;
 }
 
 .flashcard-progress {
@@ -7069,6 +7076,17 @@ body.dark-mode .flashcard-controls > .flashcard-nav-button {
   color: #e4eaf0;
 }
 
+body.dark-mode .flashcard-modal .flashcard-close {
+  color: #f87171;
+}
+
+body.dark-mode .flashcard-modal .flashcard-close:hover:not(:disabled),
+body.dark-mode .flashcard-modal .flashcard-close:focus-visible {
+  border-color: #f87171;
+  background: #3b2528;
+  color: #fca5a5;
+}
+
 body.dark-mode .flashcard-modal header > button:hover:not(:disabled),
 body.dark-mode .flashcard-controls > .flashcard-nav-button:hover:not(:disabled) {
   border-color: #686868;
@@ -7235,5 +7253,258 @@ body.dark-mode .study-weak-area-row strong {
 @media (max-width: 380px) {
   .flashcard-controls > button span {
     display: none;
+  }
+}
+
+.flashcard-modal {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  padding: max(20px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  transform: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.flashcard-modal .flashcard-card {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.flashcard-modal .flashcard-question,
+.flashcard-modal .flashcard-answer {
+  overflow-wrap: anywhere;
+}
+
+#aiQuizOverlay {
+  z-index: 100000;
+  background: rgba(15, 23, 42, 0.48) !important;
+  overscroll-behavior: none;
+}
+
+#aiQuizModal.ai-quiz-wrapper {
+  position: fixed !important;
+  inset: 0 !important;
+  box-sizing: border-box !important;
+  width: 100vw !important;
+  min-width: 0 !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+  resize: none !important;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+}
+
+#aiQuizModal .note-editor-header {
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+  overflow: auto;
+}
+
+#aiQuizModal #quizNavGrid {
+  flex: 0 0 auto;
+  max-height: min(120px, 18dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+#aiQuizModal > div:nth-of-type(3) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+#aiQuizModal > .note-editor-actions {
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-height: 35dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+#aiQuizModal #quizActionButtons {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .flashcard-modal {
+    padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+
+  .flashcard-modal .flashcard-card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .flashcard-modal .flashcard-answer {
+    padding: 12px;
+    font-size: 14px;
+  }
+
+  #aiQuizModal .note-editor-header {
+    align-items: flex-start !important;
+    padding: max(12px, env(safe-area-inset-top)) 12px 12px !important;
+  }
+
+  #aiQuizModal .note-editor-header > div {
+    min-width: 0;
+  }
+
+  #aiQuizModal #aiQuizTitle {
+    overflow-wrap: anywhere;
+  }
+
+  #aiQuizModal #quizNavGrid {
+    padding: 10px 12px !important;
+  }
+
+  #aiQuizModal > div:nth-of-type(3) {
+    padding: 12px !important;
+  }
+
+  #aiQuizModal > .note-editor-actions {
+    align-items: stretch !important;
+    flex-direction: column;
+    padding: 12px !important;
+    max-height: 32dvh;
+  }
+
+  #aiQuizModal > .note-editor-actions > div {
+    flex-wrap: wrap;
+    justify-content: flex-start !important;
+  }
+
+  #aiQuizModal .note-editor-actions button {
+    min-height: 40px;
+  }
+}
+
+.note-viewer-backdrop {
+  position: fixed;
+  z-index: 100000;
+  inset: 0;
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.48);
+  overscroll-behavior: none;
+}
+
+.note-viewer-backdrop > .note-viewer {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  max-height: none;
+  gap: 12px;
+  overflow: hidden;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  border: 0;
+  border-radius: 0;
+  background: var(--note-container-bg);
+  box-shadow: none;
+  animation: none;
+}
+
+.note-viewer-backdrop > .note-viewer::before,
+.note-viewer-backdrop > .note-viewer::after {
+  display: none;
+}
+
+.note-viewer-backdrop .note-viewer-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+}
+
+.note-viewer-backdrop .note-viewer-header > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.note-viewer-backdrop .note-viewer-actions {
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 100%;
+}
+
+.note-viewer-backdrop .note-viewer-search {
+  max-width: min(52vw, 360px);
+}
+
+.note-viewer-backdrop .note-viewer-body {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+}
+
+html:has(.note-viewer-backdrop)::after {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .note-viewer-backdrop > .note-viewer {
+    gap: 10px;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+
+  .note-viewer-backdrop .note-viewer-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .note-viewer-backdrop .note-viewer-header > span {
+    width: 100%;
+  }
+
+  .note-viewer-backdrop .note-viewer-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .note-viewer-backdrop .note-viewer-search {
+    flex: 1 1 160px;
+    width: auto;
+    max-width: none;
+  }
+
+  .note-viewer-backdrop .note-viewer-body {
+    padding: 12px;
+    font-size: 14px;
   }
 }

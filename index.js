@@ -2234,7 +2234,15 @@ function startFlashcards(nodeId) {
     return;
   }
 
-  document.getElementById("flashcardOverlay")?.remove();
+  const existingOverlay = document.getElementById("flashcardOverlay");
+  if (existingOverlay) {
+    if (existingOverlay.closeFlashcards) {
+      existingOverlay.closeFlashcards();
+    } else {
+      document.body.style.overflow = existingOverlay.dataset.previousBodyOverflow || "";
+      existingOverlay.remove();
+    }
+  }
   document.getElementById("flashcardModal")?.remove();
   let cardIndex = 0;
   let revealed = false;
@@ -2271,13 +2279,17 @@ function startFlashcards(nodeId) {
     </footer>
   `;
   modal.querySelector("#flashcardTitle").textContent = root.text || "Mind map";
+  overlay.dataset.previousBodyOverflow = document.body.style.overflow;
+  document.body.style.overflow = "hidden";
   document.body.append(overlay, modal);
 
   const close = () => {
     document.removeEventListener("keydown", onKeyDown);
+    document.body.style.overflow = overlay.dataset.previousBodyOverflow || "";
     overlay.remove();
     modal.remove();
   };
+  overlay.closeFlashcards = close;
   const cardElement = modal.querySelector(".flashcard-card");
   const renderCard = () => {
     const card = cards[cardIndex];
@@ -2885,11 +2897,15 @@ function openNoteViewer(id){
 
   closeNoteViewers();
 
-  const canvasRect = canvas.getBoundingClientRect();
-  const rect = nodeEl.getBoundingClientRect();
+  const overlay = document.createElement("div");
+  overlay.className = "note-viewer-backdrop";
 
   const viewer = document.createElement("div");
   viewer.className = "note-viewer";
+  viewer.setAttribute("role", "dialog");
+  viewer.setAttribute("aria-modal", "true");
+  viewer.setAttribute("aria-label", node.text || "Note");
+  viewer.tabIndex = -1;
 
   const noteText = node.note || "No note";
   const noteHtml = typeof node.noteHtml === "string" && node.noteHtml
@@ -2923,7 +2939,10 @@ function openNoteViewer(id){
     <div class="note-viewer-body">${searchQuery ? highlightRenderedHtml(noteHtml, searchQuery) : noteHtml}</div>
   `;
 
-  canvas.appendChild(viewer);
+  overlay.appendChild(viewer);
+  overlay.dataset.previousBodyOverflow = document.body.style.overflow;
+  document.body.style.overflow = "hidden";
+  document.body.appendChild(overlay);
 
   const searchInput = viewer.querySelector(".note-viewer-search-input");
   const searchStatus = viewer.querySelector(".note-viewer-search-status");
@@ -2981,38 +3000,13 @@ function openNoteViewer(id){
   viewer.querySelector(".note-viewer-search-next").onclick = () =>
     selectNoteSearchMatch(noteSearchIndex + 1);
 
-  /* ✅ CORRECT POSITION */
-// ✅ include scroll offset (IMPORTANT)
-let left = rect.right - canvasRect.left + canvas.scrollLeft + 12;
-let top = rect.top - canvasRect.top + canvas.scrollTop;
-
-  let arrowClass = "arrow-left";
-
-  // smart flip based on the rendered note-viewer width
-  const viewerWidth = viewer.offsetWidth;
-  if (left + viewerWidth > canvas.scrollWidth){
-    left = rect.left - canvasRect.left + canvas.scrollLeft - viewerWidth - 12;
-    arrowClass = "arrow-right";
-  }
-
-  if (left < 10) {
-    left = 10;
-    arrowClass = "arrow-left";
-  }
-
-  const boxHeight = viewer.offsetHeight;
-  if (top + boxHeight > canvas.scrollHeight) {
-    top = canvas.scrollHeight - boxHeight - 10;
-  }
-
-  if (top < 10) {
-    top = 10;
-  }
-
-  viewer.classList.add(arrowClass);
-
-  viewer.style.left = left + "px";
-  viewer.style.top = top + "px";
+  viewer.querySelector(".close").focus();
+  overlay.onclick = (event) => {
+    if (event.target === overlay) closeNoteViewers();
+  };
+  viewer.onkeydown = (event) => {
+    if (event.key === "Escape") closeNoteViewers();
+  };
 
   viewer.querySelector(".copy").onclick = async (e) => {
     const btn = e.currentTarget;
@@ -3069,14 +3063,15 @@ let top = rect.top - canvasRect.top + canvas.scrollTop;
     }, 1800);
   };
 
-  viewer.querySelector(".close").onclick = () => {
-    viewer.remove();
-  };
+  viewer.querySelector(".close").onclick = closeNoteViewers;
 }
 
 
 function closeNoteViewers(){
-  document.querySelectorAll(".note-viewer").forEach(e => e.remove());
+  document.querySelectorAll(".note-viewer-backdrop").forEach(overlay => {
+    document.body.style.overflow = overlay.dataset.previousBodyOverflow || "";
+    overlay.remove();
+  });
 }
 
 
@@ -5453,7 +5448,10 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   const existing = document.getElementById('aiQuizModal');
   const existingOverlay = document.getElementById('aiQuizOverlay');
   if (existing) existing.remove();
-  if (existingOverlay) existingOverlay.remove();
+  if (existingOverlay) {
+    document.body.style.overflow = existingOverlay.dataset.previousBodyOverflow || "";
+    existingOverlay.remove();
+  }
 
   // Shuffle for retakes
   if (isRetake) {
@@ -5490,14 +5488,15 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
 
   const overlay = document.createElement('div');
   overlay.id = 'aiQuizOverlay';
-  overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99998;";
+  overlay.dataset.previousBodyOverflow = document.body.style.overflow;
   document.body.appendChild(overlay);
+  document.body.style.overflow = "hidden";
 
   const modal = document.createElement('div');
   modal.id = 'aiQuizModal';
   modal.className = "note-editor ai-quiz-wrapper"; 
   modal.setAttribute("data-lang", defaultLang);
-  modal.style.cssText = "position:fixed;width:70vw;max-width:90vw;min-width:320px;height:70vh;min-height:360px;max-height:90vh;z-index:99999;display:flex;flex-direction:column;padding:0;box-sizing:border-box;cursor:default;overflow:hidden;resize:both;";
+  modal.style.cssText = "position:fixed;inset:0;width:100vw;max-width:none;min-width:0;height:100vh;height:100dvh;min-height:0;max-height:none;z-index:100001;display:flex;flex-direction:column;padding:0;box-sizing:border-box;cursor:default;overflow:hidden;resize:none;";
 
   let currentQuestionIndex = 0;
   let isSubmitted = false;
@@ -5612,117 +5611,6 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
       const current = modal.getAttribute("data-lang");
       modal.setAttribute("data-lang", current === "en" ? "hi" : "en");
     };
-  }
-
-  const nodeEl = nodeId ? document.querySelector(`.node[data-id="${nodeId}"]`) : null;
-  if (nodeEl) {
-    const rect = nodeEl.getBoundingClientRect();
-    const modalRect = modal.getBoundingClientRect();
-    let left = rect.right + 12;
-    let top = rect.top;
-    let arrowClass = "arrow-left";
-
-    const boxWidth = modalRect.width || 550;
-    const boxHeight = modalRect.height || 450;
-
-    if (left + boxWidth > window.innerWidth) {
-      left = rect.left - boxWidth - 12;
-      arrowClass = "arrow-right";
-    }
-    if (left < 10) {
-      left = 10;
-      arrowClass = "arrow-left";
-    }
-
-    if (top + boxHeight > window.innerHeight) {
-      top = Math.max(10, window.innerHeight - boxHeight - 10);
-    }
-    if (top < 10) {
-      top = 10;
-    }
-
-    if (left + boxWidth > window.innerWidth || top + boxHeight > window.innerHeight) {
-      modal.style.top = "50%";
-      modal.style.left = "50%";
-      modal.style.transform = "translate(-50%, -50%)";
-      modal.style.maxHeight = "85vh";
-    } else {
-      modal.classList.add(arrowClass);
-      modal.style.left = left + "px";
-      modal.style.top = top + "px";
-      modal.style.maxHeight = `calc(100vh - 20px)`;
-    }
-  } else {
-    modal.style.top = "50%";
-    modal.style.left = "50%";
-    modal.style.transform = "translate(-50%, -50%)";
-    modal.style.maxHeight = "85vh";
-  }
-
-  // Make modal draggable by header (mouse + touch)
-  try {
-    const headerEl = modal.querySelector('.note-editor-header');
-    if (headerEl) {
-      headerEl.style.cursor = 'move';
-
-      let isDragging = false;
-      let offsetX = 0, offsetY = 0;
-
-      const onMouseMove = (e) => {
-        if (!isDragging) return;
-        e.preventDefault();
-        const clientX = e.clientX || (e.touches && e.touches[0] && e.touches[0].clientX);
-        const clientY = e.clientY || (e.touches && e.touches[0] && e.touches[0].clientY);
-        if (!clientX || !clientY) return;
-        let left = clientX - offsetX;
-        let top = clientY - offsetY;
-
-        // clamp to viewport
-        const pad = 8;
-        const w = Math.max(200, modal.offsetWidth || 300);
-        const h = Math.max(160, modal.offsetHeight || 200);
-        left = Math.max(pad, Math.min(left, window.innerWidth - w - pad));
-        top = Math.max(pad, Math.min(top, window.innerHeight - h - pad));
-
-        modal.style.left = left + 'px';
-        modal.style.top = top + 'px';
-        modal.style.transform = '';
-        modal.classList.remove('arrow-left','arrow-right');
-      };
-
-      const onMouseUp = () => {
-        if (!isDragging) return;
-        isDragging = false;
-        document.body.style.userSelect = '';
-        document.removeEventListener('mousemove', onMouseMove);
-        document.removeEventListener('mouseup', onMouseUp);
-        document.removeEventListener('touchmove', onMouseMove);
-        document.removeEventListener('touchend', onMouseUp);
-      };
-
-      headerEl.addEventListener('mousedown', (e) => {
-        isDragging = true;
-        const rect = modal.getBoundingClientRect();
-        offsetX = e.clientX - rect.left;
-        offsetY = e.clientY - rect.top;
-        document.body.style.userSelect = 'none';
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseUp);
-      });
-
-      headerEl.addEventListener('touchstart', (e) => {
-        isDragging = true;
-        const t = e.touches[0];
-        const rect = modal.getBoundingClientRect();
-        offsetX = t.clientX - rect.left;
-        offsetY = t.clientY - rect.top;
-        document.body.style.userSelect = 'none';
-        document.addEventListener('touchmove', onMouseMove, { passive: false });
-        document.addEventListener('touchend', onMouseUp);
-      });
-    }
-  } catch (err) {
-    console.error('Draggable modal init failed', err);
   }
 
   const persistQuizMode = async () => {
@@ -5943,6 +5831,17 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   let timeLeft = timerSeconds;
   let timerInterval = null;
   let isTimeUp = false;
+  const closeQuizModal = () => {
+    if (timerInterval) clearInterval(timerInterval);
+    document.removeEventListener("keydown", handleQuizEscape);
+    document.body.style.overflow = overlay.dataset.previousBodyOverflow || "";
+    modal.remove();
+    overlay.remove();
+  };
+  const handleQuizEscape = event => {
+    if (event.key === "Escape") closeQuizModal();
+  };
+  document.addEventListener("keydown", handleQuizEscape);
   
   if (timeLeft > 0) {
     timerInterval = setInterval(() => {
@@ -5966,16 +5865,12 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
     const node = find(currentMap, nodeId);
     const quiz = findNodeQuiz(node, nodeQuizId);
     if (!quiz) return;
-    if (timerInterval) clearInterval(timerInterval);
-    modal.remove();
-    overlay.remove();
+    closeQuizModal();
     editNodeQuiz(nodeId, nodeQuizId, clone(quiz));
   });
 
   document.getElementById('closeAiQuizBtn').onclick = () => {
-    if (timerInterval) clearInterval(timerInterval);
-    modal.remove();
-    overlay.remove();
+    closeQuizModal();
   };
 
   if (savedQuizId || nodeId) {
@@ -5986,18 +5881,14 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
         if (!confirm("Are you sure you want to delete this saved quiz?")) return;
         if (savedQuizId) {
           await deleteQuizDB(savedQuizId);
-          if (timerInterval) clearInterval(timerInterval);
-          modal.remove();
-          overlay.remove();
+          closeQuizModal();
           showFlashMessage("🗑️ Quiz deleted successfully!");
         } else if (nodeId) {
           pushHistory();
           const node = find(currentMap, nodeId);
           deleteNodeQuiz(node, nodeQuizId);
           await saveMap(activeId, currentMap.text, currentMap);
-          if (timerInterval) clearInterval(timerInterval);
-          modal.remove();
-          overlay.remove();
+          closeQuizModal();
           render();
           showFlashMessage("🗑️ Quiz removed from node.");
         }
@@ -6077,16 +5968,14 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
           if (!confirm("Are you sure you want to delete this saved quiz?")) return;
           if (savedQuizId) {
             await deleteQuizDB(savedQuizId);
-            modal.remove();
-            overlay.remove();
+            closeQuizModal();
             showFlashMessage("🗑️ Quiz deleted successfully!");
           } else if (nodeId) {
             pushHistory();
             const node = find(currentMap, nodeId);
             deleteNodeQuiz(node, nodeQuizId);
             await saveMap(activeId, currentMap.text, currentMap);
-            modal.remove();
-            overlay.remove();
+            closeQuizModal();
             render();
             showFlashMessage("🗑️ Quiz removed from node.");
           }
@@ -6095,13 +5984,11 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
     }
 
     document.getElementById('closeAiQuizBtn').onclick = () => {
-      modal.remove();
-      overlay.remove();
+      closeQuizModal();
     };
     document.getElementById('retakeAiQuizBtn').onclick = async () => {
       const currentLang = modal.getAttribute("data-lang") || 'en';
-      modal.remove();
-      overlay.remove();
+      closeQuizModal();
       let title = null;
       let retakeQuizData = quizData;
       if (savedQuizId) {
