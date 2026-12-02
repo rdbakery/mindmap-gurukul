@@ -30,6 +30,7 @@
   --note-code-color: #313a42;
   --note-pre-bg: #f1f3f5;
   --note-pre-color: #313a42;
+  --note-default-font-color: #000000;
   --note-link-color: #3d7a3d;
 }
 
@@ -2757,6 +2758,7 @@ body.dark-mode .node.drop-after {
 }
 
 .note-editor-toolbar .note-format-default-color span:first-child {
+  color: var(--note-default-font-color);
   font-size: 16px;
   font-weight: 700;
   text-decoration: underline;
@@ -4030,6 +4032,7 @@ body.dark-mode {
   --note-code-color: #eeeeee;
   --note-pre-bg: #3a3a3a;
   --note-pre-color: #eeeeee;
+  --note-default-font-color: #ffffff;
   --note-link-color: #69c7f5;
   background: linear-gradient(180deg, #0f1720 0%, #111c24 100%);
   color: var(--text);
@@ -4254,8 +4257,16 @@ body.dark-mode .note-editor-toolbar .note-format-default-color {
   color: #eaf9ef;
 }
 
+body.dark-mode .note-editor-toolbar .note-format-default-color span:first-child {
+  color: var(--note-default-font-color);
+}
+
 body.dark-mode .note-editor-toolbar .note-format-default-color:hover {
   background: #414141;
+}
+
+.note-default-font-color {
+  color: var(--note-default-font-color) !important;
 }
 
 body.dark-mode .note-format-recent {

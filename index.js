@@ -448,6 +448,9 @@ function sanitizeNoteHtml(rawHtml) {
       if (tagName === "FONT" || tagName === "SPAN") {
         const color = sourceElement.getAttribute("color") || sourceElement.style.color || "";
         safeElement.style.color = color;
+        if (sourceElement.classList.contains("note-default-font-color")) {
+          safeElement.classList.add("note-default-font-color");
+        }
         const fontFamily = (sourceElement.getAttribute("face") || sourceElement.style.fontFamily || "")
           .replace(/["']/g, "")
           .trim()
@@ -1778,6 +1781,8 @@ function editNote(id, onReturnToViewer = null){
   const node = find(currentMap, id); // ✅ FIX DATA SOURCE
   if (!node) return;
 
+  const getDefaultNoteFontColor = () =>
+    document.body.classList.contains("dark-mode") ? "#ffffff" : "#000000";
   const noteColorPalette = [
     ["#000000", "#434343", "#666666", "#808080", "#999999", "#b7b7b7", "#d9d9d9", "#ffffff"],
     ["#f4cccc", "#e6b8af", "#ea9999", "#dd7e6b", "#e06666", "#cc4125", "#cc0000", "#660000"],
@@ -1842,7 +1847,7 @@ function editNote(id, onReturnToViewer = null){
           </button>
           <label class="note-format-color-picker">
             <span>Custom color</span>
-            <input class="note-format-color-input" type="color" value="#1f2937" aria-label="Choose custom font color">
+            <input class="note-format-color-input" type="color" value="${getDefaultNoteFontColor()}" aria-label="Choose custom font color">
           </label>
         </div>
       </div>
@@ -1945,7 +1950,23 @@ function editNote(id, onReturnToViewer = null){
     event.preventDefault();
   });
   defaultColorButton.onclick = () => {
-    applyTextColor(getComputedStyle(textarea).color);
+    restoreSelection();
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || !textarea.contains(selection.anchorNode)) return;
+
+    const range = selection.getRangeAt(0);
+    if (range.collapsed) return;
+
+    const defaultColorSpan = document.createElement("span");
+    defaultColorSpan.className = "note-default-font-color";
+    defaultColorSpan.appendChild(range.extractContents());
+    range.insertNode(defaultColorSpan);
+    const defaultColorRange = document.createRange();
+    defaultColorRange.selectNodeContents(defaultColorSpan);
+    selection.removeAllRanges();
+    selection.addRange(defaultColorRange);
+    textarea.focus();
+    rememberSelection();
     colorPopover.hidden = true;
     colorToggle.setAttribute("aria-expanded", "false");
   };
