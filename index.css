@@ -7692,7 +7692,7 @@ html:has(.note-viewer-backdrop)::after {
   white-space: pre;
   tab-size: 4;
   -moz-tab-size: 4;
-  overscroll-behavior: contain;
+  overscroll-behavior-x: contain;
 }
 
 .note-code-block {
