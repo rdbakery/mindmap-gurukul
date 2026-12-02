@@ -367,12 +367,30 @@ function escapeHtml(text) {
     .replace(/'/g, "&#39;");
 }
 
+function normalizeNoteLinkHref(value) {
+  let href = String(value || "").trim();
+  if (!href || /[\u0000-\u001f\u007f]/.test(href)) return "";
+  if (/^www\./i.test(href)) href = `https://${href}`;
+  if (/^(https?:|mailto:|tel:)/i.test(href)) {
+    try {
+      const url = new URL(href);
+      if (!["http:", "https:", "mailto:", "tel:"].includes(url.protocol)) return "";
+      if ((url.protocol === "http:" || url.protocol === "https:") && !url.hostname) return "";
+      return url.href;
+    } catch {
+      return "";
+    }
+  }
+  if (/^(\/|\.\/|\.\.\/|#)/.test(href) && !/^\/\//.test(href)) return href;
+  return "";
+}
+
 function sanitizeNoteHtml(rawHtml) {
   const template = document.createElement("template");
   template.innerHTML = String(rawHtml || "");
   const safeContainer = document.createElement("div");
   const allowedTags = new Set([
-    "B", "BLOCKQUOTE", "BR", "CODE", "DIV", "EM", "FONT", "I", "LI",
+    "A", "B", "BLOCKQUOTE", "BR", "CODE", "DIV", "EM", "FONT", "I", "LI",
     "OL", "P", "PRE", "S", "SPAN", "STRIKE", "STRONG", "U", "UL"
   ]);
   const blockedTags = new Set(["IFRAME", "OBJECT", "SCRIPT", "STYLE", "SVG"]);
@@ -419,6 +437,14 @@ function sanitizeNoteHtml(rawHtml) {
 
       const outputTag = tagName === "FONT" ? "SPAN" : tagName.toLowerCase();
       const safeElement = document.createElement(outputTag);
+      if (tagName === "A") {
+        const href = normalizeNoteLinkHref(sourceElement.getAttribute("href"));
+        if (href) {
+          safeElement.setAttribute("href", href);
+          safeElement.setAttribute("target", "_blank");
+          safeElement.setAttribute("rel", "noopener noreferrer");
+        }
+      }
       if (tagName === "FONT" || tagName === "SPAN") {
         const color = sourceElement.getAttribute("color") || sourceElement.style.color || "";
         safeElement.style.color = color;
@@ -1780,6 +1806,8 @@ function editNote(id, onReturnToViewer = null){
       <button class="note-format-bold" type="button" title="Bold selected text" aria-label="Bold selected text"><strong>B</strong></button>
       <button class="note-format-italic" type="button" title="Italic selected text" aria-label="Italic selected text"><em>I</em></button>
       <button class="note-format-underline" type="button" title="Underline selected text" aria-label="Underline selected text"><u>U</u></button>
+      <button class="note-format-link" type="button" title="Add hyperlink to selected text" aria-label="Add hyperlink to selected text">🔗</button>
+      <button class="note-format-code" type="button" title="Format selected text as a code block" aria-label="Format selected text as a code block"><code>{ }</code></button>
       <select class="note-format-font-family" aria-label="Font style" title="Font style">
         <option value="Arial">Arial</option>
         <option value="Segoe UI" selected>Segoe UI</option>
@@ -1919,6 +1947,12 @@ function editNote(id, onReturnToViewer = null){
     rememberSelection();
     event.preventDefault();
   });
+  [".note-format-link", ".note-format-code"].forEach((selector) => {
+    editor.querySelector(selector).addEventListener("mousedown", (event) => {
+      rememberSelection();
+      event.preventDefault();
+    });
+  });
   const applySelectionCommand = (command, value = null) => {
     restoreSelection();
     document.execCommand(command, false, value);
@@ -1926,6 +1960,46 @@ function editNote(id, onReturnToViewer = null){
     rememberSelection();
   };
   boldButton.onclick = () => applySelectionCommand("bold");
+  editor.querySelector(".note-format-link").onclick = () => {
+    const selectedText = savedSelection?.toString() || "";
+    const inputHref = window.prompt("Enter the link URL", "https://");
+    if (inputHref === null) return;
+    const href = normalizeNoteLinkHref(inputHref);
+    if (!href) {
+      showFlashMessage("Enter a valid http, https, mailto, or tel link.");
+      return;
+    }
+
+    restoreSelection();
+    if (selectedText.trim()) {
+      document.execCommand("createLink", false, href);
+    } else {
+      const linkText = window.prompt("Enter the text to display", href);
+      if (linkText === null || !linkText.trim()) return;
+      document.execCommand("insertHTML", false,
+        `<a href="${escapeHtml(href)}">${escapeHtml(linkText.trim())}</a>`);
+    }
+    textarea.focus();
+    rememberSelection();
+  };
+  editor.querySelector(".note-format-code").onclick = () => {
+    restoreSelection();
+    const selection = window.getSelection();
+    const selectedText = selection?.rangeCount && textarea.contains(selection.anchorNode)
+      ? selection.toString()
+      : "";
+    document.execCommand("insertHTML", false,
+      `<pre><code>${escapeHtml(selectedText || "Paste code here")}</code></pre><p><br></p>`);
+    textarea.focus();
+    const insertedCode = textarea.querySelector("pre:last-of-type code");
+    if (!selectedText && insertedCode && selection) {
+      const range = document.createRange();
+      range.selectNodeContents(insertedCode);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    rememberSelection();
+  };
 
   [
     [".note-format-italic", "italic"],

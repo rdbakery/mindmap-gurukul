@@ -28,8 +28,8 @@
   --note-quote-color: #3d454d;
   --note-code-bg: #f0f1f2;
   --note-code-color: #313a42;
-  --note-pre-bg: #25282b;
-  --note-pre-color: #f8fafc;
+  --note-pre-bg: #f1f3f5;
+  --note-pre-color: #313a42;
   --note-link-color: #3d7a3d;
 }
 
@@ -2756,6 +2756,28 @@ body.dark-mode .node.drop-after {
   outline: none;
 }
 
+.note-editor-textarea pre {
+  overflow-x: auto;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--note-pre-bg);
+  color: var(--note-pre-color);
+  white-space: pre;
+}
+
+.note-editor-textarea pre code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  white-space: inherit;
+}
+
+.note-editor-textarea a {
+  color: var(--note-link-color);
+  text-decoration: underline;
+}
+
 /* Actions */
 .note-editor-actions {
   display: flex;
@@ -3978,8 +4000,8 @@ body.dark-mode {
   --note-quote-color: #dedede;
   --note-code-bg: #414141;
   --note-code-color: #eeeeee;
-  --note-pre-bg: #222222;
-  --note-pre-color: #dedede;
+  --note-pre-bg: #3a3a3a;
+  --note-pre-color: #eeeeee;
   --note-link-color: #69c7f5;
   background: linear-gradient(180deg, #0f1720 0%, #111c24 100%);
   color: var(--text);
@@ -7651,4 +7673,41 @@ html:has(.note-viewer-backdrop)::after {
   .study-dashboard-fullscreen .study-dashboard-content {
     padding: 2px 0 4px;
   }
+}
+
+.note-editor-textarea pre,
+.note-viewer-body pre,
+.flashcard-answer pre {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  overflow: auto;
+  padding: 14px 16px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 10px;
+  background: var(--note-pre-bg);
+  color: var(--note-pre-color);
+  direction: ltr;
+  text-align: left;
+  white-space: pre;
+  tab-size: 4;
+  -moz-tab-size: 4;
+  overscroll-behavior: contain;
+}
+
+.note-editor-textarea pre > code,
+.note-viewer-body pre > code,
+.flashcard-answer pre > code {
+  display: block;
+  min-width: max-content;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  color: inherit !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.92em;
+  line-height: 1.65;
+  text-align: left !important;
+  white-space: inherit;
 }
