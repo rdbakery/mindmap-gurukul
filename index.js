@@ -1748,7 +1748,7 @@ function viewExamHistory(id){
   popup.style.top = top + "px";
 }
 
-function editNote(id){
+function editNote(id, onReturnToViewer = null){
   const node = find(currentMap, id); // ✅ FIX DATA SOURCE
   if (!node) return;
 
@@ -1836,7 +1836,9 @@ function editNote(id){
     editor.remove();
   };
   const handleEditorEscape = (event) => {
-    if (event.key === "Escape") closeEditor();
+    if (event.key !== "Escape") return;
+    closeEditor();
+    onReturnToViewer?.();
   };
   editor.closeNoteEditor = closeEditor;
   document.addEventListener("keydown", handleEditorEscape);
@@ -1982,14 +1984,18 @@ function editNote(id){
 
   textarea.focus();
 
-  editor.querySelector(".cancel").onclick = closeEditor;
+  editor.querySelector(".cancel").onclick = () => {
+    closeEditor();
+    onReturnToViewer?.();
+  };
 
-  editor.querySelector(".save").onclick = () => {
+  editor.querySelector(".save").onclick = async () => {
     pushHistory();
     node.noteHtml = sanitizeNoteHtml(textarea.innerHTML);
     node.note = noteHtmlToText(node.noteHtml);
     closeEditor();
-    render();
+    await render();
+    onReturnToViewer?.();
   };
 }
 
@@ -2990,7 +2996,7 @@ function openNoteViewer(id){
 
   viewer.querySelector(".edit-note").onclick = () => {
     closeNoteViewers();
-    editNote(id);
+    editNote(id, () => openNoteViewer(id));
   };
 
   viewer.querySelector(".close").focus();
