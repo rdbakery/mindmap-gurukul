@@ -6014,7 +6014,12 @@ function studyStreak(attempts) {
 }
 
 function closeProgressDashboard() {
-  document.getElementById("studyDashboardOverlay")?.remove();
+  const overlay = document.getElementById("studyDashboardOverlay");
+  if (overlay) {
+    document.removeEventListener("keydown", overlay.closeDashboardOnEscape);
+    document.body.style.overflow = overlay.dataset.previousBodyOverflow || "";
+    overlay.remove();
+  }
   document.getElementById("studyDashboardModal")?.remove();
 }
 
@@ -6154,13 +6159,21 @@ async function openProgressDashboard(filterState = {}, options = {}) {
   if (!existingOverlay) {
     overlay.id = "studyDashboardOverlay";
     overlay.className = "study-dashboard-overlay";
+    overlay.dataset.previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    overlay.closeDashboardOnEscape = event => {
+      if (event.key === "Escape" && !document.getElementById("studyReviewModal")) {
+        closeProgressDashboard();
+      }
+    };
+    document.addEventListener("keydown", overlay.closeDashboardOnEscape);
     document.body.appendChild(overlay);
   }
 
   const modal = existingModal || document.createElement("div");
   if (!existingModal) {
     modal.id = "studyDashboardModal";
-    modal.className = `study-dashboard-modal${options.skipAnimation ? " no-animation" : ""}`;
+    modal.className = `study-dashboard-modal study-dashboard-fullscreen${options.skipAnimation ? " no-animation" : ""}`;
   }
   const dashboardContentMarkup = `
     <div class="study-stat-grid">
