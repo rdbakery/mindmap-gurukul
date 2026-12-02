@@ -2277,6 +2277,75 @@ function toggleQuizMode(){
   render();   // full redraw (nodes + connectors)
 }
 
+function addCodeBlockCopyButtons(container) {
+  container.querySelectorAll("pre").forEach(pre => {
+    if (pre.parentElement.classList.contains("note-code-block")) return;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "note-code-block";
+    pre.parentNode.insertBefore(wrapper, pre);
+    wrapper.appendChild(pre);
+
+    const button = document.createElement("button");
+    button.className = "note-code-copy";
+    button.type = "button";
+    button.textContent = "Copy";
+    button.title = "Copy code";
+    button.setAttribute("aria-label", "Copy code block");
+    button.onclick = async event => {
+      event.stopPropagation();
+      const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+      let copied = false;
+
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(code);
+          copied = true;
+        }
+      } catch {
+        // Fall back for local files and browsers that deny clipboard permissions.
+      }
+
+      if (!copied) {
+        const temporaryInput = document.createElement("textarea");
+        temporaryInput.value = code;
+        temporaryInput.setAttribute("readonly", "");
+        temporaryInput.setAttribute("aria-hidden", "true");
+        temporaryInput.style.position = "fixed";
+        temporaryInput.style.left = "-9999px";
+        temporaryInput.style.top = "0";
+        try {
+          document.body.appendChild(temporaryInput);
+          temporaryInput.select();
+          copied = document.execCommand("copy");
+        } catch (error) {
+          console.error("Unable to copy code block", error);
+        } finally {
+          temporaryInput.remove();
+        }
+      }
+
+      if (!copied) {
+        console.error("Unable to copy code block", new Error("Clipboard copy command was rejected."));
+        showFlashMessage("Unable to copy code.");
+        return;
+      }
+
+      button.textContent = "Copied";
+      button.classList.add("is-copied");
+      button.setAttribute("aria-label", "Code copied");
+      showFlashMessage("Code copied.");
+      setTimeout(() => {
+        if (!button.isConnected) return;
+        button.textContent = "Copy";
+        button.classList.remove("is-copied");
+        button.setAttribute("aria-label", "Copy code block");
+      }, 1600);
+    };
+    wrapper.insertBefore(button, pre);
+  });
+}
+
 function startFlashcards(nodeId) {
   const root = find(currentMap, nodeId);
   if (!root) return;
@@ -2332,10 +2401,10 @@ function startFlashcards(nodeId) {
       <div class="flashcard-progress-meta"><span class="flashcard-count" aria-live="polite"></span><span class="flashcard-progress-percent"></span></div>
       <div class="flashcard-progress-track" role="progressbar" aria-label="Flashcard progress" aria-valuemin="0" aria-valuemax="${cards.length}" aria-valuenow="1"><span></span></div>
     </div>
-    <button type="button" class="flashcard-card" aria-expanded="false">
+    <div class="flashcard-card" role="button" tabindex="0" aria-expanded="false">
       <span class="flashcard-face-label"><span class="flashcard-face-icon" aria-hidden="true">?</span><span>Question</span></span><strong class="flashcard-question"></strong>
-      <span class="flashcard-answer" hidden></span><span class="flashcard-hint">Tap or press Space to reveal the note</span>
-    </button>
+      <div class="flashcard-answer" hidden></div><span class="flashcard-hint">Tap or press Space to reveal the note</span>
+    </div>
     <footer class="flashcard-footer">
       <nav class="flashcard-controls" aria-label="Flashcard controls">
         <button type="button" class="flashcard-nav-button" data-flashcard-prev aria-label="Previous card">← <span>Previous</span></button>
@@ -2366,6 +2435,7 @@ function startFlashcards(nodeId) {
     questionElement.textContent = card.question;
     questionElement.hidden = revealed;
     answerElement.innerHTML = card.answerHtml;
+    addCodeBlockCopyButtons(answerElement);
     answerElement.hidden = !revealed;
     const faceLabel = modal.querySelector(".flashcard-face-label");
     faceLabel.querySelector("span:last-child").textContent = revealed ? "Answer" : "Question";
@@ -2400,7 +2470,15 @@ function startFlashcards(nodeId) {
     }
   };
   modal.querySelector("[data-flashcard-close]").onclick = close;
-  cardElement.onclick = flip;
+  cardElement.onclick = event => {
+    if (!event.target.closest(".note-code-copy")) flip();
+  };
+  cardElement.onkeydown = event => {
+    if (event.target === cardElement && event.key === "Enter") {
+      event.preventDefault();
+      flip();
+    }
+  };
   modal.querySelector("[data-flashcard-prev]").onclick = () => {
     if (cardIndex > 0) cardIndex--;
     revealed = false;
@@ -3015,6 +3093,7 @@ function openNoteViewer(id){
   const searchInput = viewer.querySelector(".note-viewer-search-input");
   const searchStatus = viewer.querySelector(".note-viewer-search-status");
   const noteBody = viewer.querySelector(".note-viewer-body");
+  addCodeBlockCopyButtons(noteBody);
   let noteSearchMatches = [];
   let noteSearchIndex = -1;
 
@@ -3038,6 +3117,7 @@ function openNoteViewer(id){
     noteBody.innerHTML = query.length >= 3
       ? highlightRenderedHtml(noteHtml, query)
       : noteHtml;
+    addCodeBlockCopyButtons(noteBody);
     noteSearchMatches = Array.from(noteBody.querySelectorAll(".search-match"));
     noteSearchIndex = noteSearchMatches.length ? 0 : -1;
     if (noteSearchIndex >= 0) {
