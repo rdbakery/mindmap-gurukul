@@ -2740,6 +2740,34 @@ body.dark-mode .node.drop-after {
   white-space: nowrap;
 }
 
+.note-editor-toolbar .note-format-default-color {
+  display: flex;
+  width: 100%;
+  height: auto;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 0;
+  border-top: 1px solid #d1d5db;
+  border-radius: 0;
+  background: transparent;
+  color: #374151;
+  font-size: 12px;
+}
+
+.note-editor-toolbar .note-format-default-color span:first-child {
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: #3478c8;
+  text-decoration-thickness: 2px;
+}
+
+.note-editor-toolbar .note-format-default-color:hover {
+  background: #eef4f1;
+}
+
 .note-format-color-input {
   width: 34px;
   height: 30px;
@@ -4195,7 +4223,39 @@ body.dark-mode .note-format-popover {
 }
 
 body.dark-mode .note-format-color-picker {
+  background: transparent;
   border-top-color: #565656;
+  color: #dce5e8;
+}
+
+body.dark-mode .note-format-color-input {
+  color-scheme: dark;
+  border-color: #737d83;
+  background: #252525;
+}
+
+body.dark-mode .note-format-color-input::-webkit-color-swatch-wrapper {
+  padding: 3px;
+}
+
+body.dark-mode .note-format-color-input::-webkit-color-swatch {
+  border: 1px solid rgba(226, 232, 240, 0.3);
+  border-radius: 3px;
+}
+
+body.dark-mode .note-format-color-input::-moz-color-swatch {
+  border: 1px solid rgba(226, 232, 240, 0.3);
+  border-radius: 3px;
+}
+
+body.dark-mode .note-editor-toolbar .note-format-default-color {
+  border-top-color: #565656;
+  background: transparent;
+  color: #eaf9ef;
+}
+
+body.dark-mode .note-editor-toolbar .note-format-default-color:hover {
+  background: #414141;
 }
 
 body.dark-mode .note-format-recent {
@@ -7741,6 +7801,19 @@ body.dark-mode .note-code-copy {
 
 body.dark-mode .note-code-copy:hover {
   background: rgba(15, 23, 42, 0.96);
+}
+
+body.dark-mode .note-viewer-body .search-match {
+  background-color: #5a4310;
+  color: #fff3c4;
+  box-shadow: 0 0 0 1px rgba(255, 213, 106, 0.2);
+}
+
+body.dark-mode .note-viewer-body .search-match-active {
+  background-color: #773b12;
+  color: #fff7e8;
+  outline: 2px solid rgba(255, 184, 77, 0.7);
+  box-shadow: 0 0 0 3px rgba(255, 184, 77, 0.14);
 }
 
 .note-editor-textarea pre > code,

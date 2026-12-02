@@ -1836,6 +1836,10 @@ function editNote(id, onReturnToViewer = null){
             <span>Recent colors</span>
             <div class="note-format-recent-swatches"></div>
           </div>
+          <button class="note-format-default-color" type="button" title="Reset selected text to the default font color">
+            <span aria-hidden="true">A</span>
+            <span>Default font color</span>
+          </button>
           <label class="note-format-color-picker">
             <span>Custom color</span>
             <input class="note-format-color-input" type="color" value="#1f2937" aria-label="Choose custom font color">
@@ -1934,6 +1938,16 @@ function editNote(id, onReturnToViewer = null){
   colorToggle.onclick = () => {
     colorPopover.hidden = !colorPopover.hidden;
     colorToggle.setAttribute("aria-expanded", String(!colorPopover.hidden));
+  };
+  const defaultColorButton = editor.querySelector(".note-format-default-color");
+  defaultColorButton.addEventListener("mousedown", (event) => {
+    rememberSelection();
+    event.preventDefault();
+  });
+  defaultColorButton.onclick = () => {
+    applyTextColor(getComputedStyle(textarea).color);
+    colorPopover.hidden = true;
+    colorToggle.setAttribute("aria-expanded", "false");
   };
   editor.addEventListener("click", (event) => {
     if (!colorPopover.contains(event.target) && !colorToggle.contains(event.target)) {
