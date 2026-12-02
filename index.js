@@ -2904,6 +2904,9 @@ function openNoteViewer(id){
     <div class="note-viewer-header">
       <span>${safeTitle}</span>
       <div class="note-viewer-actions">
+        <button class="edit-note note-viewer-icon-button note-viewer-action-button" type="button" title="Edit note" aria-label="Edit note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>
+        </button>
         <button class="note-search-toggle note-viewer-icon-button note-viewer-action-button" type="button" title="Search this note" aria-label="Search this note">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m15.5 15.5 4.2 4.2"></path></svg>
         </button>
@@ -2984,6 +2987,11 @@ function openNoteViewer(id){
     selectNoteSearchMatch(noteSearchIndex - 1);
   viewer.querySelector(".note-viewer-search-next").onclick = () =>
     selectNoteSearchMatch(noteSearchIndex + 1);
+
+  viewer.querySelector(".edit-note").onclick = () => {
+    closeNoteViewers();
+    editNote(id);
+  };
 
   viewer.querySelector(".close").focus();
   overlay.onclick = (event) => {
