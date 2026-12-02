@@ -1750,8 +1750,7 @@ function viewExamHistory(id){
 
 function editNote(id){
   const node = find(currentMap, id); // ✅ FIX DATA SOURCE
-  const nodeEl = document.querySelector(`.node[data-id="${id}"]`);
-  if (!node || !nodeEl) return;
+  if (!node) return;
 
   const noteColorPalette = [
     ["#000000", "#434343", "#666666", "#808080", "#999999", "#b7b7b7", "#d9d9d9", "#ffffff"],
@@ -1768,8 +1767,11 @@ function editNote(id){
   closeNoteEditors();
 
   const editor = document.createElement("div");
-  editor.className = "note-editor";
+  editor.className = "note-editor note-editor-fullscreen";
   editor.dataset.id = id;
+  editor.setAttribute("role", "dialog");
+  editor.setAttribute("aria-modal", "true");
+  editor.setAttribute("aria-label", `Edit note: ${node.text || "Untitled node"}`);
 
   editor.innerHTML = `
     <div class="note-editor-header"><span>${escapeHtml(node.text || "")}</span></div>
@@ -1824,45 +1826,20 @@ function editNote(id){
     ? sanitizeNoteHtml(node.noteHtml)
     : escapeHtml(node.note || "").replace(/\r\n?/g, "\n").replace(/\n/g, "<br>");
 
-  const canvasEl = document.getElementById("canvas");
-  canvasEl.appendChild(editor);
+  editor.dataset.previousBodyOverflow = document.body.style.overflow;
+  document.body.style.overflow = "hidden";
+  document.body.appendChild(editor);
 
-  // ✅ 🔥 USE DOM POSITION (CORRECT WAY)
-const rect = nodeEl.getBoundingClientRect();
-const canvasRect = canvasEl.getBoundingClientRect();
-
-let left = rect.right - canvasRect.left + canvasEl.scrollLeft + 10;
-let top = rect.top - canvasRect.top + canvasEl.scrollTop;
-
-const boxWidth = editor.offsetWidth;
-const boxHeight = editor.offsetHeight;
-let arrowClass = "arrow-left";
-
-// 👉 RIGHT overflow → move left side
-if (left + boxWidth > canvasEl.scrollWidth) {
-  left = rect.left - canvasRect.left + canvasEl.scrollLeft - boxWidth - 10;
-  arrowClass = "arrow-right";
-}
-
-// 👉 LEFT overflow → clamp
-if (left < 10) {
-  left = 10;
-  arrowClass = "arrow-left"; // Fallback to point back at the node
-}
-
-// 👉 BOTTOM overflow → move up
-if (top + boxHeight > canvasEl.scrollHeight) {
-  top = canvasEl.scrollHeight - boxHeight - 10;
-}
-
-// 👉 TOP overflow → clamp
-if (top < 10) {
-  top = 10;
-}
-
-editor.classList.add(arrowClass);
-editor.style.left = left + "px";
-editor.style.top = top + "px";
+  const closeEditor = () => {
+    document.removeEventListener("keydown", handleEditorEscape);
+    document.body.style.overflow = editor.dataset.previousBodyOverflow || "";
+    editor.remove();
+  };
+  const handleEditorEscape = (event) => {
+    if (event.key === "Escape") closeEditor();
+  };
+  editor.closeNoteEditor = closeEditor;
+  document.addEventListener("keydown", handleEditorEscape);
 
   let savedSelection = null;
   const rememberSelection = () => {
@@ -2005,19 +1982,27 @@ editor.style.top = top + "px";
 
   textarea.focus();
 
-  editor.querySelector(".cancel").onclick = () => editor.remove();
+  editor.querySelector(".cancel").onclick = closeEditor;
 
   editor.querySelector(".save").onclick = () => {
     pushHistory();
     node.noteHtml = sanitizeNoteHtml(textarea.innerHTML);
     node.note = noteHtmlToText(node.noteHtml);
-    editor.remove();
+    closeEditor();
     render();
   };
 }
 
+
 function closeNoteEditors(){
-  document.querySelectorAll(".note-editor").forEach(e => e.remove());
+  document.querySelectorAll(".note-editor-fullscreen").forEach(editor => {
+    if (editor.closeNoteEditor) {
+      editor.closeNoteEditor();
+    } else {
+      document.body.style.overflow = editor.dataset.previousBodyOverflow || "";
+      editor.remove();
+    }
+  });
 }
 
 
