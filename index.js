@@ -390,8 +390,9 @@ function sanitizeNoteHtml(rawHtml) {
   template.innerHTML = String(rawHtml || "");
   const safeContainer = document.createElement("div");
   const allowedTags = new Set([
-    "A", "B", "BLOCKQUOTE", "BR", "CODE", "DIV", "EM", "FONT", "I", "LI",
-    "OL", "P", "PRE", "S", "SPAN", "STRIKE", "STRONG", "U", "UL"
+    "A", "B", "BLOCKQUOTE", "BR", "CAPTION", "CODE", "COL", "COLGROUP", "DIV",
+    "EM", "FONT", "I", "IMG", "LI", "OL", "P", "PRE", "S", "SPAN", "STRIKE",
+    "STRONG", "TABLE", "TBODY", "TD", "TFOOT", "TH", "THEAD", "TR", "U", "UL"
   ]);
   const blockedTags = new Set(["IFRAME", "OBJECT", "SCRIPT", "STYLE", "SVG"]);
   const allowedFontFamilies = new Map([
@@ -445,6 +446,65 @@ function sanitizeNoteHtml(rawHtml) {
           safeElement.setAttribute("rel", "noopener noreferrer");
         }
       }
+      if (tagName === "IMG") {
+        const src = sourceElement.getAttribute("src") || "";
+        if (!/^data:image\/(?:png|jpeg|gif|webp);base64,[a-z\d+/]+=*$/i.test(src) || src.length > 7_000_000) {
+          return;
+        }
+        safeElement.setAttribute("src", src);
+        safeElement.setAttribute("alt", (sourceElement.getAttribute("alt") || "").slice(0, 500));
+        safeElement.setAttribute("loading", "lazy");
+        const width = sourceElement.style.width;
+        if (/^(?:[1-9]\d?|100)%$/.test(width) || /^(?:[1-9]\d{0,3})px$/.test(width)) {
+          safeElement.style.width = width;
+        }
+      }
+      if (tagName === "TABLE") {
+        const width = sourceElement.style.width;
+        const height = sourceElement.style.height;
+        if (/^(?:[1-9]\d?|100)%$/.test(width) || /^(?:[1-9]\d{0,3})px$/.test(width)) {
+          safeElement.style.width = width;
+        }
+        if (/^(?:[4-9]\d|[1-9]\d{2,3})px$/.test(height)) {
+          safeElement.style.height = height;
+        }
+        if (sourceElement.style.tableLayout === "fixed") safeElement.style.tableLayout = "fixed";
+      }
+      if (tagName === "TD" || tagName === "TH") {
+        ["colspan", "rowspan"].forEach((attribute) => {
+          const value = Number.parseInt(sourceElement.getAttribute(attribute) || "", 10);
+          if (Number.isInteger(value) && value >= 1 && value <= 100) {
+            safeElement.setAttribute(attribute, String(value));
+          }
+        });
+        if (tagName === "TH" && ["row", "col", "rowgroup", "colgroup"].includes(sourceElement.getAttribute("scope"))) {
+          safeElement.setAttribute("scope", sourceElement.getAttribute("scope"));
+        }
+      }
+      const sourceStyle = sourceElement.style;
+      const textAlign = sourceStyle.textAlign.toLowerCase();
+      if (["left", "center", "right", "justify", "start", "end"].includes(textAlign)) {
+        safeElement.style.textAlign = textAlign;
+      }
+      if (["B", "DIV", "EM", "I", "LI", "P", "SPAN", "STRONG", "TD", "TH"].includes(tagName)) {
+        const color = sourceStyle.color;
+        if (color && CSS.supports("color", color)) safeElement.style.color = color;
+        if (["normal", "bold", "100", "200", "300", "400", "500", "600", "700", "800", "900"].includes(sourceStyle.fontWeight)) {
+          safeElement.style.fontWeight = sourceStyle.fontWeight;
+        }
+        if (["normal", "italic", "oblique"].includes(sourceStyle.fontStyle)) {
+          safeElement.style.fontStyle = sourceStyle.fontStyle;
+        }
+        if (["underline", "line-through", "overline", "none"].includes(sourceStyle.textDecorationLine)) {
+          safeElement.style.textDecorationLine = sourceStyle.textDecorationLine;
+        }
+      }
+      if ((tagName === "TD" || tagName === "TH") && sourceStyle.backgroundColor && CSS.supports("color", sourceStyle.backgroundColor)) {
+        safeElement.style.backgroundColor = sourceStyle.backgroundColor;
+      }
+      if (tagName === "DIV" && sourceElement.classList.contains("note-table-wrap")) {
+        safeElement.classList.add("note-table-wrap");
+      }
       if (tagName === "FONT" || tagName === "SPAN") {
         const color = sourceElement.getAttribute("color") || sourceElement.style.color || "";
         safeElement.style.color = color;
@@ -475,7 +535,7 @@ function sanitizeNoteHtml(rawHtml) {
 function noteHtmlToText(rawHtml) {
   const container = document.createElement("div");
   container.innerHTML = sanitizeNoteHtml(rawHtml);
-  const blockTags = new Set(["BLOCKQUOTE", "DIV", "LI", "P", "PRE"]);
+  const blockTags = new Set(["BLOCKQUOTE", "DIV", "LI", "P", "PRE", "TABLE", "TR"]);
   let text = "";
 
   const appendText = (node) => {
@@ -489,10 +549,15 @@ function noteHtmlToText(rawHtml) {
       text += "\n";
       return;
     }
+    if (node.tagName === "IMG") {
+      text += node.getAttribute("alt") || "[Image]";
+      return;
+    }
 
     const isBlock = blockTags.has(node.tagName);
     if (isBlock && text && !text.endsWith("\n")) text += "\n";
     Array.from(node.childNodes).forEach(appendText);
+    if (node.tagName === "TD" || node.tagName === "TH") text += "\t";
   };
 
   Array.from(container.childNodes).forEach(appendText);
@@ -1806,13 +1871,29 @@ function editNote(id, onReturnToViewer = null){
 
   editor.innerHTML = `
     <div class="note-editor-header"><span>${escapeHtml(node.text || "")}</span></div>
-    <div class="note-editor-hint">Select text and use the toolbar to format it.</div>
+    <div class="note-editor-hint">Select text to format it, or select an image or table cell to adjust it.</div>
     <div class="note-editor-toolbar" role="toolbar" aria-label="Note formatting">
       <button class="note-format-bold" type="button" title="Bold selected text" aria-label="Bold selected text"><strong>B</strong></button>
       <button class="note-format-italic" type="button" title="Italic selected text" aria-label="Italic selected text"><em>I</em></button>
       <button class="note-format-underline" type="button" title="Underline selected text" aria-label="Underline selected text"><u>U</u></button>
       <button class="note-format-link" type="button" title="Add hyperlink to selected text" aria-label="Add hyperlink to selected text">🔗</button>
       <button class="note-format-code" type="button" title="Format selected text as a code block" aria-label="Format selected text as a code block"><code>{ }</code></button>
+      <button class="note-format-unordered-list" type="button" title="Bulleted list" aria-label="Bulleted list">
+        <span class="note-list-icon note-bulleted-list-icon" aria-hidden="true">
+          <span class="note-list-icon-row"><span class="note-list-marker">•</span><span class="note-list-line"></span></span>
+          <span class="note-list-icon-row"><span class="note-list-marker">•</span><span class="note-list-line"></span></span>
+          <span class="note-list-icon-row"><span class="note-list-marker">•</span><span class="note-list-line"></span></span>
+        </span>
+      </button>
+      <button class="note-format-ordered-list" type="button" title="Numbered list" aria-label="Numbered list">
+        <span class="note-list-icon note-numbered-list-icon" aria-hidden="true">
+          <span class="note-list-icon-row"><span class="note-list-marker">1</span><span class="note-list-line"></span></span>
+          <span class="note-list-icon-row"><span class="note-list-marker">2</span><span class="note-list-line"></span></span>
+          <span class="note-list-icon-row"><span class="note-list-marker">3</span><span class="note-list-line"></span></span>
+        </span>
+      </button>
+      <button class="note-format-table" type="button" title="Insert table" aria-label="Insert table">▦ Table</button>
+      <button class="note-format-image" type="button" title="Insert image" aria-label="Insert image">▧ Image</button>
       <select class="note-format-font-family" aria-label="Font style" title="Font style">
         <option value="Arial">Arial</option>
         <option value="Segoe UI" selected>Segoe UI</option>
@@ -1852,7 +1933,22 @@ function editNote(id, onReturnToViewer = null){
         </div>
       </div>
     </div>
-    <div class="note-editor-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Node note" spellcheck="true"></div>
+    <input class="note-format-image-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+    <div class="note-editor-content">
+      <div class="note-editor-context-tools" role="toolbar" aria-label="Selected image or table controls" hidden>
+        <div class="note-editor-image-tools" hidden></div>
+        <div class="note-editor-table-tools" hidden>
+          <button class="note-format-table-add-row-before" type="button" title="Add row above" aria-label="Add row above">↑ Row</button>
+          <button class="note-format-table-add-row-after" type="button" title="Add row below" aria-label="Add row below">↓ Row</button>
+          <button class="note-format-table-add-column-before" type="button" title="Add column before" aria-label="Add column before">← Column</button>
+          <button class="note-format-table-add-column-after" type="button" title="Add column after" aria-label="Add column after">→ Column</button>
+          <button class="note-format-table-remove-row" type="button" title="Remove current row" aria-label="Remove current row">− Row</button>
+          <button class="note-format-table-remove-column" type="button" title="Remove current column" aria-label="Remove current column">− Column</button>
+        </div>
+      </div>
+      <div class="note-editor-resize-handle" role="button" tabindex="-1" aria-label="Resize selected image or table" hidden></div>
+      <div class="note-editor-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Node note" spellcheck="true"></div>
+    </div>
     <div class="note-editor-actions">
       <button class="cancel">Cancel</button>
       <button class="save">Save</button>
@@ -1994,6 +2090,294 @@ function editNote(id, onReturnToViewer = null){
     textarea.focus();
     rememberSelection();
   };
+  const insertEditorHtml = (html) => {
+    restoreSelection();
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || !textarea.contains(selection.anchorNode)) {
+      textarea.focus();
+      return false;
+    }
+
+    const template = document.createElement("template");
+    template.innerHTML = sanitizeNoteHtml(html);
+    const fragment = template.content;
+    if (!fragment.hasChildNodes()) return false;
+    const lastInsertedNode = fragment.lastChild;
+    const range = selection.getRangeAt(0);
+    range.deleteContents();
+    range.insertNode(fragment);
+    const nextRange = document.createRange();
+    nextRange.setStartAfter(lastInsertedNode);
+    nextRange.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(nextRange);
+    textarea.focus();
+    rememberSelection();
+    return true;
+  };
+  const readImageFile = (file) => new Promise((resolve, reject) => {
+    if (!/^image\/(?:png|jpeg|gif|webp)$/.test(file.type)) {
+      reject(new Error("Choose a PNG, JPEG, GIF, or WebP image."));
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      reject(new Error("Images must be 5 MB or smaller."));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== "string") {
+        reject(new Error("The selected image could not be read."));
+        return;
+      }
+      resolve({ dataUrl: reader.result, name: file.name });
+    };
+    reader.onerror = () => reject(reader.error || new Error("The selected image could not be read."));
+    reader.readAsDataURL(file);
+  });
+  let selectedNoteImage = null;
+  let selectedTableCell = null;
+  const contextTools = editor.querySelector(".note-editor-context-tools");
+  const imageTools = editor.querySelector(".note-editor-image-tools");
+  const tableTools = editor.querySelector(".note-editor-table-tools");
+  const content = editor.querySelector(".note-editor-content");
+  const resizeHandle = editor.querySelector(".note-editor-resize-handle");
+  const getResizeTarget = () => {
+    if (selectedNoteImage?.isConnected && textarea.contains(selectedNoteImage)) return selectedNoteImage;
+    if (selectedTableCell?.isConnected && textarea.contains(selectedTableCell)) {
+      return selectedTableCell.closest("table");
+    }
+    return null;
+  };
+  const positionResizeHandle = () => {
+    const target = getResizeTarget();
+    if (!target) {
+      resizeHandle.hidden = true;
+      return;
+    }
+    const targetRect = target.getBoundingClientRect();
+    const contentRect = content.getBoundingClientRect();
+    const textareaRect = textarea.getBoundingClientRect();
+    const tableWrap = target.tagName === "TABLE" ? target.closest(".note-table-wrap") : null;
+    const wrapRect = tableWrap?.getBoundingClientRect();
+    const visibleRight = wrapRect ? Math.min(textareaRect.right, wrapRect.right) : textareaRect.right;
+    const visibleLeft = wrapRect ? Math.max(textareaRect.left, wrapRect.left) : textareaRect.left;
+    const handleRight = wrapRect && targetRect.right > visibleRight
+      ? visibleRight
+      : targetRect.right;
+    const isVisible = targetRect.bottom >= textareaRect.top &&
+      targetRect.top <= textareaRect.bottom &&
+      handleRight >= visibleLeft &&
+      targetRect.left <= visibleRight;
+    resizeHandle.hidden = !isVisible;
+    if (isVisible) {
+      resizeHandle.style.left = `${handleRight - contentRect.left}px`;
+      resizeHandle.style.top = `${Math.min(targetRect.bottom, textareaRect.bottom) - contentRect.top}px`;
+    }
+  };
+  const updateContextTools = () => {
+    const hasImage = !!selectedNoteImage?.isConnected;
+    const hasTableCell = !!selectedTableCell?.isConnected && textarea.contains(selectedTableCell);
+    imageTools.hidden = !hasImage;
+    tableTools.hidden = !hasTableCell;
+    contextTools.hidden = !hasImage && !hasTableCell;
+    positionResizeHandle();
+  };
+  const insertImageFile = async (file) => {
+    try {
+      const { dataUrl, name } = await readImageFile(file);
+      if (!insertEditorHtml(`<img src="${dataUrl}" alt="${escapeHtml(name)}"><p><br></p>`)) {
+        showFlashMessage("Place the cursor in the note before inserting an image.");
+      } else {
+        const images = textarea.querySelectorAll("img");
+        selectedTableCell = null;
+        selectedNoteImage = images[images.length - 1] || null;
+        selectedNoteImage?.classList.add("note-image-selected");
+        updateContextTools();
+      }
+    } catch (error) {
+      console.error("Unable to insert note image.", error);
+      showFlashMessage(error.message || "Unable to insert image.");
+    }
+  };
+  textarea.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const image = target?.closest("img");
+    const tableCell = target?.closest("td, th");
+    if (tableCell && textarea.contains(tableCell)) {
+      selectedNoteImage?.classList.remove("note-image-selected");
+      selectedNoteImage = null;
+      selectedTableCell = tableCell;
+      updateContextTools();
+    }
+    if (image && textarea.contains(image)) {
+      selectedTableCell = null;
+      selectedNoteImage?.classList.remove("note-image-selected");
+      selectedNoteImage = image;
+      selectedNoteImage.classList.add("note-image-selected");
+      updateContextTools();
+    } else if (!tableCell) {
+      selectedNoteImage?.classList.remove("note-image-selected");
+      selectedNoteImage = null;
+      selectedTableCell = null;
+      updateContextTools();
+    }
+  });
+  textarea.addEventListener("scroll", positionResizeHandle, true);
+  window.addEventListener("resize", positionResizeHandle);
+  const getCurrentTableCell = () => {
+    const selection = window.getSelection();
+    const node = selection?.anchorNode;
+    const element = node instanceof Element ? node : node?.parentElement;
+    const cell = element?.closest("td, th");
+    return cell && textarea.contains(cell) ? cell : selectedTableCell;
+  };
+  const updateSelectedTableCell = () => {
+    const cell = getCurrentTableCell();
+    if (cell) selectedTableCell = cell;
+  };
+  const placeCaretInTableCell = (cell) => {
+    if (!cell) return;
+    selectedTableCell = cell;
+    selectedNoteImage?.classList.remove("note-image-selected");
+    selectedNoteImage = null;
+    const range = document.createRange();
+    range.selectNodeContents(cell);
+    range.collapse(true);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    updateContextTools();
+  };
+  const bindTableButton = (selector, action) => {
+    const button = editor.querySelector(selector);
+    button.addEventListener("mousedown", (event) => {
+      rememberSelection();
+      updateSelectedTableCell();
+      event.preventDefault();
+    });
+    button.onclick = () => {
+      updateSelectedTableCell();
+      const cell = getCurrentTableCell();
+      if (!cell) {
+        showFlashMessage("Place the cursor inside a table cell first.");
+        return;
+      }
+      action(cell);
+      textarea.focus();
+      rememberSelection();
+    };
+  };
+  const insertTableRow = (cell, before) => {
+    const row = cell.parentElement;
+    const table = row?.closest("table");
+    if (!row || !table) return;
+    const columnCount = Math.max(1, row.cells.length);
+    const newRow = table.insertRow(row.rowIndex + (before ? 0 : 1));
+    for (let index = 0; index < columnCount; index++) {
+      const sourceCell = row.cells[index];
+      const newCell = document.createElement(sourceCell?.tagName === "TH" ? "th" : "td");
+      newRow.appendChild(newCell);
+      newCell.innerHTML = "&nbsp;";
+    }
+    placeCaretInTableCell(newRow.cells[Math.min(cell.cellIndex, newRow.cells.length - 1)]);
+  };
+  bindTableButton(".note-format-table-add-row-before", (cell) => insertTableRow(cell, true));
+  bindTableButton(".note-format-table-add-row-after", (cell) => insertTableRow(cell, false));
+  bindTableButton(".note-format-table-remove-row", (cell) => {
+    const row = cell.parentElement;
+    const table = row?.closest("table");
+    if (!row || !table) return;
+    if (table.rows.length <= 1) {
+      showFlashMessage("A table must have at least one row.");
+      return;
+    }
+    const rowIndex = row.rowIndex;
+    const columnIndex = cell.cellIndex;
+    row.remove();
+    const nextRow = table.rows[Math.min(rowIndex, table.rows.length - 1)];
+    placeCaretInTableCell(nextRow?.cells[Math.min(columnIndex, (nextRow?.cells.length || 1) - 1)]);
+  });
+  const insertTableColumn = (cell, before) => {
+    const table = cell.closest("table");
+    if (!table) return;
+    let insertedCell = null;
+    const columnIndex = cell.cellIndex + (before ? 0 : 1);
+    Array.from(table.rows).forEach((row) => {
+      const referenceCell = row.cells[Math.min(cell.cellIndex, row.cells.length - 1)];
+      const newCell = document.createElement(
+        row.parentElement?.tagName === "THEAD" || referenceCell?.tagName === "TH" ? "th" : "td"
+      );
+      newCell.innerHTML = "&nbsp;";
+      const insertBeforeCell = row.cells[columnIndex];
+      if (insertBeforeCell) insertBeforeCell.before(newCell);
+      else row.appendChild(newCell);
+      if (row === cell.parentElement) insertedCell = newCell;
+    });
+    placeCaretInTableCell(insertedCell);
+  };
+  bindTableButton(".note-format-table-add-column-before", (cell) => insertTableColumn(cell, true));
+  bindTableButton(".note-format-table-add-column-after", (cell) => insertTableColumn(cell, false));
+  bindTableButton(".note-format-table-remove-column", (cell) => {
+    const table = cell.closest("table");
+    if (!table) return;
+    const columnCount = Math.max(...Array.from(table.rows, row => row.cells.length));
+    if (columnCount <= 1) {
+      showFlashMessage("A table must have at least one column.");
+      return;
+    }
+    const columnIndex = cell.cellIndex;
+    let nextCell = null;
+    Array.from(table.rows).forEach((row) => {
+      const targetCell = row.cells[columnIndex];
+      if (!targetCell) return;
+      const fallbackCell = row.cells[columnIndex + 1] || row.cells[columnIndex - 1];
+      if (row === cell.parentElement) nextCell = fallbackCell;
+      targetCell.remove();
+    });
+    placeCaretInTableCell(nextCell);
+  });
+  resizeHandle.addEventListener("pointerdown", (event) => {
+    const target = getResizeTarget();
+    if (!target) return;
+    event.preventDefault();
+    resizeHandle.setPointerCapture(event.pointerId);
+    const isImage = target.tagName === "IMG";
+    const startRect = target.getBoundingClientRect();
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const startWidth = startRect.width;
+    const startHeight = startRect.height;
+    const aspectRatio = startWidth / Math.max(1, startHeight);
+    const resize = (moveEvent) => {
+      if (isImage) {
+        const widthDelta = Math.max(
+          moveEvent.clientX - startX,
+          (moveEvent.clientY - startY) * aspectRatio
+        );
+        const width = Math.max(40, Math.min(9999, startWidth + widthDelta));
+        target.style.width = `${Math.round(width)}px`;
+        target.style.height = "auto";
+      } else {
+        const width = Math.max(120, Math.min(9999, startWidth + moveEvent.clientX - startX));
+        const height = Math.max(40, Math.min(9999, startHeight + moveEvent.clientY - startY));
+        target.style.width = `${Math.round(width)}px`;
+        target.style.height = `${Math.round(height)}px`;
+        target.style.tableLayout = "fixed";
+      }
+      positionResizeHandle();
+    };
+    const stopResize = () => {
+      resizeHandle.removeEventListener("pointermove", resize);
+      resizeHandle.removeEventListener("pointerup", stopResize);
+      resizeHandle.removeEventListener("pointercancel", stopResize);
+      textarea.focus();
+      rememberSelection();
+    };
+    resizeHandle.addEventListener("pointermove", resize);
+    resizeHandle.addEventListener("pointerup", stopResize);
+    resizeHandle.addEventListener("pointercancel", stopResize);
+  });
   boldButton.onclick = () => applySelectionCommand("bold");
   editor.querySelector(".note-format-link").onclick = () => {
     const selectedText = savedSelection?.toString() || "";
@@ -2035,6 +2419,81 @@ function editNote(id, onReturnToViewer = null){
     }
     rememberSelection();
   };
+  [".note-format-unordered-list", ".note-format-ordered-list"].forEach((selector) => {
+    const button = editor.querySelector(selector);
+    button.addEventListener("mousedown", (event) => {
+      rememberSelection();
+      event.preventDefault();
+    });
+  });
+  editor.querySelector(".note-format-unordered-list").onclick = () =>
+    applySelectionCommand("insertUnorderedList");
+  editor.querySelector(".note-format-ordered-list").onclick = () =>
+    applySelectionCommand("insertOrderedList");
+  [".note-format-table", ".note-format-image"].forEach((selector) => {
+    editor.querySelector(selector).addEventListener("mousedown", (event) => {
+      rememberSelection();
+      event.preventDefault();
+    });
+  });
+  editor.querySelector(".note-format-table").onclick = () => {
+    const rowInput = window.prompt("Number of table rows (1-20)", "3");
+    if (rowInput === null) return;
+    const rowCount = Number(rowInput);
+    if (!Number.isInteger(rowCount) || rowCount < 1 || rowCount > 20) {
+      showFlashMessage("Enter a row count between 1 and 20.");
+      return;
+    }
+    const columnInput = window.prompt("Number of table columns (1-20)", "3");
+    if (columnInput === null) return;
+    const columnCount = Number(columnInput);
+    if (!Number.isInteger(columnCount) || columnCount < 1 || columnCount > 20) {
+      showFlashMessage("Enter a column count between 1 and 20.");
+      return;
+    }
+
+    const rows = Array.from({ length: rowCount }, (_, rowIndex) => {
+      const cellTag = rowIndex === 0 ? "th" : "td";
+      const cells = Array.from({ length: columnCount }, (_, columnIndex) =>
+        `<${cellTag}>${rowIndex === 0 ? `Header ${columnIndex + 1}` : "&nbsp;"}</${cellTag}>`
+      ).join("");
+      return `<tr>${cells}</tr>`;
+    }).join("");
+    insertEditorHtml(`<div class="note-table-wrap"><table><tbody>${rows}</tbody></table></div><p><br></p>`);
+  };
+  const imageInput = editor.querySelector(".note-format-image-input");
+  editor.querySelector(".note-format-image").onclick = () => imageInput.click();
+  imageInput.onchange = async () => {
+    const [file] = imageInput.files || [];
+    imageInput.value = "";
+    if (file) await insertImageFile(file);
+  };
+  textarea.addEventListener("paste", (event) => {
+    const clipboard = event.clipboardData;
+    if (!clipboard) return;
+    const clipboardFiles = Array.from(clipboard.files || []);
+    const itemFiles = Array.from(clipboard.items || [])
+      .filter(item => item.kind === "file")
+      .map(item => item.getAsFile())
+      .filter(Boolean);
+    const imageFiles = [...new Set([...clipboardFiles, ...itemFiles])]
+      .filter(file => file.type.startsWith("image/"));
+    if (imageFiles.length) {
+      event.preventDefault();
+      rememberSelection();
+      imageFiles.reduce(
+        (pending, file) => pending.then(() => insertImageFile(file)),
+        Promise.resolve()
+      );
+      return;
+    }
+
+    const html = clipboard.getData("text/html");
+    if (!html) return;
+    event.preventDefault();
+    rememberSelection();
+    if (!insertEditorHtml(html)) showFlashMessage("No supported formatted content was found to paste.");
+  });
 
   [
     [".note-format-italic", "italic"],
