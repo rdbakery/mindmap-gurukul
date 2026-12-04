@@ -7655,8 +7655,11 @@ body.dark-mode .study-weak-area-row strong {
 
 #aiQuizModal > div:nth-of-type(3) {
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
+  max-width: 100%;
   overflow: auto;
+  overflow-x: auto;
   overscroll-behavior: contain;
 }
 
@@ -7739,6 +7742,16 @@ body.dark-mode .study-weak-area-row strong {
   overscroll-behavior: none;
 }
 
+dialog.note-viewer-backdrop:not([open]),
+dialog#aiQuizOverlay:not([open]) {
+  display: none;
+}
+
+.note-viewer-backdrop::backdrop,
+#aiQuizOverlay::backdrop {
+  background: transparent;
+}
+
 .note-viewer-backdrop > .note-viewer {
   position: relative;
   display: flex;
@@ -7794,11 +7807,29 @@ body.dark-mode .study-weak-area-row strong {
 .note-viewer-backdrop .note-viewer-body {
   flex: 1 1 auto;
   width: 100%;
+  min-width: 0;
   min-height: 0;
+  max-width: 100%;
   overflow: auto;
+  overflow-x: auto;
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
   box-sizing: border-box;
+}
+
+#aiQuizOverlay > #aiQuizModal {
+  position: relative !important;
+  inset: auto !important;
+  flex: 1 1 auto;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  border: 0;
+  border-radius: 0;
 }
 
 html:has(.note-viewer-backdrop)::after {

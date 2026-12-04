@@ -3634,14 +3634,13 @@ function openNoteViewer(id){
 
   closeNoteViewers();
 
-  const overlay = document.createElement("div");
+  const overlay = document.createElement("dialog");
   overlay.className = "note-viewer-backdrop";
+  overlay.setAttribute("aria-label", node.text || "Note");
+  overlay.style.cssText = "position:fixed;inset:0;display:flex;box-sizing:border-box;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;";
 
   const viewer = document.createElement("div");
   viewer.className = "note-viewer";
-  viewer.setAttribute("role", "dialog");
-  viewer.setAttribute("aria-modal", "true");
-  viewer.setAttribute("aria-label", node.text || "Note");
   viewer.tabIndex = -1;
 
   const noteText = node.note || "No note";
@@ -3683,6 +3682,7 @@ function openNoteViewer(id){
   overlay.dataset.previousBodyOverflow = document.body.style.overflow;
   document.body.style.overflow = "hidden";
   document.body.appendChild(overlay);
+  overlay.showModal();
 
   const searchInput = viewer.querySelector(".note-viewer-search-input");
   const searchStatus = viewer.querySelector(".note-viewer-search-status");
@@ -3751,6 +3751,10 @@ function openNoteViewer(id){
   overlay.onclick = (event) => {
     if (event.target === overlay) closeNoteViewers();
   };
+  overlay.oncancel = (event) => {
+    event.preventDefault();
+    closeNoteViewers();
+  };
   viewer.onkeydown = (event) => {
     if (event.key === "Escape") closeNoteViewers();
   };
@@ -3817,6 +3821,7 @@ function openNoteViewer(id){
 function closeNoteViewers(){
   document.querySelectorAll(".note-viewer-backdrop").forEach(overlay => {
     document.body.style.overflow = overlay.dataset.previousBodyOverflow || "";
+    if (overlay.open) overlay.close();
     overlay.remove();
   });
 }
@@ -6196,6 +6201,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   const existingOverlay = document.getElementById('aiQuizOverlay');
   if (existing) existing.remove();
   if (existingOverlay) {
+    if (existingOverlay.open) existingOverlay.close();
     document.body.style.overflow = existingOverlay.dataset.previousBodyOverflow || "";
     existingOverlay.remove();
   }
@@ -6233,8 +6239,10 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
     });
   }
 
-  const overlay = document.createElement('div');
+  const overlay = document.createElement('dialog');
   overlay.id = 'aiQuizOverlay';
+  overlay.setAttribute("aria-label", "Quiz");
+  overlay.style.cssText = "position:fixed;inset:0;display:flex;box-sizing:border-box;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:rgba(15,23,42,.48);";
   overlay.dataset.previousBodyOverflow = document.body.style.overflow;
   document.body.appendChild(overlay);
   document.body.style.overflow = "hidden";
@@ -6243,7 +6251,9 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   modal.id = 'aiQuizModal';
   modal.className = "note-editor ai-quiz-wrapper"; 
   modal.setAttribute("data-lang", defaultLang);
-  modal.style.cssText = "position:fixed;inset:0;width:100vw;max-width:none;min-width:0;height:100vh;height:100dvh;min-height:0;max-height:none;z-index:100001;display:flex;flex-direction:column;padding:0;box-sizing:border-box;cursor:default;overflow:hidden;resize:none;";
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  modal.style.cssText = "position:relative;inset:auto;width:100%;max-width:none;min-width:0;height:100%;min-height:0;max-height:none;flex:1 1 auto;display:flex;flex-direction:column;margin:0;padding:0;box-sizing:border-box;cursor:default;overflow:hidden;resize:none;border:0;border-radius:0;";
 
   let currentQuestionIndex = 0;
   let isSubmitted = false;
@@ -6350,7 +6360,8 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   `;
 
   modal.innerHTML = html;
-  document.body.appendChild(modal);
+  overlay.appendChild(modal);
+  overlay.showModal();
   
   const toggleQuizLangBtn = document.getElementById('toggleQuizLangBtn');
   if (toggleQuizLangBtn) {
@@ -6582,8 +6593,12 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
     if (timerInterval) clearInterval(timerInterval);
     document.removeEventListener("keydown", handleQuizEscape);
     document.body.style.overflow = overlay.dataset.previousBodyOverflow || "";
-    modal.remove();
+    if (overlay.open) overlay.close();
     overlay.remove();
+  };
+  overlay.oncancel = event => {
+    event.preventDefault();
+    closeQuizModal();
   };
   const handleQuizEscape = event => {
     if (event.key === "Escape") closeQuizModal();
