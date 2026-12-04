@@ -4339,23 +4339,13 @@ position: absolute;  top: 80px;
   }
 }
 
-/* Keep the toolbar's horizontal overflow discoverable without taking much space. */
+/* Keep horizontal scrolling available without displaying a scrollbar in the header. */
 .toolbar-inner::-webkit-scrollbar {
-  height: 5px;
+  display: none;
 }
 
 .toolbar-inner {
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-}
-
-.toolbar-inner::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.toolbar-inner::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 999px;
+  scrollbar-width: none;
 }
 
 /* ================= DARK MODE ================= */
