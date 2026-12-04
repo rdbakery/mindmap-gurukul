@@ -2449,11 +2449,22 @@ function editNote(id, onReturnToViewer = null){
     if (!column) return;
     columnResizeHandle.setPointerCapture(event.pointerId);
     const startX = event.clientX;
-    const startWidth = cell.getBoundingClientRect().width;
+    const tableWidth = table.getBoundingClientRect().width;
+    const columnWidths = Array.from(colGroup.children, (_, index) => {
+      const cells = Array.from(table.rows, row => row.cells[index]).filter(Boolean);
+      return Math.max(44, ...cells.map(columnCell => columnCell.getBoundingClientRect().width));
+    });
+    columnWidths.forEach((width, index) => {
+      colGroup.children[index].style.width = `${Math.round(width)}px`;
+    });
+    const startWidth = columnWidths[cell.cellIndex];
     table.style.tableLayout = "fixed";
+    table.style.width = `${Math.round(tableWidth)}px`;
     const resize = (moveEvent) => {
       const width = Math.max(44, Math.min(1200, startWidth + moveEvent.clientX - startX));
+      const delta = width - startWidth;
       column.style.width = `${Math.round(width)}px`;
+      table.style.width = `${Math.max(44, Math.round(tableWidth + delta))}px`;
       positionEditorHandles();
     };
     const stopResize = () => {
