@@ -7727,13 +7727,17 @@ body.dark-mode .study-weak-area-row strong {
 }
 
 .note-viewer-backdrop {
-  position: fixed;
+  position: fixed !important;
   z-index: 100000;
-  inset: 0;
+  inset: 0 !important;
   display: flex;
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
+  box-sizing: border-box;
+  width: 100vw !important;
+  min-width: 100vw;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 100vh;
+  min-height: 100dvh;
   overflow: hidden;
   background: rgba(15, 23, 42, 0.48);
   overscroll-behavior: none;
@@ -7745,9 +7749,10 @@ body.dark-mode .study-weak-area-row strong {
   flex: 1 1 auto;
   flex-direction: column;
   box-sizing: border-box;
-  width: 100%;
+  width: 100% !important;
   min-width: 0;
-  height: 100%;
+  height: 100% !important;
+  min-height: 100%;
   max-height: none;
   gap: 12px;
   overflow: hidden;
@@ -7823,12 +7828,25 @@ html:has(.note-viewer-backdrop)::after {
 
   .note-viewer-backdrop .note-viewer-actions {
     width: 100%;
-    justify-content: flex-end;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .note-viewer-backdrop .note-viewer-actions > .close {
+    order: -1;
+    display: inline-flex !important;
+    visibility: visible;
+    opacity: 1;
   }
 
   .note-viewer-backdrop .note-viewer-search {
-    flex: 1 1 160px;
-    width: auto;
+    flex: 0 0 min(240px, 60vw);
+    width: min(240px, 60vw);
     max-width: none;
   }
 
