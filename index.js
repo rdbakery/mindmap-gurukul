@@ -3966,7 +3966,6 @@ function openNoteViewer(id){
   viewer.innerHTML = `
     <div class="note-viewer-header">
       <div class="note-viewer-heading">
-        <span class="note-viewer-eyebrow">NODE NOTE</span>
         <span class="note-viewer-title">${safeTitle || "Untitled node"}</span>
       </div>
       <div class="note-viewer-actions">

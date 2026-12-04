@@ -4339,13 +4339,23 @@ position: absolute;  top: 80px;
   }
 }
 
-/* hide toolbar horizontal scrollbar */
+/* Keep the toolbar's horizontal overflow discoverable without taking much space. */
 .toolbar-inner::-webkit-scrollbar {
-  height: 0px;
+  height: 5px;
 }
 
 .toolbar-inner {
-  scrollbar-width: none;   /* Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.toolbar-inner::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.toolbar-inner::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
 }
 
 /* ================= DARK MODE ================= */
@@ -8094,8 +8104,7 @@ html:has(.note-viewer-backdrop)::after {
   gap: 3px;
 }
 
-.note-editor-eyebrow,
-.note-viewer-eyebrow {
+.note-editor-eyebrow {
   color: var(--primary);
   font-size: 10px;
   font-weight: 700;
@@ -8224,10 +8233,6 @@ html:has(.note-viewer-backdrop)::after {
   border-color: var(--primary);
   background: var(--primary-soft);
   transform: translateY(-1px);
-}
-
-body.dark-mode .note-viewer-eyebrow {
-  color: #79c990;
 }
 
 body.dark-mode .note-editor-fullscreen .note-editor-toolbar {
