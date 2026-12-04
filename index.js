@@ -4267,7 +4267,7 @@ function drawLine(x1,y1,x2,y2,level){
   const p=document.createElementNS("http://www.w3.org/2000/svg","path");
   p.setAttribute("d",`M${x1} ${y1} C ${x1+60} ${y1}, ${x2-60} ${y2}, ${x2} ${y2}`);
   p.style.stroke=connectorColor(level);
-  p.setAttribute("stroke-width","2");
+  p.setAttribute("stroke-width","1.5");
   p.setAttribute("stroke-linecap","round");
   p.dataset.level=String(level);
   p.setAttribute("fill","none");
