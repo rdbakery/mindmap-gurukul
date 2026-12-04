@@ -81,6 +81,11 @@ function isNodeHiddenInQuiz(node) {
   return quizMode && node.id !== currentMap.id && !quizRevealed.has(node.id);
 }
 
+function connectorColor(level) {
+  const palette = ["#635bdb", "#168a61", "#267ac8", "#d27818", "#a044a2", "#c14458", "#168b91", "#81720f", "#c026d3"];
+  return palette[level - 1] || `hsl(${Math.round((level * 137.508) % 360)} 62% 42%)`;
+}
+
 /* ===== Node Color by Level ===== */
 function nodeColor(depth) {
   const palette = [
@@ -391,7 +396,7 @@ function sanitizeNoteHtml(rawHtml) {
   const safeContainer = document.createElement("div");
   const allowedTags = new Set([
     "A", "B", "BLOCKQUOTE", "BR", "CAPTION", "CODE", "COL", "COLGROUP", "DIV",
-    "EM", "FONT", "I", "IMG", "LI", "OL", "P", "PRE", "S", "SPAN", "STRIKE",
+    "EM", "FONT", "I", "IMG", "INPUT", "LI", "OL", "P", "PRE", "S", "SPAN", "STRIKE",
     "STRONG", "TABLE", "TBODY", "TD", "TFOOT", "TH", "THEAD", "TR", "U", "UL"
   ]);
   const blockedTags = new Set(["IFRAME", "OBJECT", "SCRIPT", "STYLE", "SVG"]);
@@ -438,6 +443,20 @@ function sanitizeNoteHtml(rawHtml) {
 
       const outputTag = tagName === "FONT" ? "SPAN" : tagName.toLowerCase();
       const safeElement = document.createElement(outputTag);
+      if (tagName === "INPUT") {
+        if (sourceElement.type !== "checkbox") return;
+        safeElement.type = "checkbox";
+        safeElement.className = "note-checklist-checkbox";
+        safeElement.setAttribute("contenteditable", "false");
+        if (sourceElement.checked || sourceElement.hasAttribute("checked")) {
+          safeElement.setAttribute("checked", "");
+        }
+        target.appendChild(safeElement);
+        return;
+      }
+      if (tagName === "UL" && sourceElement.classList.contains("note-checklist")) {
+        safeElement.classList.add("note-checklist");
+      }
       if (tagName === "A") {
         const href = normalizeNoteLinkHref(sourceElement.getAttribute("href"));
         if (href) {
@@ -538,6 +557,13 @@ function sanitizeNoteHtml(rawHtml) {
   return safeContainer.innerHTML;
 }
 
+function makeNoteChecklistReadOnly(container) {
+  container.querySelectorAll("input.note-checklist-checkbox").forEach((checkbox) => {
+    checkbox.disabled = true;
+    checkbox.tabIndex = -1;
+  });
+}
+
 function noteHtmlToText(rawHtml) {
   const container = document.createElement("div");
   container.innerHTML = sanitizeNoteHtml(rawHtml);
@@ -557,6 +583,10 @@ function noteHtmlToText(rawHtml) {
     }
     if (node.tagName === "IMG") {
       text += node.getAttribute("alt") || "[Image]";
+      return;
+    }
+    if (node.tagName === "INPUT" && node.type === "checkbox") {
+      text += node.checked ? "[x] " : "[ ] ";
       return;
     }
 
@@ -1876,8 +1906,11 @@ function editNote(id, onReturnToViewer = null){
   editor.setAttribute("aria-label", `Edit note: ${node.text || "Untitled node"}`);
 
   editor.innerHTML = `
-    <div class="note-editor-header"><span>${escapeHtml(node.text || "")}</span></div>
-    <div class="note-editor-hint">Select text to format it, or select an image or table cell to adjust it.</div>
+    <div class="note-editor-header">
+      <div class="note-editor-title-group">
+        <span class="note-editor-title">${escapeHtml(node.text || "Untitled node")}</span>
+      </div>
+    </div>
     <div class="note-editor-toolbar" role="toolbar" aria-label="Note formatting">
       <button class="note-format-bold" type="button" title="Bold selected text" aria-label="Bold selected text"><strong>B</strong></button>
       <button class="note-format-italic" type="button" title="Italic selected text" aria-label="Italic selected text"><em>I</em></button>
@@ -1898,8 +1931,17 @@ function editNote(id, onReturnToViewer = null){
           <span class="note-list-icon-row"><span class="note-list-marker">3</span><span class="note-list-line"></span></span>
         </span>
       </button>
-      <button class="note-format-table" type="button" title="Insert table" aria-label="Insert table">▦ Table</button>
-      <button class="note-format-image" type="button" title="Insert image" aria-label="Insert image">▧ Image</button>
+      <button class="note-format-checklist" type="button" title="Insert checklist" aria-label="Insert checklist">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5 5.5 8 8 5"></path><path d="M11 6.5h9"></path><path d="M4 13.5 5.5 15 8 12"></path><path d="M11 13.5h9"></path><rect x="4" y="18" width="4" height="4" rx="0.8"></rect><path d="M11 20h9"></path></svg>
+      </button>
+      <button class="note-format-table" type="button" title="Insert table" aria-label="Insert table">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"></rect><path d="M3.5 10h17M9 10v9.5M15 10v9.5"></path></svg>
+        <span>Table</span>
+      </button>
+      <button class="note-format-image" type="button" title="Insert image" aria-label="Insert image">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"></rect><circle cx="9" cy="9.5" r="1.5"></circle><path d="m5 17 4.5-4.5 3 3 2-2 4.5 4.5"></path></svg>
+        <span>Image</span>
+      </button>
       <select class="note-format-font-family" aria-label="Font style" title="Font style">
         <option value="Arial">Arial</option>
         <option value="Segoe UI" selected>Segoe UI</option>
@@ -1958,14 +2000,13 @@ function editNote(id, onReturnToViewer = null){
     </div>
     <div class="note-editor-actions">
       <button class="cancel">Cancel</button>
-      <button class="save">Save</button>
+      <button class="save">Save changes</button>
     </div>
   `;
   const textarea = editor.querySelector(".note-editor-textarea");
   textarea.innerHTML = typeof node.noteHtml === "string" && node.noteHtml
     ? sanitizeNoteHtml(node.noteHtml)
     : escapeHtml(node.note || "").replace(/\r\n?/g, "\n").replace(/\n/g, "<br>");
-
   editor.dataset.previousBodyOverflow = document.body.style.overflow;
   document.body.style.overflow = "hidden";
   document.body.appendChild(editor);
@@ -2091,9 +2132,184 @@ function editNote(id, onReturnToViewer = null){
       event.preventDefault();
     });
   });
+  const normalizeNoteLists = (selector) => {
+    textarea.querySelectorAll(selector).forEach((list) => {
+      const paragraph = list.parentElement;
+      const onlyContainsList = paragraph?.tagName === "P" &&
+        Array.from(paragraph.childNodes).every(child =>
+          child === list || (child.nodeType === Node.TEXT_NODE && !child.textContent.trim())
+        );
+      if (onlyContainsList) paragraph.replaceWith(list);
+    });
+  };
+  const setChecklistItem = (item, checked) => {
+    let checkbox = item.querySelector(":scope > input.note-checklist-checkbox");
+    let label = checkbox?.nextElementSibling?.tagName === "SPAN"
+      ? checkbox.nextElementSibling
+      : null;
+    const nestedLists = () => Array.from(item.children).filter(child =>
+      child.tagName === "UL" || child.tagName === "OL"
+    );
+
+    if (checked) {
+      if (!checkbox) {
+        checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "note-checklist-checkbox";
+        checkbox.setAttribute("contenteditable", "false");
+        label = document.createElement("span");
+        const nested = new Set(nestedLists());
+        Array.from(item.childNodes).forEach((child) => {
+          if (child instanceof Element && nested.has(child)) return;
+          label.appendChild(child);
+        });
+        if (!label.hasChildNodes()) label.appendChild(document.createTextNode("\u200B"));
+        item.prepend(checkbox);
+        item.insertBefore(label, nestedLists()[0] || null);
+      }
+      return;
+    }
+
+    if (checkbox) {
+      checkbox.remove();
+      if (label) label.replaceWith(...Array.from(label.childNodes));
+    }
+  };
+  const transformExistingList = (list, selectedItems, format) => {
+    const selected = new Set(selectedItems);
+    const items = Array.from(list.children).filter(child => child.tagName === "LI");
+    const chunks = [];
+    items.forEach((item) => {
+      const isSelected = selected.has(item);
+      let chunk = chunks[chunks.length - 1];
+      if (!chunk || chunk.isSelected !== isSelected) {
+        chunk = { isSelected, items: [] };
+        chunks.push(chunk);
+      }
+      chunk.items.push(item);
+    });
+
+    const fragment = document.createDocumentFragment();
+    chunks.forEach((chunk) => {
+      const tagName = chunk.isSelected
+        ? format === "numbered" ? "OL" : "UL"
+        : list.tagName;
+      const replacement = document.createElement(tagName);
+      Array.from(list.attributes).forEach(attribute => {
+        if (attribute.name !== "class") replacement.setAttribute(attribute.name, attribute.value);
+      });
+      if (chunk.isSelected && format === "checklist") {
+        replacement.classList.add("note-checklist");
+      } else if (!chunk.isSelected && list.classList.contains("note-checklist")) {
+        replacement.classList.add("note-checklist");
+      }
+      chunk.items.forEach((item) => {
+        setChecklistItem(item, chunk.isSelected
+          ? format === "checklist"
+          : list.classList.contains("note-checklist"));
+        replacement.appendChild(item);
+      });
+      fragment.appendChild(replacement);
+    });
+    list.replaceWith(fragment);
+  };
+  const applyListFormat = (format) => {
+    restoreSelection();
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || !textarea.contains(selection.anchorNode)) return false;
+    const range = selection.getRangeAt(0);
+    const blocks = Array.from(textarea.querySelectorAll("p, li")).filter((block) => {
+      if (block.tagName === "P" && block.closest("li")) return false;
+      try {
+        return range.intersectsNode(block);
+      } catch {
+        return false;
+      }
+    });
+    if (!blocks.length) return false;
+
+    const endMarker = document.createElement("span");
+    const startMarker = document.createElement("span");
+    endMarker.dataset.noteSelectionMarker = "end";
+    startMarker.dataset.noteSelectionMarker = "start";
+    const endRange = range.cloneRange();
+    endRange.collapse(false);
+    endRange.insertNode(endMarker);
+    const startRange = range.cloneRange();
+    startRange.collapse(true);
+    startRange.insertNode(startMarker);
+
+    const selectedListItems = new Map();
+    const paragraphGroups = new Map();
+    blocks.forEach((block) => {
+      if (block.tagName === "LI") {
+        const list = block.parentElement;
+        if (!selectedListItems.has(list)) selectedListItems.set(list, []);
+        selectedListItems.get(list).push(block);
+      } else {
+        const parent = block.parentElement;
+        if (!paragraphGroups.has(parent)) paragraphGroups.set(parent, []);
+        paragraphGroups.get(parent).push(block);
+      }
+    });
+
+    selectedListItems.forEach((items, list) => {
+      if (list?.isConnected && (list.tagName === "UL" || list.tagName === "OL")) {
+        transformExistingList(list, items, format);
+      }
+    });
+
+    paragraphGroups.forEach((paragraphs, parent) => {
+      const selected = new Set(paragraphs);
+      const runs = [];
+      Array.from(parent.children).forEach((child) => {
+        if (!selected.has(child)) {
+          runs.push(null);
+          return;
+        }
+        let run = runs[runs.length - 1];
+        if (!run) {
+          run = [];
+          runs.push(run);
+        }
+        run.push(child);
+      });
+      runs.filter(Boolean).reverse().forEach((run) => {
+        const tagName = format === "numbered" ? "OL" : "UL";
+        const list = document.createElement(tagName);
+        if (format === "checklist") list.classList.add("note-checklist");
+        run[0].before(list);
+        run.forEach((paragraph) => {
+          const item = document.createElement("li");
+          while (paragraph.firstChild) item.appendChild(paragraph.firstChild);
+          setChecklistItem(item, format === "checklist");
+          list.appendChild(item);
+          paragraph.remove();
+        });
+      });
+    });
+
+    const restoredSelection = document.createRange();
+    restoredSelection.setStartAfter(startMarker);
+    restoredSelection.setEndBefore(endMarker);
+    startMarker.remove();
+    endMarker.remove();
+    selection.removeAllRanges();
+    selection.addRange(restoredSelection);
+    textarea.focus();
+    rememberSelection();
+    return true;
+  };
   const applySelectionCommand = (command, value = null) => {
+    if (command === "insertUnorderedList" || command === "insertOrderedList") {
+      const format = command === "insertOrderedList" ? "numbered" : "bullet";
+      if (applyListFormat(format)) return;
+    }
     restoreSelection();
     document.execCommand(command, false, value);
+    if (command === "insertUnorderedList" || command === "insertOrderedList") {
+      normalizeNoteLists("ul, ol");
+    }
     textarea.focus();
     rememberSelection();
   };
@@ -2519,7 +2735,7 @@ function editNote(id, onReturnToViewer = null){
     }
     rememberSelection();
   };
-  [".note-format-unordered-list", ".note-format-ordered-list"].forEach((selector) => {
+  [".note-format-unordered-list", ".note-format-ordered-list", ".note-format-checklist"].forEach((selector) => {
     const button = editor.querySelector(selector);
     button.addEventListener("mousedown", (event) => {
       rememberSelection();
@@ -2530,6 +2746,100 @@ function editNote(id, onReturnToViewer = null){
     applySelectionCommand("insertUnorderedList");
   editor.querySelector(".note-format-ordered-list").onclick = () =>
     applySelectionCommand("insertOrderedList");
+  editor.querySelector(".note-format-checklist").onclick = () => {
+    if (applyListFormat("checklist")) return;
+    restoreSelection();
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || !textarea.contains(selection.anchorNode)) {
+      showFlashMessage("Place the cursor in the note before inserting a checklist.");
+      return;
+    }
+    const existingLists = new Set(textarea.querySelectorAll("ul"));
+    document.execCommand("insertUnorderedList");
+    normalizeNoteLists("ul");
+    textarea.focus();
+    const activeSelection = window.getSelection();
+    const anchor = activeSelection?.anchorNode instanceof Element
+      ? activeSelection.anchorNode
+      : activeSelection?.anchorNode?.parentElement;
+    const list = anchor?.closest("ul") ||
+      Array.from(textarea.querySelectorAll("ul")).find(candidate => !existingLists.has(candidate));
+    if (!list || !textarea.contains(list)) {
+      showFlashMessage("Select note text or place the cursor where you want the checklist.");
+      return;
+    }
+
+    list.classList.add("note-checklist");
+    Array.from(list.children).filter(item => item.tagName === "LI").forEach((item) => {
+      if (item.querySelector(":scope > .note-checklist-checkbox")) return;
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.className = "note-checklist-checkbox";
+      checkbox.setAttribute("contenteditable", "false");
+      const label = document.createElement("span");
+      const nestedLists = Array.from(item.children).filter(child =>
+        child.tagName === "UL" || child.tagName === "OL"
+      );
+      Array.from(item.childNodes).forEach((child) => {
+        if (child instanceof Element && (child.tagName === "UL" || child.tagName === "OL")) return;
+        label.appendChild(child);
+      });
+      if (!label.hasChildNodes()) label.appendChild(document.createTextNode("\u200B"));
+      item.prepend(checkbox);
+      item.insertBefore(label, nestedLists[0] || null);
+    });
+    rememberSelection();
+  };
+  textarea.addEventListener("change", (event) => {
+    const checkbox = event.target;
+    if (!(checkbox instanceof HTMLInputElement) || checkbox.type !== "checkbox") return;
+    checkbox.toggleAttribute("checked", checkbox.checked);
+  });
+  textarea.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+    const selection = window.getSelection();
+    if (!selection?.rangeCount) return;
+    const range = selection.getRangeAt(0);
+    const anchor = range.startContainer instanceof Element
+      ? range.startContainer
+      : range.startContainer.parentElement;
+    const label = anchor?.closest(".note-checklist li span");
+    const item = label?.closest("li");
+    const list = item?.closest("ul.note-checklist");
+    if (!label || !item || !list || !textarea.contains(label)) return;
+
+    event.preventDefault();
+    if (!range.collapsed) range.deleteContents();
+    const remaining = document.createRange();
+    remaining.setStart(range.startContainer, range.startOffset);
+    remaining.setEnd(label, label.childNodes.length);
+    const remainingContent = remaining.extractContents();
+    const hasRemainingContent = Boolean(remainingContent.textContent) ||
+      remainingContent.querySelector("br, img, table");
+
+    const nextItem = document.createElement("li");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.className = "note-checklist-checkbox";
+    checkbox.setAttribute("contenteditable", "false");
+    const nextLabel = document.createElement("span");
+    const isEmptyLabel = !hasRemainingContent;
+    if (isEmptyLabel) {
+      nextLabel.appendChild(document.createTextNode("\u200B"));
+    } else {
+      nextLabel.appendChild(remainingContent);
+    }
+    nextItem.append(checkbox, nextLabel);
+    item.after(nextItem);
+
+    const nextRange = document.createRange();
+    const caretOffset = isEmptyLabel && nextLabel.firstChild.nodeType === Node.TEXT_NODE ? 1 : 0;
+    nextRange.setStart(nextLabel.firstChild, caretOffset);
+    nextRange.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(nextRange);
+    rememberSelection();
+  });
   [".note-format-table", ".note-format-image"].forEach((selector) => {
     editor.querySelector(selector).addEventListener("mousedown", (event) => {
       rememberSelection();
@@ -2659,7 +2969,7 @@ function editNote(id, onReturnToViewer = null){
 
   editor.querySelector(".save").onclick = async () => {
     pushHistory();
-    node.noteHtml = sanitizeNoteHtml(textarea.innerHTML);
+    node.noteHtml = sanitizeNoteHtml(textarea.innerHTML.replace(/\u200B/g, ""));
     node.note = noteHtmlToText(node.noteHtml);
     closeEditor();
     await render();
@@ -3029,6 +3339,7 @@ function startFlashcards(nodeId) {
     questionElement.textContent = card.question;
     questionElement.hidden = revealed;
     answerElement.innerHTML = card.answerHtml;
+    makeNoteChecklistReadOnly(answerElement);
     addCodeBlockCopyButtons(answerElement);
     answerElement.hidden = !revealed;
     const faceLabel = modal.querySelector(".flashcard-face-label");
@@ -3613,9 +3924,12 @@ ${APP_CONFIG.features.youtube ? (isAdmin
   el.append(h, m);
 
 if (APP_CONFIG.features.notes && n.note && !hiddenInQuiz) {
-  const noteIcon = document.createElement("div");
+  const noteIcon = document.createElement("button");
   noteIcon.className = "note-icon";
-  noteIcon.textContent = "✏️";
+  noteIcon.type = "button";
+  noteIcon.setAttribute("aria-label", `View note for ${n.text || "node"}`);
+  noteIcon.title = "View note";
+  noteIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.75h7l4 4v12.5H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z"></path><path d="M14 3.75v4h4"></path><path d="M8.5 12h7M8.5 15.5h7"></path></svg>';
 
   noteIcon.onclick = (e) => {
     e.stopPropagation();
@@ -3651,7 +3965,10 @@ function openNoteViewer(id){
 
   viewer.innerHTML = `
     <div class="note-viewer-header">
-      <span>${safeTitle}</span>
+      <div class="note-viewer-heading">
+        <span class="note-viewer-eyebrow">NODE NOTE</span>
+        <span class="note-viewer-title">${safeTitle || "Untitled node"}</span>
+      </div>
       <div class="note-viewer-actions">
         <button class="edit-note note-viewer-icon-button note-viewer-action-button" type="button" title="Edit note" aria-label="Edit note">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>
@@ -3685,6 +4002,7 @@ function openNoteViewer(id){
   const searchInput = viewer.querySelector(".note-viewer-search-input");
   const searchStatus = viewer.querySelector(".note-viewer-search-status");
   const noteBody = viewer.querySelector(".note-viewer-body");
+  makeNoteChecklistReadOnly(noteBody);
   addCodeBlockCopyButtons(noteBody);
   let noteSearchMatches = [];
   let noteSearchIndex = -1;
@@ -3709,6 +4027,7 @@ function openNoteViewer(id){
     noteBody.innerHTML = query.length >= 3
       ? highlightRenderedHtml(noteHtml, query)
       : noteHtml;
+    makeNoteChecklistReadOnly(noteBody);
     addCodeBlockCopyButtons(noteBody);
     noteSearchMatches = Array.from(noteBody.querySelectorAll(".search-match"));
     noteSearchIndex = noteSearchMatches.length ? 0 : -1;
@@ -3865,7 +4184,8 @@ function closeNoteViewers(){
         n._x + n._realW,
         n._y,
         c._x,
-        c._y
+        c._y,
+        depth + 1
       );
     }
     draw(c, depth + 1, drawConnectors);
@@ -3944,10 +4264,13 @@ function handleDrop(targetId, mouseY) {
 }
 
 /* ================= SVG ================= */
-function drawLine(x1,y1,x2,y2){
+function drawLine(x1,y1,x2,y2,level){
   const p=document.createElementNS("http://www.w3.org/2000/svg","path");
   p.setAttribute("d",`M${x1} ${y1} C ${x1+60} ${y1}, ${x2-60} ${y2}, ${x2} ${y2}`);
-  p.setAttribute("stroke","#3b7d5a");
+  p.style.stroke=connectorColor(level);
+  p.setAttribute("stroke-width","2");
+  p.setAttribute("stroke-linecap","round");
+  p.dataset.level=String(level);
   p.setAttribute("fill","none");
   svg.appendChild(p);
 }
