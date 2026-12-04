@@ -2781,6 +2781,27 @@ body.dark-mode .node.drop-after {
   display: none;
 }
 
+.note-editor-column-resize-handle {
+  position: absolute;
+  z-index: 4;
+  width: 14px;
+  height: 30px;
+  transform: translate(-50%, -50%);
+  border: 1px solid #ffffff;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle, #ffffff 1.25px, transparent 1.5px) center 6px / 6px 6px repeat-y,
+    #2563eb;
+  box-shadow: 0 1px 5px rgba(15, 23, 42, 0.45);
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.note-editor-column-resize-handle[hidden] {
+  display: none;
+}
+
 .note-editor-toolbar button:hover,
 .note-editor-toolbar select:hover,
 .note-format-color-toggle:hover {

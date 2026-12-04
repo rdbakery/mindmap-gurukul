@@ -470,6 +470,12 @@ function sanitizeNoteHtml(rawHtml) {
         }
         if (sourceElement.style.tableLayout === "fixed") safeElement.style.tableLayout = "fixed";
       }
+      if (tagName === "COL") {
+        const width = sourceElement.style.width;
+        if (/^(?:[1-9]\d?|100)%$/.test(width) || /^(?:[1-9]\d{0,3})px$/.test(width)) {
+          safeElement.style.width = width;
+        }
+      }
       if (tagName === "TD" || tagName === "TH") {
         ["colspan", "rowspan"].forEach((attribute) => {
           const value = Number.parseInt(sourceElement.getAttribute(attribute) || "", 10);
@@ -1947,6 +1953,7 @@ function editNote(id, onReturnToViewer = null){
         </div>
       </div>
       <div class="note-editor-resize-handle" role="button" tabindex="-1" aria-label="Resize selected image or table" hidden></div>
+      <div class="note-editor-column-resize-handle" role="button" tabindex="-1" aria-label="Resize selected table column" hidden></div>
       <div class="note-editor-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Node note" spellcheck="true"></div>
     </div>
     <div class="note-editor-actions">
@@ -2142,6 +2149,22 @@ function editNote(id, onReturnToViewer = null){
   const tableTools = editor.querySelector(".note-editor-table-tools");
   const content = editor.querySelector(".note-editor-content");
   const resizeHandle = editor.querySelector(".note-editor-resize-handle");
+  const columnResizeHandle = editor.querySelector(".note-editor-column-resize-handle");
+  const ensureTableColumnGroup = (table) => {
+    let colGroup = table.querySelector(":scope > colgroup");
+    if (!colGroup) {
+      colGroup = document.createElement("colgroup");
+      table.insertBefore(colGroup, table.firstChild);
+    }
+    const columnCount = Math.max(0, ...Array.from(table.rows, row => row.cells.length));
+    while (colGroup.children.length < columnCount) {
+      colGroup.appendChild(document.createElement("col"));
+    }
+    while (colGroup.children.length > columnCount) {
+      colGroup.lastElementChild.remove();
+    }
+    return colGroup;
+  };
   const getResizeTarget = () => {
     if (selectedNoteImage?.isConnected && textarea.contains(selectedNoteImage)) return selectedNoteImage;
     if (selectedTableCell?.isConnected && textarea.contains(selectedTableCell)) {
@@ -2175,6 +2198,33 @@ function editNote(id, onReturnToViewer = null){
       resizeHandle.style.top = `${Math.min(targetRect.bottom, textareaRect.bottom) - contentRect.top}px`;
     }
   };
+  const positionColumnResizeHandle = () => {
+    const cell = selectedTableCell;
+    if (!cell?.isConnected || !textarea.contains(cell)) {
+      columnResizeHandle.hidden = true;
+      return;
+    }
+    const cellRect = cell.getBoundingClientRect();
+    const contentRect = content.getBoundingClientRect();
+    const textareaRect = textarea.getBoundingClientRect();
+    const tableWrap = cell.closest(".note-table-wrap");
+    const wrapRect = tableWrap?.getBoundingClientRect();
+    const visibleRight = wrapRect ? Math.min(textareaRect.right, wrapRect.right) : textareaRect.right;
+    const visibleLeft = wrapRect ? Math.max(textareaRect.left, wrapRect.left) : textareaRect.left;
+    const handleRight = Math.min(cellRect.right, visibleRight);
+    const visibleTop = Math.max(textareaRect.top, wrapRect?.top ?? textareaRect.top);
+    const visibleBottom = Math.min(textareaRect.bottom, wrapRect?.bottom ?? textareaRect.bottom);
+    const isVisible = cellRect.bottom >= visibleTop &&
+      cellRect.top <= visibleBottom &&
+      handleRight >= visibleLeft &&
+      cellRect.left <= visibleRight;
+    columnResizeHandle.hidden = !isVisible;
+    if (isVisible) {
+      const centerY = Math.max(visibleTop + 14, Math.min(visibleBottom - 14, (cellRect.top + cellRect.bottom) / 2));
+      columnResizeHandle.style.left = `${handleRight - contentRect.left}px`;
+      columnResizeHandle.style.top = `${centerY - contentRect.top}px`;
+    }
+  };
   const updateContextTools = () => {
     const hasImage = !!selectedNoteImage?.isConnected;
     const hasTableCell = !!selectedTableCell?.isConnected && textarea.contains(selectedTableCell);
@@ -2182,6 +2232,7 @@ function editNote(id, onReturnToViewer = null){
     tableTools.hidden = !hasTableCell;
     contextTools.hidden = !hasImage && !hasTableCell;
     positionResizeHandle();
+    positionColumnResizeHandle();
   };
   const insertImageFile = async (file) => {
     try {
@@ -2223,8 +2274,12 @@ function editNote(id, onReturnToViewer = null){
       updateContextTools();
     }
   });
-  textarea.addEventListener("scroll", positionResizeHandle, true);
-  window.addEventListener("resize", positionResizeHandle);
+  const positionEditorHandles = () => {
+    positionResizeHandle();
+    positionColumnResizeHandle();
+  };
+  textarea.addEventListener("scroll", positionEditorHandles, true);
+  window.addEventListener("resize", positionEditorHandles);
   const getCurrentTableCell = () => {
     const selection = window.getSelection();
     const node = selection?.anchorNode;
@@ -2303,6 +2358,7 @@ function editNote(id, onReturnToViewer = null){
     if (!table) return;
     let insertedCell = null;
     const columnIndex = cell.cellIndex + (before ? 0 : 1);
+    const colGroup = ensureTableColumnGroup(table);
     Array.from(table.rows).forEach((row) => {
       const referenceCell = row.cells[Math.min(cell.cellIndex, row.cells.length - 1)];
       const newCell = document.createElement(
@@ -2314,6 +2370,8 @@ function editNote(id, onReturnToViewer = null){
       else row.appendChild(newCell);
       if (row === cell.parentElement) insertedCell = newCell;
     });
+    const newColumn = document.createElement("col");
+    colGroup.children[columnIndex] ? colGroup.children[columnIndex].before(newColumn) : colGroup.appendChild(newColumn);
     placeCaretInTableCell(insertedCell);
   };
   bindTableButton(".note-format-table-add-column-before", (cell) => insertTableColumn(cell, true));
@@ -2327,6 +2385,7 @@ function editNote(id, onReturnToViewer = null){
       return;
     }
     const columnIndex = cell.cellIndex;
+    const colGroup = ensureTableColumnGroup(table);
     let nextCell = null;
     Array.from(table.rows).forEach((row) => {
       const targetCell = row.cells[columnIndex];
@@ -2335,6 +2394,7 @@ function editNote(id, onReturnToViewer = null){
       if (row === cell.parentElement) nextCell = fallbackCell;
       targetCell.remove();
     });
+    colGroup.children[columnIndex]?.remove();
     placeCaretInTableCell(nextCell);
   });
   resizeHandle.addEventListener("pointerdown", (event) => {
@@ -2365,7 +2425,7 @@ function editNote(id, onReturnToViewer = null){
         target.style.height = `${Math.round(height)}px`;
         target.style.tableLayout = "fixed";
       }
-      positionResizeHandle();
+      positionEditorHandles();
     };
     const stopResize = () => {
       resizeHandle.removeEventListener("pointermove", resize);
@@ -2377,6 +2437,35 @@ function editNote(id, onReturnToViewer = null){
     resizeHandle.addEventListener("pointermove", resize);
     resizeHandle.addEventListener("pointerup", stopResize);
     resizeHandle.addEventListener("pointercancel", stopResize);
+  });
+  columnResizeHandle.addEventListener("pointerdown", (event) => {
+    const cell = selectedTableCell;
+    if (!cell?.isConnected || !textarea.contains(cell)) return;
+    const table = cell.closest("table");
+    if (!table) return;
+    event.preventDefault();
+    const colGroup = ensureTableColumnGroup(table);
+    const column = colGroup.children[cell.cellIndex];
+    if (!column) return;
+    columnResizeHandle.setPointerCapture(event.pointerId);
+    const startX = event.clientX;
+    const startWidth = cell.getBoundingClientRect().width;
+    table.style.tableLayout = "fixed";
+    const resize = (moveEvent) => {
+      const width = Math.max(44, Math.min(1200, startWidth + moveEvent.clientX - startX));
+      column.style.width = `${Math.round(width)}px`;
+      positionEditorHandles();
+    };
+    const stopResize = () => {
+      columnResizeHandle.removeEventListener("pointermove", resize);
+      columnResizeHandle.removeEventListener("pointerup", stopResize);
+      columnResizeHandle.removeEventListener("pointercancel", stopResize);
+      textarea.focus();
+      rememberSelection();
+    };
+    columnResizeHandle.addEventListener("pointermove", resize);
+    columnResizeHandle.addEventListener("pointerup", stopResize);
+    columnResizeHandle.addEventListener("pointercancel", stopResize);
   });
   boldButton.onclick = () => applySelectionCommand("bold");
   editor.querySelector(".note-format-link").onclick = () => {
