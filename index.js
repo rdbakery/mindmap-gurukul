@@ -3637,43 +3637,10 @@ function openNoteViewer(id){
   const overlay = document.createElement("dialog");
   overlay.className = "note-viewer-backdrop";
   overlay.setAttribute("aria-label", node.text || "Note");
-  Object.assign(overlay.style, {
-    position: "fixed",
-    inset: "0",
-    display: "flex",
-    boxSizing: "border-box",
-    width: "100vw",
-    height: "100vh",
-    maxWidth: "none",
-    maxHeight: "none",
-    margin: "0",
-    padding: "0",
-    border: "0",
-    overflow: "hidden"
-  });
-  overlay.style.height = "100dvh";
 
   const viewer = document.createElement("div");
   viewer.className = "note-viewer";
   viewer.tabIndex = -1;
-  Object.assign(viewer.style, {
-    position: "relative",
-    display: "flex",
-    flex: "1 1 auto",
-    flexDirection: "column",
-    boxSizing: "border-box",
-    width: "100%",
-    minWidth: "0",
-    height: "100%",
-    minHeight: "100%",
-    maxHeight: "none",
-    margin: "0",
-    padding: "max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))",
-    border: "0",
-    borderRadius: "0",
-    overflow: "hidden",
-    animation: "none"
-  });
 
   const noteText = node.note || "No note";
   const noteHtml = typeof node.noteHtml === "string" && node.noteHtml
