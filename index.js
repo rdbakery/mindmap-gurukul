@@ -3194,11 +3194,9 @@ function resize(n){
     (n.children || []).forEach(w);
   })(n);
 
-  mx = Math.max(mx, window.innerWidth);
-  my = Math.max(my, window.innerHeight - 64);
+  mx = Math.max(mx, canvasEl.clientWidth, window.innerWidth);
+  my = Math.max(my, canvasEl.clientHeight);
 
-  canvasEl.style.width=mx+"px";
-  canvasEl.style.height=my+"px";
   svgEl.setAttribute("width",mx);
   svgEl.setAttribute("height",my);
 }

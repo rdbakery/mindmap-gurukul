@@ -2179,8 +2179,22 @@ body.dark-mode .study-review-modal .study-review-actions button.save { backgroun
   .study-review-header-side { flex-direction: column-reverse; align-items: flex-end; gap: 7px; }
 }
 #canvas {
-  margin-top: 64px;
-  min-height: calc(100vh - 64px);
+  position: fixed;
+  inset: 72px 0 0;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
 }
 
 
