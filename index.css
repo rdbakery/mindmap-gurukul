@@ -7732,15 +7732,25 @@ body.dark-mode .study-weak-area-row strong {
   inset: 0 !important;
   display: flex;
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
   width: 100vw !important;
   min-width: 100vw;
   height: 100vh !important;
   height: 100dvh !important;
   min-height: 100vh;
   min-height: 100dvh;
+  max-width: none;
+  max-height: none;
   overflow: hidden;
+  color: inherit;
   background: rgba(15, 23, 42, 0.48);
   overscroll-behavior: none;
+}
+
+.note-viewer-backdrop::backdrop {
+  background: transparent;
 }
 
 .note-viewer-backdrop > .note-viewer {
