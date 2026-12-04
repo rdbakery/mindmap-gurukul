@@ -3634,12 +3634,14 @@ function openNoteViewer(id){
 
   closeNoteViewers();
 
-  const overlay = document.createElement("dialog");
+  const overlay = document.createElement("div");
   overlay.className = "note-viewer-backdrop";
-  overlay.setAttribute("aria-label", node.text || "Note");
 
   const viewer = document.createElement("div");
   viewer.className = "note-viewer";
+  viewer.setAttribute("role", "dialog");
+  viewer.setAttribute("aria-modal", "true");
+  viewer.setAttribute("aria-label", node.text || "Note");
   viewer.tabIndex = -1;
 
   const noteText = node.note || "No note";
@@ -3681,7 +3683,6 @@ function openNoteViewer(id){
   overlay.dataset.previousBodyOverflow = document.body.style.overflow;
   document.body.style.overflow = "hidden";
   document.body.appendChild(overlay);
-  overlay.showModal();
 
   const searchInput = viewer.querySelector(".note-viewer-search-input");
   const searchStatus = viewer.querySelector(".note-viewer-search-status");
@@ -3749,10 +3750,6 @@ function openNoteViewer(id){
   viewer.querySelector(".close").focus();
   overlay.onclick = (event) => {
     if (event.target === overlay) closeNoteViewers();
-  };
-  overlay.oncancel = (event) => {
-    event.preventDefault();
-    closeNoteViewers();
   };
   viewer.onkeydown = (event) => {
     if (event.key === "Escape") closeNoteViewers();
