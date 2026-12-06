@@ -397,7 +397,8 @@ function sanitizeNoteHtml(rawHtml) {
   const allowedTags = new Set([
     "A", "B", "BLOCKQUOTE", "BR", "CAPTION", "CODE", "COL", "COLGROUP", "DIV",
     "EM", "FONT", "I", "IMG", "INPUT", "LI", "OL", "P", "PRE", "S", "SPAN", "STRIKE",
-    "STRONG", "TABLE", "TBODY", "TD", "TFOOT", "TH", "THEAD", "TR", "U", "UL"
+    "H1", "H2", "H3", "H4", "H5", "H6", "STRONG", "TABLE", "TBODY", "TD", "TFOOT",
+    "TH", "THEAD", "TR", "U", "UL"
   ]);
   const blockedTags = new Set(["IFRAME", "OBJECT", "SCRIPT", "STYLE", "SVG"]);
   const allowedFontFamilies = new Map([
@@ -567,7 +568,7 @@ function makeNoteChecklistReadOnly(container) {
 function noteHtmlToText(rawHtml) {
   const container = document.createElement("div");
   container.innerHTML = sanitizeNoteHtml(rawHtml);
-  const blockTags = new Set(["BLOCKQUOTE", "DIV", "LI", "P", "PRE", "TABLE", "TR"]);
+  const blockTags = new Set(["BLOCKQUOTE", "DIV", "H1", "H2", "H3", "H4", "H5", "H6", "LI", "P", "PRE", "TABLE", "TR"]);
   let text = "";
 
   const appendText = (node) => {
@@ -2147,7 +2148,12 @@ function editNote(id, onReturnToViewer = null){
     <input class="note-format-image-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
     <div class="note-editor-content">
       <div class="note-editor-context-tools" role="toolbar" aria-label="Selected image or table controls" hidden>
-        <div class="note-editor-image-tools" hidden></div>
+        <div class="note-editor-image-tools" hidden>
+          <button class="note-format-image-remove" type="button" title="Remove selected image" aria-label="Remove selected image">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"></path><path d="M10 11v6M14 11v6"></path><path d="m5 7 1 13h12l1-13M9 7V4h6v3"></path></svg>
+            <span>Remove image</span>
+          </button>
+        </div>
         <div class="note-editor-table-tools" hidden>
           <button class="note-format-table-add-row-before" type="button" title="Add row above" aria-label="Add row above">↑ Row</button>
           <button class="note-format-table-add-row-after" type="button" title="Add row below" aria-label="Add row below">↓ Row</button>
@@ -2613,6 +2619,22 @@ function editNote(id, onReturnToViewer = null){
     positionResizeHandle();
     positionColumnResizeHandle();
   };
+  const removeImageButton = editor.querySelector(".note-format-image-remove");
+  removeImageButton.addEventListener("mousedown", (event) => event.preventDefault());
+  removeImageButton.onclick = () => {
+    if (!selectedNoteImage?.isConnected) return;
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.setStartBefore(selectedNoteImage);
+    range.collapse(true);
+    selectedNoteImage.remove();
+    selectedNoteImage = null;
+    updateContextTools();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    textarea.focus();
+    rememberSelection();
+  };
   const insertImageFile = async (file) => {
     try {
       const { dataUrl, name } = await readImageFile(file);
@@ -3053,21 +3075,28 @@ function editNote(id, onReturnToViewer = null){
     const imageFiles = itemImageFiles.length
       ? itemImageFiles
       : clipboardFiles.filter(file => file.type.startsWith("image/"));
-    if (imageFiles.length) {
+    const html = clipboard.getData("text/html");
+    if (imageFiles.length || html) {
       event.preventDefault();
       rememberSelection();
-      imageFiles.reduce(
+
+      let htmlImageCount = 0;
+      if (html) {
+        const sanitizedHtml = sanitizeNoteHtml(html);
+        const template = document.createElement("template");
+        template.innerHTML = sanitizedHtml;
+        htmlImageCount = template.content.querySelectorAll("img").length;
+        if (!insertEditorHtml(html) && !imageFiles.length) {
+          showFlashMessage("No supported formatted content was found to paste.");
+        }
+      }
+
+      imageFiles.slice(htmlImageCount).reduce(
         (pending, file) => pending.then(() => insertImageFile(file)),
         Promise.resolve()
       );
       return;
     }
-
-    const html = clipboard.getData("text/html");
-    if (!html) return;
-    event.preventDefault();
-    rememberSelection();
-    if (!insertEditorHtml(html)) showFlashMessage("No supported formatted content was found to paste.");
   });
 
   [

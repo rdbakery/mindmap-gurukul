@@ -2838,6 +2838,19 @@ body.dark-mode .node.drop-after {
   background: #eef4f1;
 }
 
+.note-editor-context-tools button svg {
+  position: static;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  pointer-events: none;
+}
+
 .note-editor-resize-handle {
   position: absolute;
   z-index: 3;
