@@ -2903,7 +2903,8 @@ body.dark-mode .node.drop-after {
   position: relative;
 }
 
-.note-format-color-toggle {
+.note-editor-toolbar .note-format-color-toggle {
+  color: #dc2626;
   font-size: 19px;
   font-weight: 700;
   text-decoration: underline;
@@ -4761,6 +4762,10 @@ body.dark-mode .note-format-color-picker {
   background: #383838;
   color: #eaf9ef;
   border-color: #565656;
+}
+
+body.dark-mode .note-editor-toolbar .note-format-color-toggle {
+  color: #ef4444;
 }
 
 body.dark-mode .note-editor-toolbar button:hover,
