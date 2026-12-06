@@ -3169,11 +3169,11 @@ function editYoutube(id){
   editor.dataset.id = id;
 
   editor.innerHTML = `
-    <div class="youtube-editor-header">YouTube Link</div>
+    <div class="youtube-editor-header">Video Explanation</div>
 
     <input type="text"
       class="youtube-input"
-      placeholder="Paste YouTube link..."
+      placeholder="Paste video explanation URL..."
       value="${node.youtube || ""}"
     />
 
@@ -3217,7 +3217,7 @@ function editYoutube(id){
   };
 
   editor.querySelector(".remove").onclick = () => {
-    if (confirm("Remove YouTube link?")) {
+    if (confirm("Remove video explanation?")) {
       pushHistory();
       node.youtube = "";
       editor.remove();
@@ -3253,11 +3253,11 @@ function editViewMap(id) {
   editor.dataset.id = id;
 
   editor.innerHTML = `
-    <div class="youtube-editor-header">View Map Link</div>
+    <div class="youtube-editor-header">Map Explanation</div>
 
     <input type="text"
       class="youtube-input"
-      placeholder="Paste map URL..."
+      placeholder="Paste map explanation URL..."
       value="${node.viewMap || ""}"
     />
 
@@ -3300,7 +3300,7 @@ function editViewMap(id) {
   const removeBtn = editor.querySelector(".remove");
   if (removeBtn) {
     removeBtn.onclick = () => {
-      if (confirm("Remove View Map link?")) {
+      if (confirm("Remove map explanation?")) {
         pushHistory();
         node.viewMap = "";
         editor.remove();
@@ -3929,7 +3929,6 @@ const nodeLabel = hiddenInQuiz ? "?" : n.text;
 const masteryStatus = getNodeMastery(n.id);
 const hasExplanation = Boolean(n.youtube);
 const hasViewMap = Boolean(n.viewMap);
-const hasBothLinks = hasExplanation && hasViewMap;
 
 el.className =
   "node" +
@@ -3937,8 +3936,7 @@ el.className =
   (n.note ? " has-note" : "") +
   (hiddenInQuiz ? " quiz-hidden" : "") +
   (nodeMatchesSearch(n) ? " search-hit" : "") +
-  (searchResults[searchIndex] === n.id ? " active-hit" : "") +
-  (hasBothLinks ? " has-rich-links" : hasExplanation ? " has-explanation-link" : hasViewMap ? " has-viewmap-link" : "");
+  (searchResults[searchIndex] === n.id ? " active-hit" : "");
 
 
 if (focusedNodeId && !isInFocusedPath(n, focusedNodeId)) {
@@ -4087,6 +4085,37 @@ ${APP_CONFIG.features.youtube ? (isAdmin
   };
 
   el.append(h, m);
+
+if (hasExplanation || hasViewMap) {
+  if (hasExplanation) {
+    const linkIcon = document.createElement("button");
+    linkIcon.className = "node-attachment-icon node-link-icon";
+    if (hasViewMap) linkIcon.classList.add("node-link-icon-paired");
+    linkIcon.type = "button";
+    linkIcon.setAttribute("aria-label", "Open video explanation");
+    linkIcon.title = "Video explanation";
+    linkIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4 11 13"></path><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"></path></svg>';
+    linkIcon.onclick = (event) => {
+      event.stopPropagation();
+      openYoutube(n.id);
+    };
+    el.appendChild(linkIcon);
+  }
+
+  if (hasViewMap) {
+    const mapIcon = document.createElement("button");
+    mapIcon.className = "node-attachment-icon node-map-icon";
+    mapIcon.type = "button";
+    mapIcon.setAttribute("aria-label", "Open map explanation");
+    mapIcon.title = "Map explanation";
+    mapIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"></path><path d="M9 3v15M15 6v15"></path></svg>';
+    mapIcon.onclick = (event) => {
+      event.stopPropagation();
+      openViewMap(n.id);
+    };
+    el.appendChild(mapIcon);
+  }
+}
 
 if (APP_CONFIG.features.notes && n.note && !hiddenInQuiz) {
   const noteIcon = document.createElement("button");
