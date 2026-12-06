@@ -3049,8 +3049,10 @@ function editNote(id, onReturnToViewer = null){
       .filter(item => item.kind === "file")
       .map(item => item.getAsFile())
       .filter(Boolean);
-    const imageFiles = [...new Set([...clipboardFiles, ...itemFiles])]
-      .filter(file => file.type.startsWith("image/"));
+    const itemImageFiles = itemFiles.filter(file => file.type.startsWith("image/"));
+    const imageFiles = itemImageFiles.length
+      ? itemImageFiles
+      : clipboardFiles.filter(file => file.type.startsWith("image/"));
     if (imageFiles.length) {
       event.preventDefault();
       rememberSelection();
