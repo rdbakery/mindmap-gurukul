@@ -2360,6 +2360,19 @@ function editNote(id, onReturnToViewer = null){
 
     const fragment = document.createDocumentFragment();
     chunks.forEach((chunk) => {
+      if (chunk.isSelected && format === "paragraph") {
+        chunk.items.forEach((item) => {
+          setChecklistItem(item, false);
+          const hasNestedList = Array.from(item.children).some(child =>
+            child.tagName === "UL" || child.tagName === "OL"
+          );
+          const paragraph = document.createElement(hasNestedList ? "div" : "p");
+          while (item.firstChild) paragraph.appendChild(item.firstChild);
+          fragment.appendChild(paragraph);
+        });
+        return;
+      }
+
       const tagName = chunk.isSelected
         ? format === "numbered" ? "OL" : "UL"
         : list.tagName;
@@ -2424,7 +2437,10 @@ function editNote(id, onReturnToViewer = null){
 
     selectedListItems.forEach((items, list) => {
       if (list?.isConnected && (list.tagName === "UL" || list.tagName === "OL")) {
-        transformExistingList(list, items, format);
+        const currentFormat = list.classList.contains("note-checklist")
+          ? "checklist"
+          : list.tagName === "OL" ? "numbered" : "bullet";
+        transformExistingList(list, items, currentFormat === format ? "paragraph" : format);
       }
     });
 
@@ -3096,6 +3112,16 @@ function editNote(id, onReturnToViewer = null){
         Promise.resolve()
       );
       return;
+    }
+
+    const plainText = clipboard.getData("text/plain");
+    if (plainText) {
+      event.preventDefault();
+      rememberSelection();
+      const plainTextHtml = escapeHtml(plainText).replace(/\r\n?|\n/g, "<br>");
+      if (!insertEditorHtml(plainTextHtml)) {
+        showFlashMessage("Place the cursor in the note before pasting text.");
+      }
     }
   });
 
