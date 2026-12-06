@@ -1205,6 +1205,13 @@ async function removeReviewItems(ids) {
 let currentMap=null, activeId=null;
 let undoStack=[], redoStack=[];
 const LAST_ACTIVE_MAP_KEY = "lastActiveMapId";
+const BACKUP_WARNING_DATE_KEY = "backupWarningLastShownDate";
+const IMPORT_GUIDE_SEEN_KEY = "importGuideSeen";
+const IMPORT_GUIDE_PENDING_KEY = "importGuidePending";
+
+function getLocalDateKey(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
 
 async function disableOfflineCaching() {
   try {
@@ -1247,6 +1254,9 @@ async function disableOfflineCaching() {
 
   await document.fonts.ready;
   const maps=await listMaps();
+  const shouldShowImportGuide = localStorage.getItem(IMPORT_GUIDE_SEEN_KEY) !== "true"
+    && (maps.length === 0 || localStorage.getItem(IMPORT_GUIDE_PENDING_KEY) === "true");
+  if (maps.length === 0) localStorage.setItem(IMPORT_GUIDE_PENDING_KEY, "true");
   if(!maps.length){
     activeId=uid();
 currentMap={
@@ -1294,7 +1304,10 @@ currentMap={
   refreshSelector();
   refreshTestSelector();
   await render();
-  showBackupWarningPopup();
+  const backupWarningShown = showBackupWarningPopup(() => {
+    if (shouldShowImportGuide) showImportGuide();
+  });
+  if (shouldShowImportGuide && !backupWarningShown) showImportGuide();
 })().catch(error => {
   console.error("Application failed to initialize", error);
 
@@ -1318,7 +1331,10 @@ currentMap={
   document.body.appendChild(errorScreen);
 });
 
-function showBackupWarningPopup() {
+function showBackupWarningPopup(onClose) {
+  if (localStorage.getItem(BACKUP_WARNING_DATE_KEY) === getLocalDateKey()) return false;
+  localStorage.setItem(BACKUP_WARNING_DATE_KEY, getLocalDateKey());
+
   const existingOverlay = document.getElementById('backupWarningOverlay');
   const existingModal = document.getElementById('backupWarningModal');
   if (existingOverlay) existingOverlay.remove();
@@ -1326,7 +1342,7 @@ function showBackupWarningPopup() {
 
   const overlay = document.createElement('div');
   overlay.id = 'backupWarningOverlay';
-  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.82);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);z-index:99998;";
+  overlay.className = "backup-warning-overlay";
   document.body.appendChild(overlay);
 
   const modal = document.createElement('div');
@@ -1335,22 +1351,24 @@ function showBackupWarningPopup() {
 
   modal.innerHTML = `
     <div class="important-notice-header">
-      <div><span class="important-notice-kicker">Important reminder</span><h3>Back up your notes</h3></div>
+      <div class="backup-notice-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3v11m0 0 4-4m-4 4-4-4"></path><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"></path></svg>
+      </div>
+      <h3>Back up your notes</h3>
     </div>
     <div class="important-notice-body">
-      <p>Mindmaps and quizzes are saved in this browser.</p>
-      <div class="important-notice-callout"><strong>Back up first</strong><span>Export mindmaps before clearing browser data.</span></div>
+      <p class="backup-notice-message">Export a backup before clearing browser data.</p>
     </div>
     <div class="important-notice-actions">
+      <button id="backupExportBtn" class="backup-export-button" type="button">Export all mind maps</button>
       <button id="closeBackupWarningBtn" class="save" type="button" disabled>Continue (5)</button>
-      <span id="backupWarningCountdown" role="status" aria-live="polite">Continue in 5 seconds.</span>
     </div>
   `;
 
   document.body.appendChild(modal);
 
   const understandButton = document.getElementById('closeBackupWarningBtn');
-  const countdown = document.getElementById('backupWarningCountdown');
+  const exportButton = document.getElementById('backupExportBtn');
   let secondsRemaining = 5;
   const countdownInterval = window.setInterval(() => {
     secondsRemaining -= 1;
@@ -1358,11 +1376,9 @@ function showBackupWarningPopup() {
       window.clearInterval(countdownInterval);
       understandButton.disabled = false;
       understandButton.textContent = 'Continue';
-      countdown.textContent = 'You can continue.';
       return;
     }
     understandButton.textContent = `Continue (${secondsRemaining})`;
-    countdown.textContent = `Continue in ${secondsRemaining} seconds.`;
   }, 1000);
 
   const closeModal = () => {
@@ -1373,15 +1389,162 @@ function showBackupWarningPopup() {
 
   understandButton.onclick = () => {
     closeModal();
-    const picker = document.querySelector(".preimported-picker");
-    if (!picker) return;
+    if (onClose) {
+      onClose();
+      return;
+    }
 
-    picker.classList.add("is-highlighting");
-    window.setTimeout(() => {
-      picker.classList.remove("is-highlighting");
-      picker.classList.add("is-highlighted");
-    }, 5000);
+    highlightPreImportedPicker();
   };
+  exportButton.onclick = () => {
+    exportButton.disabled = true;
+    exportButton.textContent = "Preparing backup…";
+    exportAllMaps().then(() => {
+      exportButton.textContent = "Backup downloaded";
+    }).catch(error => {
+      console.error("Unable to export backup from reminder", error);
+      showFlashMessage("Unable to export backup. Please try again.");
+      exportButton.disabled = false;
+      exportButton.textContent = "Retry backup export";
+    });
+  };
+  return true;
+}
+
+function highlightPreImportedPicker() {
+  const picker = document.querySelector(".preimported-picker");
+  if (!picker) return;
+
+  picker.classList.remove("is-highlighting", "is-highlighted");
+  void picker.offsetWidth;
+  picker.classList.add("is-highlighting");
+  window.setTimeout(() => {
+    picker.classList.remove("is-highlighting");
+    picker.classList.add("is-highlighted");
+  }, 5000);
+}
+
+function showImportGuide() {
+  if (document.getElementById("importGuide")) return;
+
+  const steps = [
+    {
+      target: "#importGuideSampleTarget",
+      title: "Start with a sample",
+      description: "Open this list and choose a map under “PRE-IMPORTED NOTES”."
+    },
+    {
+      target: "#importGuideSingleTarget",
+      title: "Import one mind map",
+      description: "Choose a single mind map backup file (.json)."
+    },
+    {
+      target: "#importGuideExportTarget",
+      title: "Export this mind map",
+      description: "Save a backup of the map you are viewing."
+    },
+    {
+      target: ".node[data-depth=\"0\"] .menu-btn",
+      title: "Explore node actions",
+      description: "Open this menu to add or edit nodes, add notes, and mark important topics."
+    }
+  ];
+  let stepIndex = 0;
+  const guide = document.createElement("div");
+  guide.id = "importGuide";
+  guide.className = "import-guide";
+  guide.setAttribute("role", "status");
+  guide.setAttribute("aria-live", "polite");
+  guide.innerHTML = `
+    <span class="import-guide-step"></span>
+    <strong class="import-guide-title"></strong>
+    <span class="import-guide-description"></span>
+    <div class="import-guide-actions">
+      <button class="import-guide-skip" type="button">Skip</button>
+      <button class="import-guide-next" type="button">Next</button>
+    </div>
+  `;
+  document.body.appendChild(guide);
+
+  let currentTarget = null;
+  let isClosing = false;
+  let closeTimeout = 0;
+  const finishClose = () => {
+    if (!isClosing) return;
+    window.clearTimeout(closeTimeout);
+    window.removeEventListener("resize", positionGuide);
+    window.removeEventListener("scroll", positionGuide, true);
+    document.removeEventListener("keydown", handleGuideKeydown);
+    guide.removeEventListener("animationend", onGuideAnimationEnd);
+    guide.remove();
+    localStorage.setItem(IMPORT_GUIDE_SEEN_KEY, "true");
+    localStorage.removeItem(IMPORT_GUIDE_PENDING_KEY);
+  };
+  const onGuideAnimationEnd = event => {
+    if (event.target === guide && guide.classList.contains("is-exiting")) finishClose();
+  };
+  const positionGuide = () => {
+    if (!currentTarget) return;
+    const targetRect = currentTarget.getBoundingClientRect();
+    const guideWidth = Math.min(320, window.innerWidth - 32);
+    const left = Math.max(16, Math.min(
+      targetRect.left + targetRect.width / 2 - guideWidth / 2,
+      window.innerWidth - guideWidth - 16
+    ));
+    guide.style.left = `${left}px`;
+    guide.style.width = `${guideWidth}px`;
+    const guideHeight = guide.offsetHeight;
+    const below = targetRect.bottom + 14;
+    const top = below + guideHeight <= window.innerHeight - 12
+      ? below
+      : Math.max(76, targetRect.top - guideHeight - 14);
+    guide.classList.toggle("is-above", top < targetRect.bottom);
+    guide.style.top = `${top}px`;
+    guide.style.setProperty("--import-guide-arrow-left", `${Math.max(18, Math.min(targetRect.left + targetRect.width / 2 - left - 8, guideWidth - 26))}px`);
+  };
+  const closeGuide = () => {
+    if (isClosing) return;
+    isClosing = true;
+    currentTarget?.classList.remove("import-guide-target");
+    guide.classList.add("is-exiting");
+    closeTimeout = window.setTimeout(finishClose, 240);
+  };
+  const showStep = () => {
+    currentTarget?.classList.remove("import-guide-target");
+    currentTarget = document.querySelector(steps[stepIndex].target);
+    if (!currentTarget) {
+      closeGuide();
+      return;
+    }
+
+    currentTarget.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    currentTarget.classList.add("import-guide-target");
+    if (stepIndex === 0) highlightPreImportedPicker();
+    guide.querySelector(".import-guide-step").textContent = `${stepIndex + 1} of ${steps.length}`;
+    guide.querySelector(".import-guide-title").textContent = steps[stepIndex].title;
+    guide.querySelector(".import-guide-description").textContent = steps[stepIndex].description;
+    guide.querySelector(".import-guide-next").textContent = stepIndex === steps.length - 1 ? "Done" : "Next";
+    window.requestAnimationFrame(positionGuide);
+  };
+  const handleGuideKeydown = event => {
+    if (event.key === "Escape") closeGuide();
+  };
+
+  guide.querySelector(".import-guide-skip").onclick = closeGuide;
+  guide.querySelector(".import-guide-next").onclick = () => {
+    if (isClosing) return;
+    stepIndex += 1;
+    if (stepIndex === steps.length) {
+      closeGuide();
+      return;
+    }
+    showStep();
+  };
+  guide.addEventListener("animationend", onGuideAnimationEnd);
+  document.addEventListener("keydown", handleGuideKeydown);
+  window.addEventListener("resize", positionGuide);
+  window.addEventListener("scroll", positionGuide, true);
+  showStep();
 }
 
 /* ================= MAP MGMT ================= */
