@@ -3227,8 +3227,9 @@ function editNote(id, onReturnToViewer = null){
     node.noteHtml = sanitizeNoteHtml(textarea.innerHTML.replace(/\u200B/g, ""));
     node.note = noteHtmlToText(node.noteHtml);
     closeEditor();
-    await render();
+    const renderPromise = render();
     onReturnToViewer?.();
+    await renderPromise;
   };
 }
 
