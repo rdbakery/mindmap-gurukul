@@ -2080,6 +2080,7 @@ function editNote(id, onReturnToViewer = null){
       <button class="note-format-italic" type="button" title="Italic selected text" aria-label="Italic selected text"><em>I</em></button>
       <button class="note-format-underline" type="button" title="Underline selected text" aria-label="Underline selected text"><u>U</u></button>
       <button class="note-format-link" type="button" title="Add hyperlink to selected text" aria-label="Add hyperlink to selected text">🔗</button>
+      <button class="note-format-unlink" type="button" title="Remove hyperlink" aria-label="Remove hyperlink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07l-1.22 1.22"></path><path d="M14 11a5 5 0 0 0-7.07 0l-2.12 2.12a5 5 0 0 0 7.07 7.07l1.22-1.22"></path><path d="m3 3 18 18"></path></svg></button>
       <button class="note-format-code" type="button" title="Format selected text as a code block" aria-label="Format selected text as a code block"><code>{ }</code></button>
       <button class="note-format-unordered-list" type="button" title="Bulleted list" aria-label="Bulleted list">
         <span class="note-list-icon note-bulleted-list-icon" aria-hidden="true">
@@ -2295,7 +2296,7 @@ function editNote(id, onReturnToViewer = null){
     rememberSelection();
     event.preventDefault();
   });
-  [".note-format-link", ".note-format-code"].forEach((selector) => {
+  [".note-format-link", ".note-format-unlink", ".note-format-code"].forEach((selector) => {
     editor.querySelector(selector).addEventListener("mousedown", (event) => {
       rememberSelection();
       event.preventDefault();
@@ -2915,6 +2916,40 @@ function editNote(id, onReturnToViewer = null){
       document.execCommand("insertHTML", false,
         `<a href="${escapeHtml(href)}">${escapeHtml(linkText.trim())}</a>`);
     }
+    textarea.focus();
+    rememberSelection();
+  };
+  editor.querySelector(".note-format-unlink").onclick = () => {
+    restoreSelection();
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || !textarea.contains(selection.anchorNode)) {
+      showFlashMessage("Select a hyperlink to remove it.");
+      return;
+    }
+
+    const range = selection.getRangeAt(0);
+    const anchorNode = range.startContainer instanceof Element
+      ? range.startContainer
+      : range.startContainer.parentElement;
+    const anchor = anchorNode?.closest("a");
+    if (range.collapsed && anchor && textarea.contains(anchor)) {
+      range.selectNodeContents(anchor);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    const hasSelectedLink = Array.from(textarea.querySelectorAll("a")).some(link => {
+      try {
+        return selection.getRangeAt(0).intersectsNode(link);
+      } catch {
+        return false;
+      }
+    });
+    if (!hasSelectedLink) {
+      showFlashMessage("Select a hyperlink to remove it.");
+      return;
+    }
+
+    document.execCommand("unlink", false);
     textarea.focus();
     rememberSelection();
   };
@@ -4777,11 +4812,15 @@ function startNodeQuiz(nodeId, quizId = null) {
   if (!quiz || !Array.isArray(quiz.questions)) return;
 
   const quizData = JSON.parse(JSON.stringify(quiz.questions));
+  const quizLanguages = Array.isArray(quiz.languages) && quiz.languages.length
+    ? quiz.languages
+    : ["en", "hi"];
+  const defaultLang = quizLanguages.includes("hi") && !quizLanguages.includes("en") ? "hi" : "en";
   const timer = quiz.timerSeconds !== undefined ? quiz.timerSeconds : 600;
   const mode = quiz.quizMode || 'submit';
   const title = quiz.quizName || (node.text ? `${node.text} - Quiz` : 'Quiz');
 
-  showAIQuizModal(quizData, true, null, timer, nodeId, 'en', title, mode, quiz.id || "legacy");
+  showAIQuizModal(quizData, true, null, timer, nodeId, defaultLang, title, mode, quiz.id || "legacy", quizLanguages);
 }
 
 async function importPreImportedQuiz(fileName){
@@ -6297,6 +6336,7 @@ function openQuizSettingsModal(id) {
         <select id="qsLang" style="width:100%; padding:8px; border-radius:6px; border:1px solid #d1d5db; font-size:14px; background:transparent; color:inherit;">
           <option value="English" selected>English</option>
           <option value="Hindi">Hindi (हिंदी)</option>
+          <option value="Both">English + Hindi</option>
         </select>
       </div>
       <div style="margin-bottom:16px;">
@@ -6391,17 +6431,31 @@ async function fetchQuizFromAI(content, settings = { qsCount: 25, qsDiff: "Mediu
   if (!apiKey) {
     return null;
   }
+  const languageMode = settings.qsLang === "Hindi" || settings.qsLang === "Both"
+    ? settings.qsLang
+    : "English";
+  const includeEnglish = languageMode !== "Hindi";
+  const includeHindi = languageMode !== "English";
 
   if (APP_CONFIG.dev && APP_CONFIG.dev.mockAIQuizResponse) {
     return new Promise(resolve => {
       setTimeout(() => {
         const mockQuestions = [];
         for (let i = 1; i <= settings.qsCount; i++) {
+          const optionText = language => language === "en"
+            ? Array.from({ length: 4 }, (_, index) => includeEnglish ? `Option ${String.fromCharCode(65 + index)} for Q${i}` : "")
+            : Array.from({ length: 4 }, (_, index) => includeHindi ? `प्रश्न ${i} के लिए विकल्प ${String.fromCharCode(2309 + index)}` : "");
           mockQuestions.push({
-            question: { en: `This is mock question ${i} generated for testing.`, hi: `यह परीक्षण के लिए उत्पन्न मॉक प्रश्न ${i} है।` },
-            options: { en: [`Option A for Q${i}`, `Option B for Q${i}`, `Option C for Q${i}`, `Option D for Q${i}`], hi: [`प्रश्न ${i} के लिए विकल्प ए`, `प्रश्न ${i} के लिए विकल्प बी`, `प्रश्न ${i} के लिए विकल्प सी`, `प्रश्न ${i} के लिए विकल्प डी`] },
+            question: {
+              en: includeEnglish ? `This is mock question ${i} generated for testing.` : "",
+              hi: includeHindi ? `यह परीक्षण के लिए उत्पन्न मॉक प्रश्न ${i} है।` : ""
+            },
+            options: { en: optionText("en"), hi: optionText("hi") },
             answer: i % 4,
-            explanation: { en: `This is a mock explanation for question ${i}. Option ${String.fromCharCode(65 + (i % 4))} is the correct answer.`, hi: `यह प्रश्न ${i} का स्पष्टीकरण है। विकल्प ${String.fromCharCode(65 + (i % 4))} सही उत्तर है।` },
+            explanation: {
+              en: includeEnglish ? `This is a mock explanation for question ${i}. Option ${String.fromCharCode(65 + (i % 4))} is the correct answer.` : "",
+              hi: includeHindi ? `यह प्रश्न ${i} का स्पष्टीकरण है। विकल्प ${String.fromCharCode(2309 + (i % 4))} सही उत्तर है।` : ""
+            },
             pyq: i % 3 === 0 ? `SSC-202${i % 10}` : ""
           });
         }
@@ -6412,7 +6466,10 @@ async function fetchQuizFromAI(content, settings = { qsCount: 25, qsDiff: "Mediu
 
   const promptText = `Generate a ${settings.qsCount}-question multiple choice quiz based on the following mind map structure, detailed notes, and previous year question (PYQ) tags. Prioritize generating questions for topics that have PYQ tags.
 The difficulty level should be ${settings.qsDiff}.
-You must provide the quiz (questions, options, and explanations) in BOTH English and Hindi.
+Language selection: ${languageMode}.
+${languageMode === "Both"
+    ? "Provide all questions, options, and explanations in both English and Hindi."
+    : `Provide all questions, options, and explanations in ${languageMode} only. Put empty strings in the unselected language fields, and keep the unselected options array the same length using empty strings.`}
 If a question is based on a PYQ of an Indian govt exam (or any exam mentioned in the tags), include the exam name and year in the "pyq" field.
 Return ONLY a valid JSON array of objects with this exact structure:
 [{"question": {"en": "...", "hi": "..."}, "options": {"en": ["...", "...", "...", "..."], "hi": ["...", "...", "...", "..."]}, "answer": 0, "explanation": {"en": "...", "hi": "..."}, "pyq": "Exam name and year if applicable, else empty string"}] // answer is the 0-based index of the correct option. Do NOT wrap in markdown code blocks.
@@ -6503,7 +6560,8 @@ async function generateQuizForNode(id, content, settings = { qsCount: 25, qsDiff
   if (loadingOverlay) loadingOverlay.remove();
   
   if (quizData && Array.isArray(quizData)) {
-    const defaultLang = settings.qsLang === "Hindi" ? "hi" : "en";
+    const quizLanguages = settings.qsLang === "Hindi" ? ["hi"] : settings.qsLang === "Both" ? ["en", "hi"] : ["en"];
+    const defaultLang = quizLanguages.includes("en") ? "en" : "hi";
     
     // Save generated quiz on the node (do not add to global saved quizzes list)
     const node = find(currentMap, id);
@@ -6524,6 +6582,7 @@ async function generateQuizForNode(id, content, settings = { qsCount: 25, qsDiff
       score: `0/${quizData.length}`,
       timerSeconds: settings.qsTimer,
       quizMode: settings.quizMode || 'submit',
+      languages: quizLanguages,
       questions: quizData
     };
 
@@ -6536,7 +6595,7 @@ async function generateQuizForNode(id, content, settings = { qsCount: 25, qsDiff
     await render();
     showFlashMessage("✅ Quiz saved to node!");
 
-    showAIQuizModal(JSON.parse(JSON.stringify(quizData)), true, null, settings.qsTimer, id, defaultLang, quizName, settings.quizMode || 'submit', quizExport.id);
+    showAIQuizModal(JSON.parse(JSON.stringify(quizData)), true, null, settings.qsTimer, id, defaultLang, quizName, settings.quizMode || 'submit', quizExport.id, quizLanguages);
   }
 }
 
@@ -6544,6 +6603,9 @@ function editNodeQuiz(nodeId, quizId, quizRecord) {
   if (!isAdmin || !nodeId || !quizRecord) return;
   const node = find(currentMap, nodeId);
   if (!node || !findNodeQuiz(node, quizId)) return;
+  const quizLanguages = Array.isArray(quizRecord.languages) && quizRecord.languages.length
+    ? quizRecord.languages.filter(language => language === "en" || language === "hi")
+    : ["en"];
 
   const asBilingual = value => typeof value === "string"
     ? { en: value, hi: value }
@@ -6731,8 +6793,9 @@ function editNodeQuiz(nodeId, quizId, quizRecord) {
     const timerSeconds = Math.max(0, Number.parseInt(document.getElementById("nodeQuizTimer").value, 10) || 0);
     const quizMode = document.getElementById("nodeQuizMode").value === "instant" ? "instant" : "submit";
     const invalidQuestion = questions.findIndex(question =>
-      !question.question.en.trim() || question.options.length < 2 ||
-      question.options.some(option => !option.en.trim()) ||
+      quizLanguages.some(language =>
+        !question.question[language].trim() || question.options.some(option => !option[language].trim())
+      ) || question.options.length < 2 ||
       question.answer < 0 || question.answer >= question.options.length
     );
     if (!quizName) {
@@ -6740,7 +6803,8 @@ function editNodeQuiz(nodeId, quizId, quizRecord) {
       return;
     }
     if (invalidQuestion >= 0) {
-      alert(`Question ${invalidQuestion + 1} needs English question text and at least two English answer options.`);
+      const requiredLanguageNames = quizLanguages.map(language => language === "hi" ? "Hindi" : "English").join(" and ");
+      alert(`Question ${invalidQuestion + 1} needs ${requiredLanguageNames} question text and at least two answer options.`);
       return;
     }
 
@@ -6749,6 +6813,7 @@ function editNodeQuiz(nodeId, quizId, quizRecord) {
       savedQuiz.quizName = quizName;
       savedQuiz.timerSeconds = timerSeconds;
       savedQuiz.quizMode = quizMode;
+      savedQuiz.languages = quizLanguages;
       savedQuiz.questions = questions.map(question => ({
         ...question,
         options: {
@@ -6765,7 +6830,10 @@ function editNodeQuiz(nodeId, quizId, quizRecord) {
   };
 }
 
-async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, timerSeconds = 600, nodeId = null, defaultLang = 'en', quizTitle = null, quizMode = 'submit', nodeQuizId = null) {
+async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, timerSeconds = 600, nodeId = null, defaultLang = 'en', quizTitle = null, quizMode = 'submit', nodeQuizId = null, availableLanguages = ["en", "hi"]) {
+  availableLanguages = Array.isArray(availableLanguages) && availableLanguages.length
+    ? availableLanguages.filter(language => language === "en" || language === "hi")
+    : ["en", "hi"];
   const existing = document.getElementById('aiQuizModal');
   const existingOverlay = document.getElementById('aiQuizOverlay');
   if (existing) existing.remove();
@@ -6934,7 +7002,9 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   
   const toggleQuizLangBtn = document.getElementById('toggleQuizLangBtn');
   if (toggleQuizLangBtn) {
+    toggleQuizLangBtn.hidden = !availableLanguages.includes("en") || !availableLanguages.includes("hi");
     toggleQuizLangBtn.onclick = () => {
+      if (toggleQuizLangBtn.hidden) return;
       const current = modal.getAttribute("data-lang");
       modal.setAttribute("data-lang", current === "en" ? "hi" : "en");
     };
@@ -7340,7 +7410,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
           title = quiz.quizName || (node.text ? `${node.text} - Quiz` : (currentMap ? `${currentMap.text} - Quiz` : 'Quiz'));
         }
       }
-      showAIQuizModal(JSON.parse(JSON.stringify(retakeQuizData)), true, savedQuizId, timerSeconds, nodeId, currentLang, title, quizModeState, nodeQuizId);
+      showAIQuizModal(JSON.parse(JSON.stringify(retakeQuizData)), true, savedQuizId, timerSeconds, nodeId, currentLang, title, quizModeState, nodeQuizId, availableLanguages);
     };
 
   };
