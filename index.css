@@ -2736,7 +2736,9 @@ body.dark-mode .node.drop-after {
 }
 
 .note-editor-toolbar .note-format-font-size {
-  width: 62px;
+  width: 68px;
+  min-width: 68px;
+  box-sizing: border-box;
 }
 
 .note-editor-toolbar .note-format-table,
@@ -8906,4 +8908,114 @@ html[data-canvas-grid="off"] #canvas {
   .note-editor-fullscreen .note-editor-toolbar .note-format-image {
     min-width: 82px;
   }
+
+  /* Toolbar touch targets are larger on mobile, but color swatches must keep
+     their compact grid dimensions or they overflow and hide their colors. */
+  .note-editor-fullscreen .note-editor-toolbar .note-format-swatch {
+    width: 23px;
+    min-width: 23px;
+    height: 23px;
+    min-height: 23px;
+    flex: 0 0 23px;
+    padding: 0;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar .note-format-font-size {
+    width: 68px;
+    min-width: 68px;
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+}
+
+/* Keep the palette's own colors above the fullscreen toolbar button surface. */
+.note-editor-fullscreen .note-editor-toolbar .note-format-swatch {
+  display: block;
+  width: 23px !important;
+  min-width: 23px !important;
+  max-width: 23px !important;
+  height: 23px !important;
+  min-height: 23px !important;
+  max-height: 23px !important;
+  flex: 0 0 23px !important;
+  padding: 0 !important;
+  background-color: var(--swatch-color) !important;
+  background-image: none !important;
+  transform: none !important;
+  box-shadow: none;
+}
+
+.note-editor-fullscreen .note-editor-toolbar .note-format-swatch:hover,
+.note-editor-fullscreen .note-editor-toolbar .note-format-swatch:focus,
+.note-editor-fullscreen .note-editor-toolbar .note-format-swatch:focus-visible,
+.note-editor-fullscreen .note-editor-toolbar .note-format-swatch:active {
+  background-color: var(--swatch-color) !important;
+  background-image: none !important;
+  box-shadow: none;
+  transform: none;
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+
+.note-editor-fullscreen .note-format-popover {
+  width: max-content;
+  max-width: calc(100vw - 24px);
+}
+
+.note-editor-fullscreen .note-format-palette {
+  grid-template-columns: repeat(8, 23px);
+}
+
+.note-editor-fullscreen .note-format-recent-swatches .note-format-swatch {
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  flex-basis: 30px !important;
+}
+
+.note-editor-fullscreen .note-editor-toolbar .note-format-default-color {
+  display: flex;
+  width: 100% !important;
+  max-width: none;
+  min-height: 0;
+  height: auto;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-top: 1px solid #d1d5db;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #374151;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: left;
+  white-space: nowrap;
+  transform: none;
+}
+
+.note-editor-fullscreen .note-editor-toolbar .note-format-default-color:hover,
+.note-editor-fullscreen .note-editor-toolbar .note-format-default-color:focus,
+.note-editor-fullscreen .note-editor-toolbar .note-format-default-color:active {
+  background: #eef4f1;
+  box-shadow: none;
+  transform: none;
+}
+
+.note-editor-fullscreen .note-editor-toolbar .note-format-default-color span:first-child {
+  flex: 0 0 auto;
+  color: var(--note-default-font-color);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.note-editor-fullscreen .note-format-popover .note-format-color-picker {
+  width: 100%;
+  box-sizing: border-box;
 }
