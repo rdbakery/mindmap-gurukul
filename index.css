@@ -2764,7 +2764,7 @@ body.dark-mode .node.drop-after {
   pointer-events: none;
 }
 
-.note-editor-toolbar .note-format-unlink svg {
+.note-editor-toolbar .note-format-link-toggle svg {
   position: static;
   width: 17px;
   height: 17px;
@@ -2774,6 +2774,12 @@ body.dark-mode .node.drop-after {
   stroke-linejoin: round;
   stroke-width: 1.8;
   pointer-events: none;
+}
+
+.note-editor-toolbar .note-format-link-toggle.is-unlink {
+  border-color: #9dc9c0;
+  background: #eef8f5;
+  color: #176b63;
 }
 
 .note-editor-toolbar .note-format-table svg rect,

@@ -2080,8 +2080,7 @@ function editNote(id, onReturnToViewer = null){
       <button class="note-format-bold" type="button" title="Bold selected text" aria-label="Bold selected text"><strong>B</strong></button>
       <button class="note-format-italic" type="button" title="Italic selected text" aria-label="Italic selected text"><em>I</em></button>
       <button class="note-format-underline" type="button" title="Underline selected text" aria-label="Underline selected text"><u>U</u></button>
-      <button class="note-format-link" type="button" title="Add hyperlink to selected text" aria-label="Add hyperlink to selected text">🔗</button>
-      <button class="note-format-unlink" type="button" title="Remove hyperlink" aria-label="Remove hyperlink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07l-1.22 1.22"></path><path d="M14 11a5 5 0 0 0-7.07 0l-2.12 2.12a5 5 0 0 0 7.07 7.07l1.22-1.22"></path><path d="m3 3 18 18"></path></svg></button>
+      <button class="note-format-link-toggle" type="button" title="Add or remove a hyperlink" aria-label="Add or remove a hyperlink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13.5 4-4"></path><path d="M8.5 15H7a4 4 0 0 1 0-8h4"></path><path d="M15.5 9H17a4 4 0 0 1 0 8h-4"></path></svg></button>
       <button class="note-format-code" type="button" title="Format selected text as a code block" aria-label="Format selected text as a code block"><code>{ }</code></button>
       <button class="note-format-unordered-list" type="button" title="Bulleted list" aria-label="Bulleted list">
         <span class="note-list-icon note-bulleted-list-icon" aria-hidden="true">
@@ -2195,11 +2194,37 @@ function editNote(id, onReturnToViewer = null){
   editor.closeNoteEditor = closeEditor;
   document.addEventListener("keydown", handleEditorEscape);
 
+  const linkToggleButton = editor.querySelector(".note-format-link-toggle");
+  const findLinkForRange = (range) => {
+    if (!range || !textarea.contains(range.commonAncestorContainer)) return null;
+    const startElement = range.startContainer instanceof Element
+      ? range.startContainer
+      : range.startContainer.parentElement;
+    const startLink = startElement?.closest("a");
+    if (startLink && textarea.contains(startLink)) return startLink;
+    return Array.from(textarea.querySelectorAll("a")).find(link => {
+      try {
+        return range.intersectsNode(link);
+      } catch {
+        return false;
+      }
+    }) || null;
+  };
+  const updateLinkToggleButton = () => {
+    const isOnLink = Boolean(findLinkForRange(savedSelection));
+    linkToggleButton.classList.toggle("is-unlink", isOnLink);
+    linkToggleButton.title = isOnLink ? "Remove hyperlink" : "Add hyperlink to selected text";
+    linkToggleButton.setAttribute("aria-label", linkToggleButton.title);
+    linkToggleButton.innerHTML = isOnLink
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07l-1.22 1.22"></path><path d="M14 11a5 5 0 0 0-7.07 0L4.81 8.88a5 5 0 0 1 7.07-7.07l1.22 1.22"></path><path d="m3 3 18 18"></path></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13.5 4-4"></path><path d="M8.5 15H7a4 4 0 0 1 0-8h4"></path><path d="M15.5 9H17a4 4 0 0 1 0 8h-4"></path></svg>';
+  };
   let savedSelection = null;
   const rememberSelection = () => {
     const selection = window.getSelection();
     if (selection?.rangeCount && selection.anchorNode && editor.contains(selection.anchorNode)) {
       savedSelection = selection.getRangeAt(0).cloneRange();
+      updateLinkToggleButton();
     }
   };
   const restoreSelection = () => {
@@ -2297,7 +2322,7 @@ function editNote(id, onReturnToViewer = null){
     rememberSelection();
     event.preventDefault();
   });
-  [".note-format-link", ".note-format-unlink", ".note-format-code"].forEach((selector) => {
+  [".note-format-link-toggle", ".note-format-code"].forEach((selector) => {
     editor.querySelector(selector).addEventListener("mousedown", (event) => {
       rememberSelection();
       event.preventDefault();
@@ -2898,8 +2923,29 @@ function editNote(id, onReturnToViewer = null){
     columnResizeHandle.addEventListener("pointercancel", stopResize);
   });
   boldButton.onclick = () => applySelectionCommand("bold");
-  editor.querySelector(".note-format-link").onclick = () => {
-    const selectedText = savedSelection?.toString() || "";
+  linkToggleButton.onclick = () => {
+    restoreSelection();
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || !textarea.contains(selection.anchorNode)) {
+      showFlashMessage("Select note text or place the cursor on a link.");
+      return;
+    }
+
+    const range = selection.getRangeAt(0);
+    const existingLink = findLinkForRange(range);
+    if (existingLink) {
+      if (range.collapsed) {
+        range.selectNodeContents(existingLink);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      document.execCommand("unlink", false);
+      textarea.focus();
+      rememberSelection();
+      return;
+    }
+
+    const selectedText = range.toString();
     const inputHref = window.prompt("Enter the link URL", "https://");
     if (inputHref === null) return;
     const href = normalizeNoteLinkHref(inputHref);
@@ -2914,43 +2960,10 @@ function editNote(id, onReturnToViewer = null){
     } else {
       const linkText = window.prompt("Enter the text to display", href);
       if (linkText === null || !linkText.trim()) return;
+      restoreSelection();
       document.execCommand("insertHTML", false,
         `<a href="${escapeHtml(href)}">${escapeHtml(linkText.trim())}</a>`);
     }
-    textarea.focus();
-    rememberSelection();
-  };
-  editor.querySelector(".note-format-unlink").onclick = () => {
-    restoreSelection();
-    const selection = window.getSelection();
-    if (!selection?.rangeCount || !textarea.contains(selection.anchorNode)) {
-      showFlashMessage("Select a hyperlink to remove it.");
-      return;
-    }
-
-    const range = selection.getRangeAt(0);
-    const anchorNode = range.startContainer instanceof Element
-      ? range.startContainer
-      : range.startContainer.parentElement;
-    const anchor = anchorNode?.closest("a");
-    if (range.collapsed && anchor && textarea.contains(anchor)) {
-      range.selectNodeContents(anchor);
-      selection.removeAllRanges();
-      selection.addRange(range);
-    }
-    const hasSelectedLink = Array.from(textarea.querySelectorAll("a")).some(link => {
-      try {
-        return selection.getRangeAt(0).intersectsNode(link);
-      } catch {
-        return false;
-      }
-    });
-    if (!hasSelectedLink) {
-      showFlashMessage("Select a hyperlink to remove it.");
-      return;
-    }
-
-    document.execCommand("unlink", false);
     textarea.focus();
     rememberSelection();
   };
@@ -3213,10 +3226,12 @@ function editNote(id, onReturnToViewer = null){
     colorToggle.setAttribute("aria-expanded", "false");
   });
   textarea.addEventListener("mouseup", rememberSelection);
+  textarea.addEventListener("pointerup", rememberSelection);
   textarea.addEventListener("keyup", rememberSelection);
   textarea.addEventListener("input", rememberSelection);
 
   textarea.focus();
+  rememberSelection();
 
   editor.querySelector(".cancel").onclick = () => {
     closeEditor();
