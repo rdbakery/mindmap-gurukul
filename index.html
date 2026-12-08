@@ -2,13 +2,14 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="mindmap_learners_logo_v2.png" type="image/png">
 <title>Mindmap Learners - Visual Knowledge Mapping</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<link rel="stylesheet" href="index.css?v=20261029-4">
+<link rel="stylesheet" href="index.css?v=20261208-7">
 
 </head>
 <!-- Google tag (gtag.js) -->
@@ -25,7 +26,7 @@
 
 <div class="toolbar">
   <div class="toolbar-inner">
-  <div class="preimported-picker">
+  <div class="preimported-picker" id="importGuideSampleTarget">
     <select id="mapSelector" aria-label="Choose a saved mind map or pre-imported note" title="Choose a pre-imported note to import it"></select>
   </div>
 
@@ -33,17 +34,17 @@
     <button onclick="createMap()">➕ New</button>
     <button onclick="renameMap()">✏️ Rename</button>
     <button onclick="deleteMap()">🗑 Delete</button>
-    <label class="import-btn">
+    <label class="import-btn" id="importGuideSingleTarget">
       📥 Import Mind Map
       <input type="file" accept=".json" onchange="importJSON(event)" hidden>
     </label>
-    <label class="import-btn">
+    <label class="import-btn" id="importGuideAllTarget">
       📦 Import All Maps
       <input type="file" accept=".json" onchange="importAllMaps(event)" hidden>
     </label>
 
     <!-- Export / Share -->
-    <button onclick="exportJSON()">📄 Export JSON</button>
+    <button id="importGuideExportTarget" onclick="exportJSON()">📄 Export JSON</button>
     <button onclick="exportAllMaps()">📦 Export All Maps</button>
     <button onclick="exportPNG()" id="exportPngBtn">🖼 Export PNG</button>
     <button onclick="exportPDF()" id="exportPdfBtn">📕 Export PDF</button>
@@ -97,7 +98,7 @@
   <svg id="svg"></svg>
 </div>
 <script src="config.js?v=20261029-1"></script>
-<script src="index.js?v=20261029-5"></script>
+<script src="index.js?v=20261208-3"></script>
 <script src="prevent.js?v=20261025"></script>
 </body>
 </html>

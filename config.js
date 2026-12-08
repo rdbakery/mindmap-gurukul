@@ -23,6 +23,7 @@ window.APP_CONFIG = {
     importantMarker: true,
     search: true,
     darkMode: true,
+    canvasGrid: false,
     watermark: true,
     exportImage: false,
     exportPDF: false,

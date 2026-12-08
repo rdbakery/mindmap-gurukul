@@ -5,6 +5,7 @@ if (typeof window.APP_CONFIG === 'undefined') {
 }
 const APP_CONFIG = window.APP_CONFIG;
 document.documentElement.dataset.watermark = APP_CONFIG.features?.watermark === false ? "off" : "on";
+document.documentElement.dataset.canvasGrid = APP_CONFIG.features?.canvasGrid === false ? "off" : "on";
 
 function getGeminiGenerateContentUrl(apiKey) {
   const model = APP_CONFIG.ai?.geminiModel || "gemini-3.6-flash";
@@ -79,6 +80,11 @@ function resetQuizState() {
 
 function isNodeHiddenInQuiz(node) {
   return quizMode && node.id !== currentMap.id && !quizRevealed.has(node.id);
+}
+
+function connectorColor(level) {
+  const palette = ["#635bdb", "#168a61", "#267ac8", "#d27818", "#a044a2", "#c14458", "#168b91", "#81720f", "#c026d3"];
+  return palette[level - 1] || `hsl(${Math.round((level * 137.508) % 360)} 62% 42%)`;
 }
 
 /* ===== Node Color by Level ===== */
@@ -367,14 +373,276 @@ function escapeHtml(text) {
     .replace(/'/g, "&#39;");
 }
 
+function normalizeNoteLinkHref(value) {
+  let href = String(value || "").trim();
+  if (!href || /[\u0000-\u001f\u007f]/.test(href)) return "";
+  if (/^www\./i.test(href)) href = `https://${href}`;
+  if (/^(https?:|mailto:|tel:)/i.test(href)) {
+    try {
+      const url = new URL(href);
+      if (!["http:", "https:", "mailto:", "tel:"].includes(url.protocol)) return "";
+      if ((url.protocol === "http:" || url.protocol === "https:") && !url.hostname) return "";
+      return url.href;
+    } catch {
+      return "";
+    }
+  }
+  if (/^(\/|\.\/|\.\.\/|#)/.test(href) && !/^\/\//.test(href)) return href;
+  return "";
+}
+
+function normalizeNoteCodeLanguage(value) {
+  const language = String(value || "").trim().toLowerCase();
+  const aliases = new Map([
+    ["", "plaintext"], ["plain", "plaintext"], ["text", "plaintext"], ["plaintext", "plaintext"],
+    ["java", "java"], ["cpp", "cpp"], ["c++", "cpp"], ["cxx", "cpp"], ["cc", "cpp"],
+    ["json", "json"], ["xml", "xml"]
+  ]);
+  return aliases.get(language) || "plaintext";
+}
+
+function getNoteCodeText(codeElement) {
+  const readNode = (node) => {
+    if (node.nodeType === Node.TEXT_NODE) return node.nodeValue || "";
+    if (node.nodeType !== Node.ELEMENT_NODE) return "";
+    const element = node;
+    if (element.tagName === "BR") return "\n";
+    const content = Array.from(element.childNodes, readNode).join("");
+    return ["DIV", "P"].includes(element.tagName) ? `${content}\n` : content;
+  };
+  return Array.from(codeElement.childNodes, readNode).join("").replace(/\n+$/, "");
+}
+
+function sanitizeNoteHtml(rawHtml) {
+  const template = document.createElement("template");
+  template.innerHTML = String(rawHtml || "");
+  const safeContainer = document.createElement("div");
+  const allowedTags = new Set([
+    "A", "B", "BLOCKQUOTE", "BR", "CAPTION", "CODE", "COL", "COLGROUP", "DIV",
+    "EM", "FONT", "I", "IMG", "INPUT", "LI", "OL", "P", "PRE", "S", "SPAN", "STRIKE",
+    "H1", "H2", "H3", "H4", "H5", "H6", "STRONG", "TABLE", "TBODY", "TD", "TFOOT",
+    "TH", "THEAD", "TR", "U", "UL"
+  ]);
+  const blockedTags = new Set(["IFRAME", "OBJECT", "SCRIPT", "STYLE", "SVG"]);
+  const allowedFontFamilies = new Map([
+    ["arial", "Arial"],
+    ["courier new", "Courier New"],
+    ["georgia", "Georgia"],
+    ["segoe ui", "Segoe UI"],
+    ["times new roman", "Times New Roman"],
+    ["verdana", "Verdana"]
+  ]);
+  const allowedFontSizes = new Map([
+    ["1", "12px"],
+    ["2", "12px"],
+    ["3", "14px"],
+    ["4", "16px"],
+    ["5", "18px"],
+    ["6", "24px"],
+    ["7", "32px"],
+    ["12px", "12px"],
+    ["14px", "14px"],
+    ["16px", "16px"],
+    ["18px", "18px"],
+    ["24px", "24px"],
+    ["32px", "32px"]
+  ]);
+
+  const copySafeNodes = (source, target) => {
+    Array.from(source.childNodes).forEach((sourceNode) => {
+      if (sourceNode.nodeType === Node.TEXT_NODE) {
+        target.appendChild(document.createTextNode(sourceNode.nodeValue || ""));
+        return;
+      }
+      if (sourceNode.nodeType !== Node.ELEMENT_NODE) return;
+
+      const sourceElement = sourceNode;
+      const tagName = sourceElement.tagName.toUpperCase();
+      if (blockedTags.has(tagName)) return;
+
+      if (!allowedTags.has(tagName)) {
+        copySafeNodes(sourceElement, target);
+        return;
+      }
+
+      const outputTag = tagName === "FONT" ? "SPAN" : tagName.toLowerCase();
+      const safeElement = document.createElement(outputTag);
+      if (tagName === "INPUT") {
+        if (sourceElement.type !== "checkbox") return;
+        safeElement.type = "checkbox";
+        safeElement.className = "note-checklist-checkbox";
+        safeElement.setAttribute("contenteditable", "false");
+        if (sourceElement.checked || sourceElement.hasAttribute("checked")) {
+          safeElement.setAttribute("checked", "");
+        }
+        target.appendChild(safeElement);
+        return;
+      }
+      if (tagName === "UL" && sourceElement.classList.contains("note-checklist")) {
+        safeElement.classList.add("note-checklist");
+      }
+      if (tagName === "CODE") {
+        const language = normalizeNoteCodeLanguage(sourceElement.getAttribute("data-language"));
+        if (language !== "plaintext") safeElement.setAttribute("data-language", language);
+        if (sourceElement.parentElement?.tagName === "PRE") {
+          safeElement.textContent = getNoteCodeText(sourceElement);
+          target.appendChild(safeElement);
+          return;
+        }
+      }
+      if (tagName === "A") {
+        const href = normalizeNoteLinkHref(sourceElement.getAttribute("href"));
+        if (href) {
+          safeElement.setAttribute("href", href);
+          safeElement.setAttribute("target", "_blank");
+          safeElement.setAttribute("rel", "noopener noreferrer");
+        }
+      }
+      if (tagName === "IMG") {
+        const src = sourceElement.getAttribute("src") || "";
+        if (!/^data:image\/(?:png|jpeg|gif|webp);base64,[a-z\d+/]+=*$/i.test(src) || src.length > 7_000_000) {
+          return;
+        }
+        safeElement.setAttribute("src", src);
+        safeElement.setAttribute("alt", (sourceElement.getAttribute("alt") || "").slice(0, 500));
+        safeElement.setAttribute("loading", "lazy");
+        const width = sourceElement.style.width;
+        if (/^(?:[1-9]\d?|100)%$/.test(width) || /^(?:[1-9]\d{0,3})px$/.test(width)) {
+          safeElement.style.width = width;
+        }
+      }
+      if (tagName === "TABLE") {
+        const width = sourceElement.style.width;
+        const height = sourceElement.style.height;
+        if (/^(?:[1-9]\d?|100)%$/.test(width) || /^(?:[1-9]\d{0,3})px$/.test(width)) {
+          safeElement.style.width = width;
+        }
+        if (/^(?:[4-9]\d|[1-9]\d{2,3})px$/.test(height)) {
+          safeElement.style.height = height;
+        }
+        if (sourceElement.style.tableLayout === "fixed") safeElement.style.tableLayout = "fixed";
+      }
+      if (tagName === "COL") {
+        const width = sourceElement.style.width;
+        if (/^(?:[1-9]\d?|100)%$/.test(width) || /^(?:[1-9]\d{0,3})px$/.test(width)) {
+          safeElement.style.width = width;
+        }
+      }
+      if (tagName === "TD" || tagName === "TH") {
+        ["colspan", "rowspan"].forEach((attribute) => {
+          const value = Number.parseInt(sourceElement.getAttribute(attribute) || "", 10);
+          if (Number.isInteger(value) && value >= 1 && value <= 100) {
+            safeElement.setAttribute(attribute, String(value));
+          }
+        });
+        if (tagName === "TH" && ["row", "col", "rowgroup", "colgroup"].includes(sourceElement.getAttribute("scope"))) {
+          safeElement.setAttribute("scope", sourceElement.getAttribute("scope"));
+        }
+      }
+      const sourceStyle = sourceElement.style;
+      const textAlign = sourceStyle.textAlign.toLowerCase();
+      if (["left", "center", "right", "justify", "start", "end"].includes(textAlign)) {
+        safeElement.style.textAlign = textAlign;
+      }
+      if (["B", "DIV", "EM", "I", "LI", "P", "SPAN", "STRONG", "TD", "TH"].includes(tagName)) {
+        const color = sourceStyle.color;
+        if (color && CSS.supports("color", color)) safeElement.style.color = color;
+        if (["normal", "bold", "100", "200", "300", "400", "500", "600", "700", "800", "900"].includes(sourceStyle.fontWeight)) {
+          safeElement.style.fontWeight = sourceStyle.fontWeight;
+        }
+        if (["normal", "italic", "oblique"].includes(sourceStyle.fontStyle)) {
+          safeElement.style.fontStyle = sourceStyle.fontStyle;
+        }
+        if (["underline", "line-through", "overline", "none"].includes(sourceStyle.textDecorationLine)) {
+          safeElement.style.textDecorationLine = sourceStyle.textDecorationLine;
+        }
+      }
+      if ((tagName === "TD" || tagName === "TH") && sourceStyle.backgroundColor && CSS.supports("color", sourceStyle.backgroundColor)) {
+        safeElement.style.backgroundColor = sourceStyle.backgroundColor;
+      }
+      if (tagName === "DIV" && sourceElement.classList.contains("note-table-wrap")) {
+        safeElement.classList.add("note-table-wrap");
+      }
+      if (tagName === "FONT" || tagName === "SPAN") {
+        const color = sourceElement.getAttribute("color") || sourceElement.style.color || "";
+        safeElement.style.color = color;
+        if (sourceElement.classList.contains("note-default-font-color")) {
+          safeElement.classList.add("note-default-font-color");
+        }
+        const fontFamily = (sourceElement.getAttribute("face") || sourceElement.style.fontFamily || "")
+          .replace(/["']/g, "")
+          .trim()
+          .toLowerCase();
+        if (allowedFontFamilies.has(fontFamily)) {
+          safeElement.style.fontFamily = allowedFontFamilies.get(fontFamily);
+        }
+        const fontSize = sourceElement.getAttribute("size") || sourceElement.style.fontSize || "";
+        if (allowedFontSizes.has(fontSize.toLowerCase())) {
+          safeElement.style.fontSize = allowedFontSizes.get(fontSize.toLowerCase());
+        }
+      }
+      target.appendChild(safeElement);
+      copySafeNodes(sourceElement, safeElement);
+    });
+  };
+
+  copySafeNodes(template.content, safeContainer);
+  return safeContainer.innerHTML;
+}
+
+function makeNoteChecklistReadOnly(container) {
+  container.querySelectorAll("input.note-checklist-checkbox").forEach((checkbox) => {
+    checkbox.disabled = true;
+    checkbox.tabIndex = -1;
+  });
+}
+
+function noteHtmlToText(rawHtml) {
+  const container = document.createElement("div");
+  container.innerHTML = sanitizeNoteHtml(rawHtml);
+  const blockTags = new Set(["BLOCKQUOTE", "DIV", "H1", "H2", "H3", "H4", "H5", "H6", "LI", "P", "PRE", "TABLE", "TR"]);
+  let text = "";
+
+  const appendText = (node) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      text += node.nodeValue || "";
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+    if (node.tagName === "BR") {
+      text += "\n";
+      return;
+    }
+    if (node.tagName === "IMG") {
+      text += node.getAttribute("alt") || "[Image]";
+      return;
+    }
+    if (node.tagName === "INPUT" && node.type === "checkbox") {
+      text += node.checked ? "[x] " : "[ ] ";
+      return;
+    }
+
+    const isBlock = blockTags.has(node.tagName);
+    if (isBlock && text && !text.endsWith("\n")) text += "\n";
+    Array.from(node.childNodes).forEach(appendText);
+    if (node.tagName === "TD" || node.tagName === "TH") text += "\t";
+  };
+
+  Array.from(container.childNodes).forEach(appendText);
+  return text === "\n" ? "" : text;
+}
+
 function renderMarkdown(raw) {
   let text = String(raw || "").replace(/\r/g, "");
 
   const codeBlocks = [];
-  text = text.replace(/```(?:[^\n]*\n)?([\s\S]*?)```/g, (_m, code) => {
+  text = text.replace(/```([^\n`]*)\n([\s\S]*?)```/g, (_m, language, code) => {
     const safeCode = escapeHtml(code);
     const placeholder = `@@CODEBLOCK_${codeBlocks.length}@@`;
-    codeBlocks.push(`<pre><code>${safeCode}</code></pre>`);
+    const normalizedLanguage = normalizeNoteCodeLanguage(language);
+    const languageAttribute = normalizedLanguage === "plaintext" ? "" : ` data-language="${normalizedLanguage}"`;
+    codeBlocks.push(`<pre><code${languageAttribute}>${safeCode}</code></pre>`);
     return placeholder;
   });
 
@@ -972,6 +1240,13 @@ async function removeReviewItems(ids) {
 let currentMap=null, activeId=null;
 let undoStack=[], redoStack=[];
 const LAST_ACTIVE_MAP_KEY = "lastActiveMapId";
+const BACKUP_WARNING_DATE_KEY = "backupWarningLastShownDate";
+const IMPORT_GUIDE_SEEN_KEY = "importGuideSeen";
+const IMPORT_GUIDE_PENDING_KEY = "importGuidePending";
+
+function getLocalDateKey(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
 
 async function disableOfflineCaching() {
   try {
@@ -1014,6 +1289,9 @@ async function disableOfflineCaching() {
 
   await document.fonts.ready;
   const maps=await listMaps();
+  const shouldShowImportGuide = localStorage.getItem(IMPORT_GUIDE_SEEN_KEY) !== "true"
+    && (maps.length === 0 || localStorage.getItem(IMPORT_GUIDE_PENDING_KEY) === "true");
+  if (maps.length === 0) localStorage.setItem(IMPORT_GUIDE_PENDING_KEY, "true");
   if(!maps.length){
     activeId=uid();
 currentMap={
@@ -1061,7 +1339,10 @@ currentMap={
   refreshSelector();
   refreshTestSelector();
   await render();
-  showBackupWarningPopup();
+  const backupWarningShown = showBackupWarningPopup(() => {
+    if (shouldShowImportGuide) showImportGuide();
+  });
+  if (shouldShowImportGuide && !backupWarningShown) showImportGuide();
 })().catch(error => {
   console.error("Application failed to initialize", error);
 
@@ -1085,7 +1366,10 @@ currentMap={
   document.body.appendChild(errorScreen);
 });
 
-function showBackupWarningPopup() {
+function showBackupWarningPopup(onClose) {
+  if (localStorage.getItem(BACKUP_WARNING_DATE_KEY) === getLocalDateKey()) return false;
+  localStorage.setItem(BACKUP_WARNING_DATE_KEY, getLocalDateKey());
+
   const existingOverlay = document.getElementById('backupWarningOverlay');
   const existingModal = document.getElementById('backupWarningModal');
   if (existingOverlay) existingOverlay.remove();
@@ -1093,7 +1377,7 @@ function showBackupWarningPopup() {
 
   const overlay = document.createElement('div');
   overlay.id = 'backupWarningOverlay';
-  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.82);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);z-index:99998;";
+  overlay.className = "backup-warning-overlay";
   document.body.appendChild(overlay);
 
   const modal = document.createElement('div');
@@ -1102,22 +1386,24 @@ function showBackupWarningPopup() {
 
   modal.innerHTML = `
     <div class="important-notice-header">
-      <div><span class="important-notice-kicker">Important reminder</span><h3>Back up your notes</h3></div>
+      <div class="backup-notice-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3v11m0 0 4-4m-4 4-4-4"></path><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"></path></svg>
+      </div>
+      <h3>Back up your notes</h3>
     </div>
     <div class="important-notice-body">
-      <p>Mindmaps and quizzes are saved in this browser.</p>
-      <div class="important-notice-callout"><strong>Back up first</strong><span>Export mindmaps before clearing browser data.</span></div>
+      <p class="backup-notice-message">Export a backup before clearing browser data.</p>
     </div>
     <div class="important-notice-actions">
+      <button id="backupExportBtn" class="backup-export-button" type="button">Export all mind maps</button>
       <button id="closeBackupWarningBtn" class="save" type="button" disabled>Continue (5)</button>
-      <span id="backupWarningCountdown" role="status" aria-live="polite">Continue in 5 seconds.</span>
     </div>
   `;
 
   document.body.appendChild(modal);
 
   const understandButton = document.getElementById('closeBackupWarningBtn');
-  const countdown = document.getElementById('backupWarningCountdown');
+  const exportButton = document.getElementById('backupExportBtn');
   let secondsRemaining = 5;
   const countdownInterval = window.setInterval(() => {
     secondsRemaining -= 1;
@@ -1125,11 +1411,9 @@ function showBackupWarningPopup() {
       window.clearInterval(countdownInterval);
       understandButton.disabled = false;
       understandButton.textContent = 'Continue';
-      countdown.textContent = 'You can continue.';
       return;
     }
     understandButton.textContent = `Continue (${secondsRemaining})`;
-    countdown.textContent = `Continue in ${secondsRemaining} seconds.`;
   }, 1000);
 
   const closeModal = () => {
@@ -1140,15 +1424,162 @@ function showBackupWarningPopup() {
 
   understandButton.onclick = () => {
     closeModal();
-    const picker = document.querySelector(".preimported-picker");
-    if (!picker) return;
+    if (onClose) {
+      onClose();
+      return;
+    }
 
-    picker.classList.add("is-highlighting");
-    window.setTimeout(() => {
-      picker.classList.remove("is-highlighting");
-      picker.classList.add("is-highlighted");
-    }, 5000);
+    highlightPreImportedPicker();
   };
+  exportButton.onclick = () => {
+    exportButton.disabled = true;
+    exportButton.textContent = "Preparing backup…";
+    exportAllMaps().then(() => {
+      exportButton.textContent = "Backup downloaded";
+    }).catch(error => {
+      console.error("Unable to export backup from reminder", error);
+      showFlashMessage("Unable to export backup. Please try again.");
+      exportButton.disabled = false;
+      exportButton.textContent = "Retry backup export";
+    });
+  };
+  return true;
+}
+
+function highlightPreImportedPicker() {
+  const picker = document.querySelector(".preimported-picker");
+  if (!picker) return;
+
+  picker.classList.remove("is-highlighting", "is-highlighted");
+  void picker.offsetWidth;
+  picker.classList.add("is-highlighting");
+  window.setTimeout(() => {
+    picker.classList.remove("is-highlighting");
+    picker.classList.add("is-highlighted");
+  }, 5000);
+}
+
+function showImportGuide() {
+  if (document.getElementById("importGuide")) return;
+
+  const steps = [
+    {
+      target: "#importGuideSampleTarget",
+      title: "Start with a sample",
+      description: "Open this list and choose a map under “PRE-IMPORTED NOTES”."
+    },
+    {
+      target: "#importGuideSingleTarget",
+      title: "Import one mind map",
+      description: "Choose a single mind map backup file (.json)."
+    },
+    {
+      target: "#importGuideExportTarget",
+      title: "Export this mind map",
+      description: "Save a backup of the map you are viewing."
+    },
+    {
+      target: ".node[data-depth=\"0\"] .menu-btn",
+      title: "Explore node actions",
+      description: "Open this menu to add or edit nodes, add notes, and mark important topics."
+    }
+  ];
+  let stepIndex = 0;
+  const guide = document.createElement("div");
+  guide.id = "importGuide";
+  guide.className = "import-guide";
+  guide.setAttribute("role", "status");
+  guide.setAttribute("aria-live", "polite");
+  guide.innerHTML = `
+    <span class="import-guide-step"></span>
+    <strong class="import-guide-title"></strong>
+    <span class="import-guide-description"></span>
+    <div class="import-guide-actions">
+      <button class="import-guide-skip" type="button">Skip</button>
+      <button class="import-guide-next" type="button">Next</button>
+    </div>
+  `;
+  document.body.appendChild(guide);
+
+  let currentTarget = null;
+  let isClosing = false;
+  let closeTimeout = 0;
+  const finishClose = () => {
+    if (!isClosing) return;
+    window.clearTimeout(closeTimeout);
+    window.removeEventListener("resize", positionGuide);
+    window.removeEventListener("scroll", positionGuide, true);
+    document.removeEventListener("keydown", handleGuideKeydown);
+    guide.removeEventListener("animationend", onGuideAnimationEnd);
+    guide.remove();
+    localStorage.setItem(IMPORT_GUIDE_SEEN_KEY, "true");
+    localStorage.removeItem(IMPORT_GUIDE_PENDING_KEY);
+  };
+  const onGuideAnimationEnd = event => {
+    if (event.target === guide && guide.classList.contains("is-exiting")) finishClose();
+  };
+  const positionGuide = () => {
+    if (!currentTarget) return;
+    const targetRect = currentTarget.getBoundingClientRect();
+    const guideWidth = Math.min(320, window.innerWidth - 32);
+    const left = Math.max(16, Math.min(
+      targetRect.left + targetRect.width / 2 - guideWidth / 2,
+      window.innerWidth - guideWidth - 16
+    ));
+    guide.style.left = `${left}px`;
+    guide.style.width = `${guideWidth}px`;
+    const guideHeight = guide.offsetHeight;
+    const below = targetRect.bottom + 14;
+    const top = below + guideHeight <= window.innerHeight - 12
+      ? below
+      : Math.max(76, targetRect.top - guideHeight - 14);
+    guide.classList.toggle("is-above", top < targetRect.bottom);
+    guide.style.top = `${top}px`;
+    guide.style.setProperty("--import-guide-arrow-left", `${Math.max(18, Math.min(targetRect.left + targetRect.width / 2 - left - 8, guideWidth - 26))}px`);
+  };
+  const closeGuide = () => {
+    if (isClosing) return;
+    isClosing = true;
+    currentTarget?.classList.remove("import-guide-target");
+    guide.classList.add("is-exiting");
+    closeTimeout = window.setTimeout(finishClose, 240);
+  };
+  const showStep = () => {
+    currentTarget?.classList.remove("import-guide-target");
+    currentTarget = document.querySelector(steps[stepIndex].target);
+    if (!currentTarget) {
+      closeGuide();
+      return;
+    }
+
+    currentTarget.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    currentTarget.classList.add("import-guide-target");
+    if (stepIndex === 0) highlightPreImportedPicker();
+    guide.querySelector(".import-guide-step").textContent = `${stepIndex + 1} of ${steps.length}`;
+    guide.querySelector(".import-guide-title").textContent = steps[stepIndex].title;
+    guide.querySelector(".import-guide-description").textContent = steps[stepIndex].description;
+    guide.querySelector(".import-guide-next").textContent = stepIndex === steps.length - 1 ? "Done" : "Next";
+    window.requestAnimationFrame(positionGuide);
+  };
+  const handleGuideKeydown = event => {
+    if (event.key === "Escape") closeGuide();
+  };
+
+  guide.querySelector(".import-guide-skip").onclick = closeGuide;
+  guide.querySelector(".import-guide-next").onclick = () => {
+    if (isClosing) return;
+    stepIndex += 1;
+    if (stepIndex === steps.length) {
+      closeGuide();
+      return;
+    }
+    showStep();
+  };
+  guide.addEventListener("animationend", onGuideAnimationEnd);
+  document.addEventListener("keydown", handleGuideKeydown);
+  window.addEventListener("resize", positionGuide);
+  window.addEventListener("scroll", positionGuide, true);
+  showStep();
 }
 
 /* ================= MAP MGMT ================= */
@@ -1645,82 +2076,1384 @@ function viewExamHistory(id){
   popup.style.top = top + "px";
 }
 
-function editNote(id){
+function editNote(id, onReturnToViewer = null){
   const node = find(currentMap, id); // ✅ FIX DATA SOURCE
-  const nodeEl = document.querySelector(`.node[data-id="${id}"]`);
-  if (!nodeEl) return;
+  if (!node) return;
+
+  const getDefaultNoteFontColor = () =>
+    document.body.classList.contains("dark-mode") ? "#ffffff" : "#000000";
+  const noteColorPalette = [
+    ["#000000", "#434343", "#666666", "#808080", "#999999", "#b7b7b7", "#d9d9d9", "#ffffff"],
+    ["#f4cccc", "#e6b8af", "#ea9999", "#dd7e6b", "#e06666", "#cc4125", "#cc0000", "#660000"],
+    ["#fce5cd", "#f9cb9c", "#f4b183", "#f6b26b", "#e69138", "#ed7d31", "#b45f06", "#783f04"],
+    ["#fff2cc", "#ffe599", "#ffd966", "#f1c232", "#d6b656", "#bf9000", "#a68a00", "#7f6000"],
+    ["#d9ead3", "#b6d7a8", "#a9d18e", "#93c47d", "#6aa84f", "#548235", "#38761d", "#274e13"],
+    ["#d0e0e3", "#a2c4c9", "#76a5af", "#00b0f0", "#45818e", "#0070c0", "#134f5c", "#0c343d"],
+    ["#c9daf8", "#a4c2f4", "#6d9eeb", "#3c78d8", "#4472c4", "#1155cc", "#1c4587", "#203864"],
+    ["#d9d2e9", "#b4a7d6", "#8e7cc3", "#674ea7", "#7030a0", "#351c75", "#4b1f6f", "#20124d"],
+    ["#ead1dc", "#d5a6bd", "#ff6699", "#c27ba0", "#a64d79", "#c0007f", "#741b47", "#4c1130"]
+  ].flat();
 
   closeNoteEditors();
 
   const editor = document.createElement("div");
-  editor.className = "note-editor";
+  editor.className = "note-editor note-editor-fullscreen";
   editor.dataset.id = id;
+  editor.setAttribute("role", "dialog");
+  editor.setAttribute("aria-modal", "true");
+  editor.setAttribute("aria-label", `Edit note: ${node.text || "Untitled node"}`);
 
   editor.innerHTML = `
-    <div class="note-editor-header"><span>${node.text}</span></div>
-    <div class="note-editor-hint">${APP_CONFIG.features.noteFormatting ? "Markdown supported: headings, **bold**, *italic*, `code`, lists, and [links](https://example.com)." : "Plain text notes only; markdown rendering is disabled in this build."}</div>
-    <textarea class="note-editor-textarea">${node.note || ""}</textarea>
+    <div class="note-editor-header">
+      <div class="note-editor-title-group">
+        <span class="note-editor-title">${escapeHtml(node.text || "Untitled node")}</span>
+      </div>
+    </div>
+    <div class="note-editor-toolbar" role="toolbar" aria-label="Note formatting">
+      <button class="note-format-bold" type="button" title="Bold selected text" aria-label="Bold selected text"><strong>B</strong></button>
+      <button class="note-format-italic" type="button" title="Italic selected text" aria-label="Italic selected text"><em>I</em></button>
+      <button class="note-format-underline" type="button" title="Underline selected text" aria-label="Underline selected text"><u>U</u></button>
+      <button class="note-history-undo" type="button" title="Undo note edit (Ctrl/Cmd+Z)" aria-label="Undo note edit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h9a7 7 0 0 1 0 14h-1"></path></svg></button>
+      <button class="note-history-redo" type="button" title="Redo note edit (Ctrl/Cmd+Shift+Z)" aria-label="Redo note edit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"></path><path d="M20 9h-9a7 7 0 0 0 0 14h1"></path></svg></button>
+      <button class="note-format-link-toggle" type="button" title="Add or remove a hyperlink" aria-label="Add or remove a hyperlink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13.5 4-4"></path><path d="M8.5 15H7a4 4 0 0 1 0-8h4"></path><path d="M15.5 9H17a4 4 0 0 1 0 8h-4"></path></svg></button>
+      <select class="note-format-code-language" aria-label="Code language" title="Choose code language">
+        <option value="plaintext">Plain text</option>
+        <option value="java">Java</option>
+        <option value="cpp">C++</option>
+        <option value="json">JSON</option>
+        <option value="xml">XML</option>
+      </select>
+      <button class="note-format-code" type="button" title="Insert a syntax-highlighted code block" aria-label="Insert a code block"><code>{ }</code></button>
+      <button class="note-format-unordered-list" type="button" title="Bulleted list" aria-label="Bulleted list">
+        <span class="note-list-icon note-bulleted-list-icon" aria-hidden="true">
+          <span class="note-list-icon-row"><span class="note-list-marker">•</span><span class="note-list-line"></span></span>
+          <span class="note-list-icon-row"><span class="note-list-marker">•</span><span class="note-list-line"></span></span>
+          <span class="note-list-icon-row"><span class="note-list-marker">•</span><span class="note-list-line"></span></span>
+        </span>
+      </button>
+      <button class="note-format-ordered-list" type="button" title="Numbered list" aria-label="Numbered list">
+        <span class="note-list-icon note-numbered-list-icon" aria-hidden="true">
+          <span class="note-list-icon-row"><span class="note-list-marker">1</span><span class="note-list-line"></span></span>
+          <span class="note-list-icon-row"><span class="note-list-marker">2</span><span class="note-list-line"></span></span>
+          <span class="note-list-icon-row"><span class="note-list-marker">3</span><span class="note-list-line"></span></span>
+        </span>
+      </button>
+      <button class="note-format-checklist" type="button" title="Insert checklist" aria-label="Insert checklist">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5 5.5 8 8 5"></path><path d="M11 6.5h9"></path><path d="M4 13.5 5.5 15 8 12"></path><path d="M11 13.5h9"></path><rect x="4" y="18" width="4" height="4" rx="0.8"></rect><path d="M11 20h9"></path></svg>
+      </button>
+      <button class="note-format-table" type="button" title="Insert table" aria-label="Insert table">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"></rect><path d="M3.5 10h17M9 10v9.5M15 10v9.5"></path></svg>
+        <span>Table</span>
+      </button>
+      <button class="note-format-image" type="button" title="Insert image" aria-label="Insert image">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"></rect><circle cx="9" cy="9.5" r="1.5"></circle><path d="m5 17 4.5-4.5 3 3 2-2 4.5 4.5"></path></svg>
+        <span>Image</span>
+      </button>
+      <select class="note-format-font-family" aria-label="Font style" title="Font style">
+        <option value="Arial">Arial</option>
+        <option value="Segoe UI" selected>Segoe UI</option>
+        <option value="Georgia">Georgia</option>
+        <option value="Times New Roman">Times New Roman</option>
+        <option value="Verdana">Verdana</option>
+        <option value="Courier New">Courier New</option>
+      </select>
+      <select class="note-format-font-size" aria-label="Font size" title="Font size">
+        <option value="2">12</option>
+        <option value="3">14</option>
+        <option value="4" selected>16</option>
+        <option value="5">18</option>
+        <option value="6">24</option>
+        <option value="7">32</option>
+      </select>
+      <div class="note-format-color-control">
+        <button class="note-format-color-toggle" type="button" title="Font color" aria-label="Font color" aria-expanded="false">
+          <span aria-hidden="true">A</span>
+        </button>
+        <div class="note-format-popover" hidden>
+          <div class="note-format-palette" role="group" aria-label="Font color presets">
+            ${noteColorPalette.map(color => `<button class="note-format-swatch" type="button" data-color="${color}" style="--swatch-color:${color}" title="Apply ${color} text color" aria-label="Apply ${color} text color"></button>`).join("")}
+          </div>
+          <div class="note-format-recent" hidden>
+            <span>Recent colors</span>
+            <div class="note-format-recent-swatches"></div>
+          </div>
+          <button class="note-format-default-color" type="button" title="Reset selected text to the default font color">
+            <span aria-hidden="true">A</span>
+            <span>Default font color</span>
+          </button>
+          <label class="note-format-color-picker">
+            <span>Custom color</span>
+            <input class="note-format-color-input" type="color" value="${getDefaultNoteFontColor()}" aria-label="Choose custom font color">
+          </label>
+        </div>
+      </div>
+    </div>
+    <input class="note-format-image-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+    <div class="note-editor-content">
+      <div class="note-editor-context-tools" role="toolbar" aria-label="Selected image or table controls" hidden>
+        <div class="note-editor-image-tools" hidden>
+          <button class="note-format-image-remove" type="button" title="Remove selected image" aria-label="Remove selected image">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"></path><path d="M10 11v6M14 11v6"></path><path d="m5 7 1 13h12l1-13M9 7V4h6v3"></path></svg>
+            <span>Remove image</span>
+          </button>
+        </div>
+        <div class="note-editor-table-tools" hidden>
+          <button class="note-format-table-add-row-before" type="button" title="Add row above" aria-label="Add row above">↑ Row</button>
+          <button class="note-format-table-add-row-after" type="button" title="Add row below" aria-label="Add row below">↓ Row</button>
+          <button class="note-format-table-add-column-before" type="button" title="Add column before" aria-label="Add column before">← Column</button>
+          <button class="note-format-table-add-column-after" type="button" title="Add column after" aria-label="Add column after">→ Column</button>
+          <button class="note-format-table-remove-row" type="button" title="Remove current row" aria-label="Remove current row">− Row</button>
+          <button class="note-format-table-remove-column" type="button" title="Remove current column" aria-label="Remove current column">− Column</button>
+        </div>
+      </div>
+      <div class="note-editor-resize-handle" role="button" tabindex="-1" aria-label="Resize selected image or table" hidden></div>
+      <div class="note-editor-column-resize-handle" role="button" tabindex="-1" aria-label="Resize selected table column" hidden></div>
+      <div class="note-editor-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Node note" spellcheck="true"></div>
+    </div>
     <div class="note-editor-actions">
       <button class="cancel">Cancel</button>
-      <button class="save">Save</button>
+      <button class="save">Save changes</button>
     </div>
   `;
+  const toolbar = editor.querySelector(".note-editor-toolbar");
+  const toolbarGroups = [
+    ["Text style", [".note-format-bold", ".note-format-italic", ".note-format-underline", ".note-format-link-toggle"]],
+    ["Edit history", [".note-history-undo", ".note-history-redo"]],
+    ["Links and code", [".note-format-code-language", ".note-format-code"]],
+    ["Lists", [".note-format-unordered-list", ".note-format-ordered-list", ".note-format-checklist"]],
+    ["Insert content", [".note-format-table", ".note-format-image"]],
+    ["Font settings", [".note-format-font-family", ".note-format-font-size", ".note-format-color-control"]]
+  ];
+  toolbarGroups.forEach(([label, selectors]) => {
+    const group = document.createElement("div");
+    group.className = "note-toolbar-group";
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", label);
+    selectors.forEach(selector => {
+      const control = toolbar.querySelector(selector);
+      if (control) group.appendChild(control);
+    });
+    toolbar.appendChild(group);
+  });
+  const textarea = editor.querySelector(".note-editor-textarea");
+  textarea.innerHTML = typeof node.noteHtml === "string" && node.noteHtml
+    ? sanitizeNoteHtml(node.noteHtml)
+    : escapeHtml(node.note || "").replace(/\r\n?/g, "\n").replace(/\n/g, "<br>");
 
-  const canvasEl = document.getElementById("canvas");
-  canvasEl.appendChild(editor);
+  const undoButton = editor.querySelector(".note-history-undo");
+  const redoButton = editor.querySelector(".note-history-redo");
+  const noteHistoryLimit = 30;
+  const getNoteCaretOffset = () => {
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || !selection.anchorNode || !textarea.contains(selection.anchorNode)) return 0;
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(textarea);
+      range.setEnd(selection.anchorNode, selection.anchorOffset);
+      return range.toString().length;
+    } catch {
+      return 0;
+    }
+  };
+  const moveNoteCaretToOffset = (offset) => {
+    const walker = document.createTreeWalker(textarea, NodeFilter.SHOW_TEXT);
+    let remaining = Math.max(0, offset);
+    let textNode;
+    let lastTextNode = null;
+    while ((textNode = walker.nextNode())) {
+      lastTextNode = textNode;
+      if (remaining <= textNode.textContent.length) {
+        const range = document.createRange();
+        range.setStart(textNode, remaining);
+        range.collapse(true);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        return;
+      }
+      remaining -= textNode.textContent.length;
+    }
+    const range = document.createRange();
+    if (lastTextNode) range.setStart(lastTextNode, lastTextNode.textContent.length);
+    else range.selectNodeContents(textarea);
+    range.collapse(false);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  };
+  const captureNoteState = () => ({ html: textarea.innerHTML, caret: getNoteCaretOffset() });
+  const noteHistory = [captureNoteState()];
+  let noteHistoryIndex = 0;
+  let noteHistoryTimer = null;
+  let noteHistoryObserver = null;
+  let noteHistoryPending = false;
+  const updateNoteHistoryButtons = () => {
+    undoButton.disabled = noteHistoryIndex <= 0 && !noteHistoryPending;
+    redoButton.disabled = noteHistoryPending || noteHistoryIndex >= noteHistory.length - 1;
+  };
+  const commitNoteHistory = () => {
+    window.clearTimeout(noteHistoryTimer);
+    noteHistoryTimer = null;
+    noteHistoryPending = false;
+    const nextState = captureNoteState();
+    if (noteHistory[noteHistoryIndex]?.html === nextState.html) {
+      noteHistory[noteHistoryIndex].caret = nextState.caret;
+      updateNoteHistoryButtons();
+      return;
+    }
+    noteHistory.splice(noteHistoryIndex + 1);
+    noteHistory.push(nextState);
+    if (noteHistory.length > noteHistoryLimit) noteHistory.shift();
+    noteHistoryIndex = noteHistory.length - 1;
+    updateNoteHistoryButtons();
+  };
+  const queueNoteHistoryCommit = () => {
+    noteHistoryPending = true;
+    updateNoteHistoryButtons();
+    window.clearTimeout(noteHistoryTimer);
+    noteHistoryTimer = window.setTimeout(commitNoteHistory, 450);
+  };
+  const applyNoteHistory = (direction) => {
+    commitNoteHistory();
+    const nextIndex = noteHistoryIndex + direction;
+    if (nextIndex < 0 || nextIndex >= noteHistory.length) return;
+    noteHistoryIndex = nextIndex;
+    const state = noteHistory[noteHistoryIndex];
+    noteHistoryObserver?.disconnect();
+    textarea.innerHTML = state.html;
+    textarea.focus();
+    moveNoteCaretToOffset(state.caret);
+    noteHistoryObserver?.observe(textarea, { subtree: true, childList: true, characterData: true, attributes: true });
+    rememberSelection();
+    updateNoteHistoryButtons();
+  };
+  undoButton.addEventListener("mousedown", event => event.preventDefault());
+  redoButton.addEventListener("mousedown", event => event.preventDefault());
+  undoButton.onclick = () => applyNoteHistory(-1);
+  redoButton.onclick = () => applyNoteHistory(1);
+  noteHistoryObserver = new MutationObserver(queueNoteHistoryCommit);
+  noteHistoryObserver.observe(textarea, { subtree: true, childList: true, characterData: true, attributes: true });
+  updateNoteHistoryButtons();
 
-  // ✅ 🔥 USE DOM POSITION (CORRECT WAY)
-const rect = nodeEl.getBoundingClientRect();
-const canvasRect = canvasEl.getBoundingClientRect();
+  editor.dataset.previousBodyOverflow = document.body.style.overflow;
+  document.body.style.overflow = "hidden";
+  document.body.appendChild(editor);
 
-let left = rect.right - canvasRect.left + canvasEl.scrollLeft + 10;
-let top = rect.top - canvasRect.top + canvasEl.scrollTop;
-
-const boxWidth = editor.offsetWidth;
-const boxHeight = editor.offsetHeight;
-let arrowClass = "arrow-left";
-
-// 👉 RIGHT overflow → move left side
-if (left + boxWidth > canvasEl.scrollWidth) {
-  left = rect.left - canvasRect.left + canvasEl.scrollLeft - boxWidth - 10;
-  arrowClass = "arrow-right";
-}
-
-// 👉 LEFT overflow → clamp
-if (left < 10) {
-  left = 10;
-  arrowClass = "arrow-left"; // Fallback to point back at the node
-}
-
-// 👉 BOTTOM overflow → move up
-if (top + boxHeight > canvasEl.scrollHeight) {
-  top = canvasEl.scrollHeight - boxHeight - 10;
-}
-
-// 👉 TOP overflow → clamp
-if (top < 10) {
-  top = 10;
-}
-
-editor.classList.add(arrowClass);
-editor.style.left = left + "px";
-editor.style.top = top + "px";
-
-  const textarea = editor.querySelector("textarea");
-  textarea.focus();
-
-  editor.querySelector(".cancel").onclick = () => editor.remove();
-
-  editor.querySelector(".save").onclick = () => {
-    pushHistory();
-    node.note = textarea.value;
+  const closeEditor = () => {
+    window.clearTimeout(noteHistoryTimer);
+    noteHistoryObserver?.disconnect();
+    document.removeEventListener("keydown", handleEditorEscape);
+    document.body.style.overflow = editor.dataset.previousBodyOverflow || "";
     editor.remove();
-    render();
+  };
+  const handleEditorEscape = (event) => {
+    if (event.key !== "Escape") return;
+    closeEditor();
+    onReturnToViewer?.();
+  };
+  editor.closeNoteEditor = closeEditor;
+  document.addEventListener("keydown", handleEditorEscape);
+
+  const linkToggleButton = editor.querySelector(".note-format-link-toggle");
+  const codeLanguageSelect = editor.querySelector(".note-format-code-language");
+  const findLinkForRange = (range) => {
+    if (!range || !textarea.contains(range.commonAncestorContainer)) return null;
+    const startElement = range.startContainer instanceof Element
+      ? range.startContainer
+      : range.startContainer.parentElement;
+    const startLink = startElement?.closest("a");
+    if (startLink && textarea.contains(startLink)) return startLink;
+    return Array.from(textarea.querySelectorAll("a")).find(link => {
+      try {
+        return range.intersectsNode(link);
+      } catch {
+        return false;
+      }
+    }) || null;
+  };
+  const updateLinkToggleButton = () => {
+    const isOnLink = Boolean(findLinkForRange(savedSelection));
+    linkToggleButton.classList.toggle("is-unlink", isOnLink);
+    linkToggleButton.title = isOnLink ? "Remove hyperlink" : "Add hyperlink to selected text";
+    linkToggleButton.setAttribute("aria-label", linkToggleButton.title);
+    linkToggleButton.innerHTML = isOnLink
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07l-1.22 1.22"></path><path d="M14 11a5 5 0 0 0-7.07 0L4.81 8.88a5 5 0 0 1 7.07-7.07l1.22 1.22"></path><path d="m3 3 18 18"></path></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13.5 4-4"></path><path d="M8.5 15H7a4 4 0 0 1 0-8h4"></path><path d="M15.5 9H17a4 4 0 0 1 0 8h-4"></path></svg>';
+  };
+  const findCodeForRange = (range) => {
+    if (!range || !textarea.contains(range.commonAncestorContainer)) return null;
+    const startElement = range.startContainer instanceof Element
+      ? range.startContainer
+      : range.startContainer.parentElement;
+    const code = startElement?.closest("pre > code");
+    return code && textarea.contains(code) ? code : null;
+  };
+  let savedSelection = null;
+  const rememberSelection = () => {
+    const selection = window.getSelection();
+    if (selection?.rangeCount && selection.anchorNode && editor.contains(selection.anchorNode)) {
+      savedSelection = selection.getRangeAt(0).cloneRange();
+      updateLinkToggleButton();
+      const activeCode = findCodeForRange(savedSelection);
+      if (activeCode?.dataset.language) codeLanguageSelect.value = activeCode.dataset.language;
+    }
+  };
+  const restoreSelection = () => {
+    if (!savedSelection || !editor.contains(savedSelection.commonAncestorContainer)) return;
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(savedSelection);
+  };
+  const applyTextColor = (color) => {
+    restoreSelection();
+    document.execCommand("foreColor", false, color);
+    textarea.focus();
+    rememberSelection();
+  };
+
+  codeLanguageSelect.addEventListener("pointerdown", rememberSelection);
+  codeLanguageSelect.addEventListener("change", () => {
+    restoreSelection();
+    const activeCode = findCodeForRange(savedSelection);
+    if (activeCode) {
+      if (codeLanguageSelect.value === "plaintext") delete activeCode.dataset.language;
+      else activeCode.dataset.language = codeLanguageSelect.value;
+    }
+    textarea.focus();
+    rememberSelection();
+  });
+
+  const colorToggle = editor.querySelector(".note-format-color-toggle");
+  const colorPopover = editor.querySelector(".note-format-popover");
+  const recentColorKey = "noteRecentFontColors";
+  let recentColors = [];
+  try {
+    const storedColors = JSON.parse(localStorage.getItem(recentColorKey) || "[]");
+    if (Array.isArray(storedColors)) {
+      recentColors = storedColors
+        .filter(color => typeof color === "string" && /^#[\da-f]{6}$/i.test(color))
+        .slice(0, 2);
+    }
+  } catch (error) {
+    console.warn("Unable to load recent note colors.", error);
+  }
+
+  const recentContainer = editor.querySelector(".note-format-recent");
+  const recentSwatchesContainer = editor.querySelector(".note-format-recent-swatches");
+  const updateRecentSwatches = () => {
+    recentContainer.hidden = recentColors.length === 0;
+    recentSwatchesContainer.innerHTML = recentColors.map((color, index) =>
+      `<button class="note-format-swatch" type="button" data-color="${color}" style="--swatch-color:${color}" title="Apply ${index === 0 ? "most recent" : "second most recent"} custom color ${color}" aria-label="Apply ${color} text color"></button>`
+    ).join("");
+    recentSwatchesContainer.querySelectorAll(".note-format-swatch").forEach((swatch) => {
+      swatch.addEventListener("mousedown", (event) => {
+        rememberSelection();
+        event.preventDefault();
+      });
+      swatch.onclick = () => {
+        applyTextColor(swatch.dataset.color);
+        colorPopover.hidden = true;
+        colorToggle.setAttribute("aria-expanded", "false");
+      };
+    });
+  };
+  updateRecentSwatches();
+
+  colorToggle.addEventListener("mousedown", (event) => {
+    rememberSelection();
+    event.preventDefault();
+  });
+  colorToggle.onclick = () => {
+    colorPopover.hidden = !colorPopover.hidden;
+    colorToggle.setAttribute("aria-expanded", String(!colorPopover.hidden));
+  };
+  const defaultColorButton = editor.querySelector(".note-format-default-color");
+  defaultColorButton.addEventListener("mousedown", (event) => {
+    rememberSelection();
+    event.preventDefault();
+  });
+  defaultColorButton.onclick = () => {
+    restoreSelection();
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || !textarea.contains(selection.anchorNode)) return;
+
+    const range = selection.getRangeAt(0);
+    if (range.collapsed) return;
+
+    const defaultColorSpan = document.createElement("span");
+    defaultColorSpan.className = "note-default-font-color";
+    defaultColorSpan.appendChild(range.extractContents());
+    range.insertNode(defaultColorSpan);
+    const defaultColorRange = document.createRange();
+    defaultColorRange.selectNodeContents(defaultColorSpan);
+    selection.removeAllRanges();
+    selection.addRange(defaultColorRange);
+    textarea.focus();
+    rememberSelection();
+    colorPopover.hidden = true;
+    colorToggle.setAttribute("aria-expanded", "false");
+  };
+  editor.addEventListener("click", (event) => {
+    if (!colorPopover.contains(event.target) && !colorToggle.contains(event.target)) {
+      colorPopover.hidden = true;
+      colorToggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  const boldButton = editor.querySelector(".note-format-bold");
+  boldButton.addEventListener("mousedown", (event) => {
+    rememberSelection();
+    event.preventDefault();
+  });
+  [".note-format-link-toggle", ".note-format-code"].forEach((selector) => {
+    editor.querySelector(selector).addEventListener("mousedown", (event) => {
+      rememberSelection();
+      event.preventDefault();
+    });
+  });
+  const normalizeNoteLists = (selector) => {
+    textarea.querySelectorAll(selector).forEach((list) => {
+      const paragraph = list.parentElement;
+      const onlyContainsList = paragraph?.tagName === "P" &&
+        Array.from(paragraph.childNodes).every(child =>
+          child === list || (child.nodeType === Node.TEXT_NODE && !child.textContent.trim())
+        );
+      if (onlyContainsList) paragraph.replaceWith(list);
+    });
+  };
+  const setChecklistItem = (item, checked) => {
+    let checkbox = item.querySelector(":scope > input.note-checklist-checkbox");
+    let label = checkbox?.nextElementSibling?.tagName === "SPAN"
+      ? checkbox.nextElementSibling
+      : null;
+    const nestedLists = () => Array.from(item.children).filter(child =>
+      child.tagName === "UL" || child.tagName === "OL"
+    );
+
+    if (checked) {
+      if (!checkbox) {
+        checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "note-checklist-checkbox";
+        checkbox.setAttribute("contenteditable", "false");
+        label = document.createElement("span");
+        const nested = new Set(nestedLists());
+        Array.from(item.childNodes).forEach((child) => {
+          if (child instanceof Element && nested.has(child)) return;
+          label.appendChild(child);
+        });
+        if (!label.hasChildNodes()) label.appendChild(document.createTextNode("\u200B"));
+        item.prepend(checkbox);
+        item.insertBefore(label, nestedLists()[0] || null);
+      }
+      return;
+    }
+
+    if (checkbox) {
+      checkbox.remove();
+      if (label) label.replaceWith(...Array.from(label.childNodes));
+    }
+  };
+  const transformExistingList = (list, selectedItems, format) => {
+    const selected = new Set(selectedItems);
+    const items = Array.from(list.children).filter(child => child.tagName === "LI");
+    const chunks = [];
+    items.forEach((item) => {
+      const isSelected = selected.has(item);
+      let chunk = chunks[chunks.length - 1];
+      if (!chunk || chunk.isSelected !== isSelected) {
+        chunk = { isSelected, items: [] };
+        chunks.push(chunk);
+      }
+      chunk.items.push(item);
+    });
+
+    const fragment = document.createDocumentFragment();
+    chunks.forEach((chunk) => {
+      if (chunk.isSelected && format === "paragraph") {
+        chunk.items.forEach((item) => {
+          setChecklistItem(item, false);
+          const hasNestedList = Array.from(item.children).some(child =>
+            child.tagName === "UL" || child.tagName === "OL"
+          );
+          const paragraph = document.createElement(hasNestedList ? "div" : "p");
+          while (item.firstChild) paragraph.appendChild(item.firstChild);
+          fragment.appendChild(paragraph);
+        });
+        return;
+      }
+
+      const tagName = chunk.isSelected
+        ? format === "numbered" ? "OL" : "UL"
+        : list.tagName;
+      const replacement = document.createElement(tagName);
+      Array.from(list.attributes).forEach(attribute => {
+        if (attribute.name !== "class") replacement.setAttribute(attribute.name, attribute.value);
+      });
+      if (chunk.isSelected && format === "checklist") {
+        replacement.classList.add("note-checklist");
+      } else if (!chunk.isSelected && list.classList.contains("note-checklist")) {
+        replacement.classList.add("note-checklist");
+      }
+      chunk.items.forEach((item) => {
+        setChecklistItem(item, chunk.isSelected
+          ? format === "checklist"
+          : list.classList.contains("note-checklist"));
+        replacement.appendChild(item);
+      });
+      fragment.appendChild(replacement);
+    });
+    list.replaceWith(fragment);
+  };
+  const applyListFormat = (format) => {
+    restoreSelection();
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || !textarea.contains(selection.anchorNode)) return false;
+    const range = selection.getRangeAt(0);
+    const blocks = Array.from(textarea.querySelectorAll("p, li")).filter((block) => {
+      if (block.tagName === "P" && block.closest("li")) return false;
+      try {
+        return range.intersectsNode(block);
+      } catch {
+        return false;
+      }
+    });
+    if (!blocks.length) return false;
+
+    const endMarker = document.createElement("span");
+    const startMarker = document.createElement("span");
+    endMarker.dataset.noteSelectionMarker = "end";
+    startMarker.dataset.noteSelectionMarker = "start";
+    const endRange = range.cloneRange();
+    endRange.collapse(false);
+    endRange.insertNode(endMarker);
+    const startRange = range.cloneRange();
+    startRange.collapse(true);
+    startRange.insertNode(startMarker);
+
+    const selectedListItems = new Map();
+    const paragraphGroups = new Map();
+    blocks.forEach((block) => {
+      if (block.tagName === "LI") {
+        const list = block.parentElement;
+        if (!selectedListItems.has(list)) selectedListItems.set(list, []);
+        selectedListItems.get(list).push(block);
+      } else {
+        const parent = block.parentElement;
+        if (!paragraphGroups.has(parent)) paragraphGroups.set(parent, []);
+        paragraphGroups.get(parent).push(block);
+      }
+    });
+
+    selectedListItems.forEach((items, list) => {
+      if (list?.isConnected && (list.tagName === "UL" || list.tagName === "OL")) {
+        const currentFormat = list.classList.contains("note-checklist")
+          ? "checklist"
+          : list.tagName === "OL" ? "numbered" : "bullet";
+        transformExistingList(list, items, currentFormat === format ? "paragraph" : format);
+      }
+    });
+
+    paragraphGroups.forEach((paragraphs, parent) => {
+      const selected = new Set(paragraphs);
+      const runs = [];
+      Array.from(parent.children).forEach((child) => {
+        if (!selected.has(child)) {
+          runs.push(null);
+          return;
+        }
+        let run = runs[runs.length - 1];
+        if (!run) {
+          run = [];
+          runs.push(run);
+        }
+        run.push(child);
+      });
+      runs.filter(Boolean).reverse().forEach((run) => {
+        const tagName = format === "numbered" ? "OL" : "UL";
+        const list = document.createElement(tagName);
+        if (format === "checklist") list.classList.add("note-checklist");
+        run[0].before(list);
+        run.forEach((paragraph) => {
+          const item = document.createElement("li");
+          while (paragraph.firstChild) item.appendChild(paragraph.firstChild);
+          setChecklistItem(item, format === "checklist");
+          list.appendChild(item);
+          paragraph.remove();
+        });
+      });
+    });
+
+    const restoredSelection = document.createRange();
+    restoredSelection.setStartAfter(startMarker);
+    restoredSelection.setEndBefore(endMarker);
+    startMarker.remove();
+    endMarker.remove();
+    selection.removeAllRanges();
+    selection.addRange(restoredSelection);
+    textarea.focus();
+    rememberSelection();
+    return true;
+  };
+  const applySelectionCommand = (command, value = null) => {
+    if (command === "insertUnorderedList" || command === "insertOrderedList") {
+      const format = command === "insertOrderedList" ? "numbered" : "bullet";
+      if (applyListFormat(format)) return;
+    }
+    restoreSelection();
+    document.execCommand(command, false, value);
+    if (command === "insertUnorderedList" || command === "insertOrderedList") {
+      normalizeNoteLists("ul, ol");
+    }
+    textarea.focus();
+    rememberSelection();
+  };
+  const insertEditorHtml = (html) => {
+    restoreSelection();
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || !textarea.contains(selection.anchorNode)) {
+      textarea.focus();
+      return false;
+    }
+
+    const template = document.createElement("template");
+    template.innerHTML = sanitizeNoteHtml(html);
+    const fragment = template.content;
+    if (!fragment.hasChildNodes()) return false;
+    const lastInsertedNode = fragment.lastChild;
+    const range = selection.getRangeAt(0);
+    range.deleteContents();
+    range.insertNode(fragment);
+    const nextRange = document.createRange();
+    nextRange.setStartAfter(lastInsertedNode);
+    nextRange.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(nextRange);
+    textarea.focus();
+    rememberSelection();
+    return true;
+  };
+  const readImageFile = (file) => new Promise((resolve, reject) => {
+    if (!/^image\/(?:png|jpeg|gif|webp)$/.test(file.type)) {
+      reject(new Error("Choose a PNG, JPEG, GIF, or WebP image."));
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      reject(new Error("Images must be 5 MB or smaller."));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== "string") {
+        reject(new Error("The selected image could not be read."));
+        return;
+      }
+      resolve({ dataUrl: reader.result, name: file.name });
+    };
+    reader.onerror = () => reject(reader.error || new Error("The selected image could not be read."));
+    reader.readAsDataURL(file);
+  });
+  let selectedNoteImage = null;
+  let selectedTableCell = null;
+  const contextTools = editor.querySelector(".note-editor-context-tools");
+  const imageTools = editor.querySelector(".note-editor-image-tools");
+  const tableTools = editor.querySelector(".note-editor-table-tools");
+  const content = editor.querySelector(".note-editor-content");
+  const resizeHandle = editor.querySelector(".note-editor-resize-handle");
+  const columnResizeHandle = editor.querySelector(".note-editor-column-resize-handle");
+  const ensureTableColumnGroup = (table) => {
+    let colGroup = table.querySelector(":scope > colgroup");
+    if (!colGroup) {
+      colGroup = document.createElement("colgroup");
+      table.insertBefore(colGroup, table.firstChild);
+    }
+    const columnCount = Math.max(0, ...Array.from(table.rows, row => row.cells.length));
+    while (colGroup.children.length < columnCount) {
+      colGroup.appendChild(document.createElement("col"));
+    }
+    while (colGroup.children.length > columnCount) {
+      colGroup.lastElementChild.remove();
+    }
+    return colGroup;
+  };
+  const getResizeTarget = () => {
+    if (selectedNoteImage?.isConnected && textarea.contains(selectedNoteImage)) return selectedNoteImage;
+    if (selectedTableCell?.isConnected && textarea.contains(selectedTableCell)) {
+      return selectedTableCell.closest("table");
+    }
+    return null;
+  };
+  const positionResizeHandle = () => {
+    const target = getResizeTarget();
+    if (!target) {
+      resizeHandle.hidden = true;
+      return;
+    }
+    const targetRect = target.getBoundingClientRect();
+    const contentRect = content.getBoundingClientRect();
+    const textareaRect = textarea.getBoundingClientRect();
+    const tableWrap = target.tagName === "TABLE" ? target.closest(".note-table-wrap") : null;
+    const wrapRect = tableWrap?.getBoundingClientRect();
+    const visibleRight = wrapRect ? Math.min(textareaRect.right, wrapRect.right) : textareaRect.right;
+    const visibleLeft = wrapRect ? Math.max(textareaRect.left, wrapRect.left) : textareaRect.left;
+    const handleRight = wrapRect && targetRect.right > visibleRight
+      ? visibleRight
+      : targetRect.right;
+    const isVisible = targetRect.bottom >= textareaRect.top &&
+      targetRect.top <= textareaRect.bottom &&
+      handleRight >= visibleLeft &&
+      targetRect.left <= visibleRight;
+    resizeHandle.hidden = !isVisible;
+    if (isVisible) {
+      resizeHandle.style.left = `${handleRight - contentRect.left}px`;
+      resizeHandle.style.top = `${Math.min(targetRect.bottom, textareaRect.bottom) - contentRect.top}px`;
+    }
+  };
+  const positionColumnResizeHandle = () => {
+    const cell = selectedTableCell;
+    if (!cell?.isConnected || !textarea.contains(cell)) {
+      columnResizeHandle.hidden = true;
+      return;
+    }
+    const cellRect = cell.getBoundingClientRect();
+    const contentRect = content.getBoundingClientRect();
+    const textareaRect = textarea.getBoundingClientRect();
+    const tableWrap = cell.closest(".note-table-wrap");
+    const wrapRect = tableWrap?.getBoundingClientRect();
+    const visibleRight = wrapRect ? Math.min(textareaRect.right, wrapRect.right) : textareaRect.right;
+    const visibleLeft = wrapRect ? Math.max(textareaRect.left, wrapRect.left) : textareaRect.left;
+    const handleRight = Math.min(cellRect.right, visibleRight);
+    const visibleTop = Math.max(textareaRect.top, wrapRect?.top ?? textareaRect.top);
+    const visibleBottom = Math.min(textareaRect.bottom, wrapRect?.bottom ?? textareaRect.bottom);
+    const isVisible = cellRect.bottom >= visibleTop &&
+      cellRect.top <= visibleBottom &&
+      handleRight >= visibleLeft &&
+      cellRect.left <= visibleRight;
+    columnResizeHandle.hidden = !isVisible;
+    if (isVisible) {
+      const centerY = Math.max(visibleTop + 14, Math.min(visibleBottom - 14, (cellRect.top + cellRect.bottom) / 2));
+      columnResizeHandle.style.left = `${handleRight - contentRect.left}px`;
+      columnResizeHandle.style.top = `${centerY - contentRect.top}px`;
+    }
+  };
+  const updateContextTools = () => {
+    const hasImage = !!selectedNoteImage?.isConnected;
+    const hasTableCell = !!selectedTableCell?.isConnected && textarea.contains(selectedTableCell);
+    imageTools.hidden = !hasImage;
+    tableTools.hidden = !hasTableCell;
+    contextTools.hidden = !hasImage && !hasTableCell;
+    positionResizeHandle();
+    positionColumnResizeHandle();
+  };
+  const removeImageButton = editor.querySelector(".note-format-image-remove");
+  removeImageButton.addEventListener("mousedown", (event) => event.preventDefault());
+  removeImageButton.onclick = () => {
+    if (!selectedNoteImage?.isConnected) return;
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.setStartBefore(selectedNoteImage);
+    range.collapse(true);
+    selectedNoteImage.remove();
+    selectedNoteImage = null;
+    updateContextTools();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    textarea.focus();
+    rememberSelection();
+  };
+  const insertImageFile = async (file) => {
+    try {
+      const { dataUrl, name } = await readImageFile(file);
+      if (!insertEditorHtml(`<img src="${dataUrl}" alt="${escapeHtml(name)}"><p><br></p>`)) {
+        showFlashMessage("Place the cursor in the note before inserting an image.");
+      } else {
+        const images = textarea.querySelectorAll("img");
+        selectedTableCell = null;
+        selectedNoteImage = images[images.length - 1] || null;
+        selectedNoteImage?.classList.add("note-image-selected");
+        updateContextTools();
+      }
+    } catch (error) {
+      console.error("Unable to insert note image.", error);
+      showFlashMessage(error.message || "Unable to insert image.");
+    }
+  };
+  textarea.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const image = target?.closest("img");
+    const tableCell = target?.closest("td, th");
+    if (tableCell && textarea.contains(tableCell)) {
+      selectedNoteImage?.classList.remove("note-image-selected");
+      selectedNoteImage = null;
+      selectedTableCell = tableCell;
+      updateContextTools();
+    }
+    if (image && textarea.contains(image)) {
+      selectedTableCell = null;
+      selectedNoteImage?.classList.remove("note-image-selected");
+      selectedNoteImage = image;
+      selectedNoteImage.classList.add("note-image-selected");
+      updateContextTools();
+    } else if (!tableCell) {
+      selectedNoteImage?.classList.remove("note-image-selected");
+      selectedNoteImage = null;
+      selectedTableCell = null;
+      updateContextTools();
+    }
+  });
+  const positionEditorHandles = () => {
+    positionResizeHandle();
+    positionColumnResizeHandle();
+  };
+  textarea.addEventListener("scroll", positionEditorHandles, true);
+  window.addEventListener("resize", positionEditorHandles);
+  const getCurrentTableCell = () => {
+    const selection = window.getSelection();
+    const node = selection?.anchorNode;
+    const element = node instanceof Element ? node : node?.parentElement;
+    const cell = element?.closest("td, th");
+    return cell && textarea.contains(cell) ? cell : selectedTableCell;
+  };
+  const updateSelectedTableCell = () => {
+    const cell = getCurrentTableCell();
+    if (cell) selectedTableCell = cell;
+  };
+  const placeCaretInTableCell = (cell) => {
+    if (!cell) return;
+    selectedTableCell = cell;
+    selectedNoteImage?.classList.remove("note-image-selected");
+    selectedNoteImage = null;
+    const range = document.createRange();
+    range.selectNodeContents(cell);
+    range.collapse(true);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    updateContextTools();
+  };
+  const bindTableButton = (selector, action) => {
+    const button = editor.querySelector(selector);
+    button.addEventListener("mousedown", (event) => {
+      rememberSelection();
+      updateSelectedTableCell();
+      event.preventDefault();
+    });
+    button.onclick = () => {
+      updateSelectedTableCell();
+      const cell = getCurrentTableCell();
+      if (!cell) {
+        showFlashMessage("Place the cursor inside a table cell first.");
+        return;
+      }
+      action(cell);
+      textarea.focus();
+      rememberSelection();
+    };
+  };
+  const insertTableRow = (cell, before) => {
+    const row = cell.parentElement;
+    const table = row?.closest("table");
+    if (!row || !table) return;
+    const columnCount = Math.max(1, row.cells.length);
+    const newRow = table.insertRow(row.rowIndex + (before ? 0 : 1));
+    for (let index = 0; index < columnCount; index++) {
+      const sourceCell = row.cells[index];
+      const newCell = document.createElement(sourceCell?.tagName === "TH" ? "th" : "td");
+      newRow.appendChild(newCell);
+      newCell.innerHTML = "&nbsp;";
+    }
+    placeCaretInTableCell(newRow.cells[Math.min(cell.cellIndex, newRow.cells.length - 1)]);
+  };
+  bindTableButton(".note-format-table-add-row-before", (cell) => insertTableRow(cell, true));
+  bindTableButton(".note-format-table-add-row-after", (cell) => insertTableRow(cell, false));
+  bindTableButton(".note-format-table-remove-row", (cell) => {
+    const row = cell.parentElement;
+    const table = row?.closest("table");
+    if (!row || !table) return;
+    if (table.rows.length <= 1) {
+      showFlashMessage("A table must have at least one row.");
+      return;
+    }
+    const rowIndex = row.rowIndex;
+    const columnIndex = cell.cellIndex;
+    row.remove();
+    const nextRow = table.rows[Math.min(rowIndex, table.rows.length - 1)];
+    placeCaretInTableCell(nextRow?.cells[Math.min(columnIndex, (nextRow?.cells.length || 1) - 1)]);
+  });
+  const insertTableColumn = (cell, before) => {
+    const table = cell.closest("table");
+    if (!table) return;
+    let insertedCell = null;
+    const columnIndex = cell.cellIndex + (before ? 0 : 1);
+    const colGroup = ensureTableColumnGroup(table);
+    Array.from(table.rows).forEach((row) => {
+      const referenceCell = row.cells[Math.min(cell.cellIndex, row.cells.length - 1)];
+      const newCell = document.createElement(
+        row.parentElement?.tagName === "THEAD" || referenceCell?.tagName === "TH" ? "th" : "td"
+      );
+      newCell.innerHTML = "&nbsp;";
+      const insertBeforeCell = row.cells[columnIndex];
+      if (insertBeforeCell) insertBeforeCell.before(newCell);
+      else row.appendChild(newCell);
+      if (row === cell.parentElement) insertedCell = newCell;
+    });
+    const newColumn = document.createElement("col");
+    colGroup.children[columnIndex] ? colGroup.children[columnIndex].before(newColumn) : colGroup.appendChild(newColumn);
+    placeCaretInTableCell(insertedCell);
+  };
+  bindTableButton(".note-format-table-add-column-before", (cell) => insertTableColumn(cell, true));
+  bindTableButton(".note-format-table-add-column-after", (cell) => insertTableColumn(cell, false));
+  bindTableButton(".note-format-table-remove-column", (cell) => {
+    const table = cell.closest("table");
+    if (!table) return;
+    const columnCount = Math.max(...Array.from(table.rows, row => row.cells.length));
+    if (columnCount <= 1) {
+      showFlashMessage("A table must have at least one column.");
+      return;
+    }
+    const columnIndex = cell.cellIndex;
+    const colGroup = ensureTableColumnGroup(table);
+    let nextCell = null;
+    Array.from(table.rows).forEach((row) => {
+      const targetCell = row.cells[columnIndex];
+      if (!targetCell) return;
+      const fallbackCell = row.cells[columnIndex + 1] || row.cells[columnIndex - 1];
+      if (row === cell.parentElement) nextCell = fallbackCell;
+      targetCell.remove();
+    });
+    colGroup.children[columnIndex]?.remove();
+    placeCaretInTableCell(nextCell);
+  });
+  resizeHandle.addEventListener("pointerdown", (event) => {
+    const target = getResizeTarget();
+    if (!target) return;
+    event.preventDefault();
+    resizeHandle.setPointerCapture(event.pointerId);
+    const isImage = target.tagName === "IMG";
+    const startRect = target.getBoundingClientRect();
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const startWidth = startRect.width;
+    const startHeight = startRect.height;
+    const aspectRatio = startWidth / Math.max(1, startHeight);
+    const resize = (moveEvent) => {
+      if (isImage) {
+        const widthDelta = Math.max(
+          moveEvent.clientX - startX,
+          (moveEvent.clientY - startY) * aspectRatio
+        );
+        const width = Math.max(40, Math.min(9999, startWidth + widthDelta));
+        target.style.width = `${Math.round(width)}px`;
+        target.style.height = "auto";
+      } else {
+        const width = Math.max(120, Math.min(9999, startWidth + moveEvent.clientX - startX));
+        const height = Math.max(40, Math.min(9999, startHeight + moveEvent.clientY - startY));
+        target.style.width = `${Math.round(width)}px`;
+        target.style.height = `${Math.round(height)}px`;
+        target.style.tableLayout = "fixed";
+      }
+      positionEditorHandles();
+    };
+    const stopResize = () => {
+      resizeHandle.removeEventListener("pointermove", resize);
+      resizeHandle.removeEventListener("pointerup", stopResize);
+      resizeHandle.removeEventListener("pointercancel", stopResize);
+      textarea.focus();
+      rememberSelection();
+    };
+    resizeHandle.addEventListener("pointermove", resize);
+    resizeHandle.addEventListener("pointerup", stopResize);
+    resizeHandle.addEventListener("pointercancel", stopResize);
+  });
+  columnResizeHandle.addEventListener("pointerdown", (event) => {
+    const cell = selectedTableCell;
+    if (!cell?.isConnected || !textarea.contains(cell)) return;
+    const table = cell.closest("table");
+    if (!table) return;
+    event.preventDefault();
+    const colGroup = ensureTableColumnGroup(table);
+    const column = colGroup.children[cell.cellIndex];
+    if (!column) return;
+    columnResizeHandle.setPointerCapture(event.pointerId);
+    const startX = event.clientX;
+    const tableWidth = table.getBoundingClientRect().width;
+    const columnWidths = Array.from(colGroup.children, (_, index) => {
+      const cells = Array.from(table.rows, row => row.cells[index]).filter(Boolean);
+      return Math.max(44, ...cells.map(columnCell => columnCell.getBoundingClientRect().width));
+    });
+    columnWidths.forEach((width, index) => {
+      colGroup.children[index].style.width = `${Math.round(width)}px`;
+    });
+    const startWidth = columnWidths[cell.cellIndex];
+    table.style.tableLayout = "fixed";
+    table.style.width = `${Math.round(tableWidth)}px`;
+    const resize = (moveEvent) => {
+      const width = Math.max(44, Math.min(1200, startWidth + moveEvent.clientX - startX));
+      const delta = width - startWidth;
+      column.style.width = `${Math.round(width)}px`;
+      table.style.width = `${Math.max(44, Math.round(tableWidth + delta))}px`;
+      positionEditorHandles();
+    };
+    const stopResize = () => {
+      columnResizeHandle.removeEventListener("pointermove", resize);
+      columnResizeHandle.removeEventListener("pointerup", stopResize);
+      columnResizeHandle.removeEventListener("pointercancel", stopResize);
+      textarea.focus();
+      rememberSelection();
+    };
+    columnResizeHandle.addEventListener("pointermove", resize);
+    columnResizeHandle.addEventListener("pointerup", stopResize);
+    columnResizeHandle.addEventListener("pointercancel", stopResize);
+  });
+  boldButton.onclick = () => applySelectionCommand("bold");
+  linkToggleButton.onclick = () => {
+    restoreSelection();
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || !textarea.contains(selection.anchorNode)) {
+      showFlashMessage("Select note text or place the cursor on a link.");
+      return;
+    }
+
+    const range = selection.getRangeAt(0);
+    const existingLink = findLinkForRange(range);
+    if (existingLink) {
+      if (range.collapsed) {
+        range.selectNodeContents(existingLink);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      document.execCommand("unlink", false);
+      textarea.focus();
+      rememberSelection();
+      return;
+    }
+
+    const selectedText = range.toString();
+    const inputHref = window.prompt("Enter the link URL", "https://");
+    if (inputHref === null) return;
+    const href = normalizeNoteLinkHref(inputHref);
+    if (!href) {
+      showFlashMessage("Enter a valid http, https, mailto, or tel link.");
+      return;
+    }
+
+    restoreSelection();
+    if (selectedText.trim()) {
+      document.execCommand("createLink", false, href);
+    } else {
+      const linkText = window.prompt("Enter the text to display", href);
+      if (linkText === null || !linkText.trim()) return;
+      restoreSelection();
+      document.execCommand("insertHTML", false,
+        `<a href="${escapeHtml(href)}">${escapeHtml(linkText.trim())}</a>`);
+    }
+    textarea.focus();
+    rememberSelection();
+  };
+  editor.querySelector(".note-format-code").onclick = () => {
+    restoreSelection();
+    const selection = window.getSelection();
+    const selectedText = selection?.rangeCount && textarea.contains(selection.anchorNode)
+      ? selection.toString()
+      : "";
+    const codeLanguage = normalizeNoteCodeLanguage(codeLanguageSelect.value);
+    const languageAttribute = codeLanguage === "plaintext" ? "" : ` data-language="${codeLanguage}"`;
+    document.execCommand("insertHTML", false,
+      `<pre><code${languageAttribute}>${escapeHtml(selectedText || "Paste code here")}</code></pre><p><br></p>`);
+    textarea.focus();
+    const insertedCode = textarea.querySelector("pre:last-of-type code");
+    if (!selectedText && insertedCode && selection) {
+      const range = document.createRange();
+      range.selectNodeContents(insertedCode);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    rememberSelection();
+  };
+  [".note-format-unordered-list", ".note-format-ordered-list", ".note-format-checklist"].forEach((selector) => {
+    const button = editor.querySelector(selector);
+    button.addEventListener("mousedown", (event) => {
+      rememberSelection();
+      event.preventDefault();
+    });
+  });
+  editor.querySelector(".note-format-unordered-list").onclick = () =>
+    applySelectionCommand("insertUnorderedList");
+  editor.querySelector(".note-format-ordered-list").onclick = () =>
+    applySelectionCommand("insertOrderedList");
+  editor.querySelector(".note-format-checklist").onclick = () => {
+    if (applyListFormat("checklist")) return;
+    restoreSelection();
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || !textarea.contains(selection.anchorNode)) {
+      showFlashMessage("Place the cursor in the note before inserting a checklist.");
+      return;
+    }
+    const existingLists = new Set(textarea.querySelectorAll("ul"));
+    document.execCommand("insertUnorderedList");
+    normalizeNoteLists("ul");
+    textarea.focus();
+    const activeSelection = window.getSelection();
+    const anchor = activeSelection?.anchorNode instanceof Element
+      ? activeSelection.anchorNode
+      : activeSelection?.anchorNode?.parentElement;
+    const list = anchor?.closest("ul") ||
+      Array.from(textarea.querySelectorAll("ul")).find(candidate => !existingLists.has(candidate));
+    if (!list || !textarea.contains(list)) {
+      showFlashMessage("Select note text or place the cursor where you want the checklist.");
+      return;
+    }
+
+    list.classList.add("note-checklist");
+    Array.from(list.children).filter(item => item.tagName === "LI").forEach((item) => {
+      if (item.querySelector(":scope > .note-checklist-checkbox")) return;
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.className = "note-checklist-checkbox";
+      checkbox.setAttribute("contenteditable", "false");
+      const label = document.createElement("span");
+      const nestedLists = Array.from(item.children).filter(child =>
+        child.tagName === "UL" || child.tagName === "OL"
+      );
+      Array.from(item.childNodes).forEach((child) => {
+        if (child instanceof Element && (child.tagName === "UL" || child.tagName === "OL")) return;
+        label.appendChild(child);
+      });
+      if (!label.hasChildNodes()) label.appendChild(document.createTextNode("\u200B"));
+      item.prepend(checkbox);
+      item.insertBefore(label, nestedLists[0] || null);
+    });
+    rememberSelection();
+  };
+  textarea.addEventListener("change", (event) => {
+    const checkbox = event.target;
+    if (!(checkbox instanceof HTMLInputElement) || checkbox.type !== "checkbox") return;
+    checkbox.toggleAttribute("checked", checkbox.checked);
+  });
+  textarea.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "z") {
+      event.preventDefault();
+      applyNoteHistory(event.shiftKey ? 1 : -1);
+      return;
+    }
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "y") {
+      event.preventDefault();
+      applyNoteHistory(1);
+      return;
+    }
+    if (event.key !== "Enter" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+    const selection = window.getSelection();
+    if (!selection?.rangeCount) return;
+    const range = selection.getRangeAt(0);
+    const anchor = range.startContainer instanceof Element
+      ? range.startContainer
+      : range.startContainer.parentElement;
+    const label = anchor?.closest(".note-checklist li span");
+    const item = label?.closest("li");
+    const list = item?.closest("ul.note-checklist");
+    if (!label || !item || !list || !textarea.contains(label)) return;
+
+    event.preventDefault();
+    if (!range.collapsed) range.deleteContents();
+    const remaining = document.createRange();
+    remaining.setStart(range.startContainer, range.startOffset);
+    remaining.setEnd(label, label.childNodes.length);
+    const remainingContent = remaining.extractContents();
+    const hasRemainingContent = Boolean(remainingContent.textContent) ||
+      remainingContent.querySelector("br, img, table");
+
+    const nextItem = document.createElement("li");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.className = "note-checklist-checkbox";
+    checkbox.setAttribute("contenteditable", "false");
+    const nextLabel = document.createElement("span");
+    const isEmptyLabel = !hasRemainingContent;
+    if (isEmptyLabel) {
+      nextLabel.appendChild(document.createTextNode("\u200B"));
+    } else {
+      nextLabel.appendChild(remainingContent);
+    }
+    nextItem.append(checkbox, nextLabel);
+    item.after(nextItem);
+
+    const nextRange = document.createRange();
+    const caretOffset = isEmptyLabel && nextLabel.firstChild.nodeType === Node.TEXT_NODE ? 1 : 0;
+    nextRange.setStart(nextLabel.firstChild, caretOffset);
+    nextRange.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(nextRange);
+    rememberSelection();
+  });
+  [".note-format-table", ".note-format-image"].forEach((selector) => {
+    editor.querySelector(selector).addEventListener("mousedown", (event) => {
+      rememberSelection();
+      event.preventDefault();
+    });
+  });
+  editor.querySelector(".note-format-table").onclick = () => {
+    const rowInput = window.prompt("Number of table rows (1-20)", "3");
+    if (rowInput === null) return;
+    const rowCount = Number(rowInput);
+    if (!Number.isInteger(rowCount) || rowCount < 1 || rowCount > 20) {
+      showFlashMessage("Enter a row count between 1 and 20.");
+      return;
+    }
+    const columnInput = window.prompt("Number of table columns (1-20)", "3");
+    if (columnInput === null) return;
+    const columnCount = Number(columnInput);
+    if (!Number.isInteger(columnCount) || columnCount < 1 || columnCount > 20) {
+      showFlashMessage("Enter a column count between 1 and 20.");
+      return;
+    }
+
+    const rows = Array.from({ length: rowCount }, (_, rowIndex) => {
+      const cellTag = rowIndex === 0 ? "th" : "td";
+      const cells = Array.from({ length: columnCount }, (_, columnIndex) =>
+        `<${cellTag}>${rowIndex === 0 ? `Header ${columnIndex + 1}` : "&nbsp;"}</${cellTag}>`
+      ).join("");
+      return `<tr>${cells}</tr>`;
+    }).join("");
+    insertEditorHtml(`<div class="note-table-wrap"><table><tbody>${rows}</tbody></table></div><p><br></p>`);
+  };
+  const imageInput = editor.querySelector(".note-format-image-input");
+  editor.querySelector(".note-format-image").onclick = () => imageInput.click();
+  imageInput.onchange = async () => {
+    const [file] = imageInput.files || [];
+    imageInput.value = "";
+    if (file) await insertImageFile(file);
+  };
+  textarea.addEventListener("paste", (event) => {
+    const clipboard = event.clipboardData;
+    if (!clipboard) return;
+    const clipboardFiles = Array.from(clipboard.files || []);
+    const itemFiles = Array.from(clipboard.items || [])
+      .filter(item => item.kind === "file")
+      .map(item => item.getAsFile())
+      .filter(Boolean);
+    const itemImageFiles = itemFiles.filter(file => file.type.startsWith("image/"));
+    const imageFiles = itemImageFiles.length
+      ? itemImageFiles
+      : clipboardFiles.filter(file => file.type.startsWith("image/"));
+    const html = clipboard.getData("text/html");
+    if (imageFiles.length || html) {
+      event.preventDefault();
+      rememberSelection();
+
+      let htmlImageCount = 0;
+      if (html) {
+        const sanitizedHtml = sanitizeNoteHtml(html);
+        const template = document.createElement("template");
+        template.innerHTML = sanitizedHtml;
+        htmlImageCount = template.content.querySelectorAll("img").length;
+        if (!insertEditorHtml(html) && !imageFiles.length) {
+          showFlashMessage("No supported formatted content was found to paste.");
+        }
+      }
+
+      imageFiles.slice(htmlImageCount).reduce(
+        (pending, file) => pending.then(() => insertImageFile(file)),
+        Promise.resolve()
+      );
+      return;
+    }
+
+    const plainText = clipboard.getData("text/plain");
+    if (plainText) {
+      event.preventDefault();
+      rememberSelection();
+      const plainTextHtml = escapeHtml(plainText).replace(/\r\n?|\n/g, "<br>");
+      if (!insertEditorHtml(plainTextHtml)) {
+        showFlashMessage("Place the cursor in the note before pasting text.");
+      }
+    }
+  });
+
+  [
+    [".note-format-italic", "italic"],
+    [".note-format-underline", "underline"]
+  ].forEach(([selector, command]) => {
+    const button = editor.querySelector(selector);
+    button.addEventListener("mousedown", (event) => {
+      rememberSelection();
+      event.preventDefault();
+    });
+    button.onclick = () => applySelectionCommand(command);
+  });
+
+  const fontFamilySelect = editor.querySelector(".note-format-font-family");
+  fontFamilySelect.addEventListener("pointerdown", rememberSelection);
+  fontFamilySelect.addEventListener("change", () =>
+    applySelectionCommand("fontName", fontFamilySelect.value));
+
+  const fontSizeSelect = editor.querySelector(".note-format-font-size");
+  fontSizeSelect.addEventListener("pointerdown", rememberSelection);
+  fontSizeSelect.addEventListener("change", () =>
+    applySelectionCommand("fontSize", fontSizeSelect.value));
+
+  editor.querySelectorAll(".note-format-palette .note-format-swatch").forEach((swatch) => {
+    swatch.addEventListener("mousedown", (event) => {
+      rememberSelection();
+      event.preventDefault();
+    });
+    swatch.onclick = () => {
+      if (!swatch.dataset.color) return;
+      applyTextColor(swatch.dataset.color);
+      colorPopover.hidden = true;
+      colorToggle.setAttribute("aria-expanded", "false");
+    };
+  });
+
+  const colorInput = editor.querySelector(".note-format-color-input");
+  colorInput.addEventListener("pointerdown", rememberSelection);
+  colorInput.addEventListener("change", () => {
+    const selectedColor = colorInput.value.toLowerCase();
+    recentColors = [selectedColor, ...recentColors.filter(color => color !== selectedColor)].slice(0, 2);
+    updateRecentSwatches();
+    try {
+      localStorage.setItem(recentColorKey, JSON.stringify(recentColors));
+    } catch (error) {
+      console.error("Unable to save recent note colors.", error);
+      showFlashMessage("Unable to save recent colors.");
+    }
+    applyTextColor(selectedColor);
+    colorPopover.hidden = true;
+    colorToggle.setAttribute("aria-expanded", "false");
+  });
+  textarea.addEventListener("mouseup", rememberSelection);
+  textarea.addEventListener("pointerup", rememberSelection);
+  textarea.addEventListener("keyup", rememberSelection);
+  textarea.addEventListener("input", rememberSelection);
+
+  textarea.focus();
+  rememberSelection();
+
+  editor.querySelector(".cancel").onclick = () => {
+    closeEditor();
+    onReturnToViewer?.();
+  };
+
+  editor.querySelector(".save").onclick = async () => {
+    pushHistory();
+    node.noteHtml = sanitizeNoteHtml(textarea.innerHTML.replace(/\u200B/g, ""));
+    node.note = noteHtmlToText(node.noteHtml);
+    closeEditor();
+    const renderPromise = render();
+    onReturnToViewer?.();
+    await renderPromise;
   };
 }
 
+
 function closeNoteEditors(){
-  document.querySelectorAll(".note-editor").forEach(e => e.remove());
+  document.querySelectorAll(".note-editor-fullscreen").forEach(editor => {
+    if (editor.closeNoteEditor) {
+      editor.closeNoteEditor();
+    } else {
+      document.body.style.overflow = editor.dataset.previousBodyOverflow || "";
+      editor.remove();
+    }
+  });
 }
 
 
@@ -1738,11 +3471,11 @@ function editYoutube(id){
   editor.dataset.id = id;
 
   editor.innerHTML = `
-    <div class="youtube-editor-header">YouTube Link</div>
+    <div class="youtube-editor-header">Video Explanation</div>
 
     <input type="text"
       class="youtube-input"
-      placeholder="Paste YouTube link..."
+      placeholder="Paste video explanation URL..."
       value="${node.youtube || ""}"
     />
 
@@ -1786,7 +3519,7 @@ function editYoutube(id){
   };
 
   editor.querySelector(".remove").onclick = () => {
-    if (confirm("Remove YouTube link?")) {
+    if (confirm("Remove video explanation?")) {
       pushHistory();
       node.youtube = "";
       editor.remove();
@@ -1822,11 +3555,11 @@ function editViewMap(id) {
   editor.dataset.id = id;
 
   editor.innerHTML = `
-    <div class="youtube-editor-header">View Map Link</div>
+    <div class="youtube-editor-header">Map Explanation</div>
 
     <input type="text"
       class="youtube-input"
-      placeholder="Paste map URL..."
+      placeholder="Paste map explanation URL..."
       value="${node.viewMap || ""}"
     />
 
@@ -1869,7 +3602,7 @@ function editViewMap(id) {
   const removeBtn = editor.querySelector(".remove");
   if (removeBtn) {
     removeBtn.onclick = () => {
-      if (confirm("Remove View Map link?")) {
+      if (confirm("Remove map explanation?")) {
         pushHistory();
         node.viewMap = "";
         editor.remove();
@@ -1915,13 +3648,151 @@ function toggleQuizMode(){
   render();   // full redraw (nodes + connectors)
 }
 
+function highlightNoteCodeElement(codeElement) {
+  const language = normalizeNoteCodeLanguage(codeElement.dataset.language);
+  if (language === "plaintext") return;
+
+  const source = codeElement.textContent || "";
+  const javaKeywords = new Set("abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while var record sealed permits yield".split(" "));
+  const cppKeywords = new Set("alignas alignof and asm auto bitand bitor bool break case catch char class compl concept const constexpr const_cast continue co_await co_return co_yield decltype default delete do double dynamic_cast else enum explicit export extern false float for friend goto if inline int long mutable namespace new noexcept not nullptr operator or private protected public register reinterpret_cast requires return short signed sizeof static static_assert static_cast struct switch template this thread_local throw true try typedef typeid typename union unsigned using virtual void volatile wchar_t while".split(" "));
+  let pattern;
+  if (language === "json") {
+    pattern = /"(?:\\.|[^"\\])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|\b(?:true|false|null)\b|[{}\[\],:]/g;
+  } else if (language === "xml") {
+    pattern = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<!DOCTYPE[^>]*>|<\/?[A-Za-z_][\w:.-]*|\/?>|[A-Za-z_:][\w:.-]*(?=\s*=)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|&(?:#x[\da-f]+|#\d+|[a-z][\w.-]*);|=/gi;
+  } else {
+    pattern = /\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#\s*[A-Za-z_]\w*[^\n]*|@[A-Za-z_]\w*|\b[A-Za-z_$][\w$]*\b|\b(?:0[xX][\da-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)[fFdDlL]?\b|==|!=|<=|>=|->|::|&&|\|\||\+\+|--|[{}()[\].,;]|[=+\-*/%<>!&|^~?:]/g;
+  }
+
+  const tokens = [];
+  let previousIndex = 0;
+  let match;
+  while ((match = pattern.exec(source))) {
+    if (match.index > previousIndex) tokens.push(escapeHtml(source.slice(previousIndex, match.index)));
+    const token = match[0];
+    let tokenClass = "";
+    if (language === "json") {
+      if (token.startsWith('"')) {
+        tokenClass = /^\s*:/.test(source.slice(pattern.lastIndex)) ? "code-token-key" : "code-token-string";
+      } else if (/^(?:true|false|null)$/.test(token)) tokenClass = "code-token-literal";
+      else if (/^-?\d/.test(token)) tokenClass = "code-token-number";
+      else tokenClass = "code-token-punctuation";
+    } else if (language === "xml") {
+      if (token.startsWith("<!--") || token.startsWith("<![CDATA[") || token.startsWith("<!DOCTYPE")) tokenClass = "code-token-comment";
+      else if (/^<\/?/.test(token) || /^\/?\u003e$/.test(token)) tokenClass = "code-token-tag";
+      else if (/^[A-Za-z_:]/.test(token)) tokenClass = "code-token-attribute";
+      else if (/^["']/.test(token)) tokenClass = "code-token-string";
+      else if (token.startsWith("&")) tokenClass = "code-token-entity";
+      else tokenClass = "code-token-punctuation";
+    } else if (token.startsWith("//") || token.startsWith("/*")) tokenClass = "code-token-comment";
+    else if (token.startsWith('"') || token.startsWith("'")) tokenClass = "code-token-string";
+    else if (token.startsWith("#")) tokenClass = "code-token-preprocessor";
+    else if (token.startsWith("@")) tokenClass = "code-token-annotation";
+    else if (/^\d/.test(token)) tokenClass = "code-token-number";
+    else if (/^(?:true|false|null|nullptr)$/.test(token)) tokenClass = "code-token-literal";
+    else if ((language === "java" ? javaKeywords : cppKeywords).has(token)) tokenClass = "code-token-keyword";
+    else if (/^[{}()[\].,;]$/.test(token)) tokenClass = "code-token-punctuation";
+    else if (/^[=+\-*/%<>!&|^~?:]|^(?:==|!=|<=|>=|->|::|&&|\|\||\+\+|--)$/.test(token)) tokenClass = "code-token-operator";
+
+    const safeToken = escapeHtml(token);
+    tokens.push(tokenClass ? `<span class="${tokenClass}">${safeToken}</span>` : safeToken);
+    previousIndex = pattern.lastIndex;
+  }
+  if (previousIndex < source.length) tokens.push(escapeHtml(source.slice(previousIndex)));
+  codeElement.innerHTML = tokens.join("");
+}
+
+function highlightNoteCodeBlocks(container) {
+  container.querySelectorAll("pre > code[data-language]").forEach(highlightNoteCodeElement);
+}
+
+function addCodeBlockCopyButtons(container) {
+  highlightNoteCodeBlocks(container);
+  container.querySelectorAll("pre").forEach(pre => {
+    if (pre.parentElement.classList.contains("note-code-block")) return;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "note-code-block";
+    const language = normalizeNoteCodeLanguage(pre.querySelector("code")?.dataset.language);
+    if (language !== "plaintext") {
+      wrapper.dataset.language = ({ cpp: "C++", java: "Java", json: "JSON", xml: "XML" })[language];
+    }
+    pre.parentNode.insertBefore(wrapper, pre);
+    wrapper.appendChild(pre);
+
+    const button = document.createElement("button");
+    button.className = "note-code-copy";
+    button.type = "button";
+    button.textContent = "Copy";
+    button.title = "Copy code";
+    button.setAttribute("aria-label", "Copy code block");
+    button.onclick = async event => {
+      event.stopPropagation();
+      const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+      let copied = false;
+
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(code);
+          copied = true;
+        }
+      } catch {
+        // Fall back for local files and browsers that deny clipboard permissions.
+      }
+
+      if (!copied) {
+        const temporaryInput = document.createElement("textarea");
+        temporaryInput.value = code;
+        temporaryInput.setAttribute("readonly", "");
+        temporaryInput.setAttribute("aria-hidden", "true");
+        temporaryInput.style.position = "fixed";
+        temporaryInput.style.left = "-9999px";
+        temporaryInput.style.top = "0";
+        try {
+          document.body.appendChild(temporaryInput);
+          temporaryInput.select();
+          copied = document.execCommand("copy");
+        } catch (error) {
+          console.error("Unable to copy code block", error);
+        } finally {
+          temporaryInput.remove();
+        }
+      }
+
+      if (!copied) {
+        console.error("Unable to copy code block", new Error("Clipboard copy command was rejected."));
+        showFlashMessage("Unable to copy code.");
+        return;
+      }
+
+      button.textContent = "Copied";
+      button.classList.add("is-copied");
+      button.setAttribute("aria-label", "Code copied");
+      showFlashMessage("Code copied.");
+      setTimeout(() => {
+        if (!button.isConnected) return;
+        button.textContent = "Copy";
+        button.classList.remove("is-copied");
+        button.setAttribute("aria-label", "Copy code block");
+      }, 1600);
+    };
+    wrapper.insertBefore(button, pre);
+  });
+}
+
 function startFlashcards(nodeId) {
   const root = find(currentMap, nodeId);
   if (!root) return;
   const cards = [];
   const collectCards = node => {
     if (typeof node.note === "string" && node.note.trim()) {
-      cards.push({ question: node.text || "Untitled node", answer: node.note.trim() });
+      const answer = node.note.trim();
+      const answerHtml = typeof node.noteHtml === "string" && node.noteHtml
+        ? sanitizeNoteHtml(node.noteHtml)
+        : APP_CONFIG.features.noteFormatting
+          ? renderMarkdown(answer)
+          : escapeHtml(answer).replace(/\n/g, "<br>");
+      cards.push({ question: node.text || "Untitled node", answerHtml });
     }
     (node.children || []).forEach(collectCards);
   };
@@ -1931,7 +3802,15 @@ function startFlashcards(nodeId) {
     return;
   }
 
-  document.getElementById("flashcardOverlay")?.remove();
+  const existingOverlay = document.getElementById("flashcardOverlay");
+  if (existingOverlay) {
+    if (existingOverlay.closeFlashcards) {
+      existingOverlay.closeFlashcards();
+    } else {
+      document.body.style.overflow = existingOverlay.dataset.previousBodyOverflow || "";
+      existingOverlay.remove();
+    }
+  }
   document.getElementById("flashcardModal")?.remove();
   let cardIndex = 0;
   let revealed = false;
@@ -1945,35 +3824,66 @@ function startFlashcards(nodeId) {
   modal.setAttribute("aria-modal", "true");
   modal.setAttribute("aria-labelledby", "flashcardTitle");
   modal.innerHTML = `
-    <header><div><span class="study-section-kicker">Flashcard practice</span><h2 id="flashcardTitle"></h2></div><button type="button" data-flashcard-close aria-label="Close flashcards">✕</button></header>
-    <div class="flashcard-count" aria-live="polite"></div>
-    <button type="button" class="flashcard-card" aria-expanded="false">
-      <span class="flashcard-face-label">Question</span><strong class="flashcard-question"></strong>
-      <span class="flashcard-answer" hidden></span><span class="flashcard-hint">Tap or press Space to reveal the note</span>
-    </button>
-    <footer><button type="button" data-flashcard-prev>◀ Previous</button><button type="button" data-flashcard-flip>Reveal answer</button><button type="button" data-flashcard-next>Next ▶</button></footer>
+    <header class="flashcard-header">
+      <div class="flashcard-heading">
+        <span class="flashcard-eyebrow"><span aria-hidden="true">✦</span> Flashcard practice</span>
+        <h2 id="flashcardTitle"></h2>
+      </div>
+      <button type="button" class="flashcard-close" data-flashcard-close aria-label="Close flashcards" title="Close (Esc)">✕</button>
+    </header>
+    <div class="flashcard-progress">
+      <div class="flashcard-progress-meta"><span class="flashcard-count" aria-live="polite"></span><span class="flashcard-progress-percent"></span></div>
+      <div class="flashcard-progress-track" role="progressbar" aria-label="Flashcard progress" aria-valuemin="0" aria-valuemax="${cards.length}" aria-valuenow="1"><span></span></div>
+    </div>
+    <div class="flashcard-card" role="button" tabindex="0" aria-expanded="false">
+      <span class="flashcard-face-label"><span class="flashcard-face-icon" aria-hidden="true">?</span><span>Question</span></span><strong class="flashcard-question"></strong>
+      <div class="flashcard-answer" hidden></div><span class="flashcard-hint">Tap or press Space to reveal the note</span>
+    </div>
+    <footer class="flashcard-footer">
+      <nav class="flashcard-controls" aria-label="Flashcard controls">
+        <button type="button" class="flashcard-nav-button" data-flashcard-prev aria-label="Previous card">← <span>Previous</span></button>
+        <button type="button" class="flashcard-nav-button" data-flashcard-next aria-label="Next card"><span>Next</span> →</button>
+      </nav>
+    </footer>
   `;
   modal.querySelector("#flashcardTitle").textContent = root.text || "Mind map";
+  overlay.dataset.previousBodyOverflow = document.body.style.overflow;
+  document.body.style.overflow = "hidden";
   document.body.append(overlay, modal);
 
   const close = () => {
     document.removeEventListener("keydown", onKeyDown);
+    document.body.style.overflow = overlay.dataset.previousBodyOverflow || "";
     overlay.remove();
     modal.remove();
   };
+  overlay.closeFlashcards = close;
   const cardElement = modal.querySelector(".flashcard-card");
   const renderCard = () => {
     const card = cards[cardIndex];
     modal.querySelector(".flashcard-count").textContent = `Card ${cardIndex + 1} of ${cards.length}`;
-    modal.querySelector(".flashcard-question").textContent = card.question;
-    modal.querySelector(".flashcard-answer").textContent = card.answer;
-    modal.querySelector(".flashcard-answer").hidden = !revealed;
-    modal.querySelector(".flashcard-face-label").textContent = revealed ? "Answer" : "Question";
+    const questionElement = modal.querySelector(".flashcard-question");
+    const answerElement = modal.querySelector(".flashcard-answer");
+    const progress = modal.querySelector(".flashcard-progress-track");
+    const progressPercent = Math.round(((cardIndex + 1) / cards.length) * 100);
+    questionElement.textContent = card.question;
+    questionElement.hidden = revealed;
+    answerElement.innerHTML = card.answerHtml;
+    makeNoteChecklistReadOnly(answerElement);
+    addCodeBlockCopyButtons(answerElement);
+    answerElement.hidden = !revealed;
+    const faceLabel = modal.querySelector(".flashcard-face-label");
+    faceLabel.querySelector("span:last-child").textContent = revealed ? "Answer" : "Question";
+    faceLabel.querySelector(".flashcard-face-icon").textContent = revealed ? "✓" : "?";
+    faceLabel.classList.toggle("is-answer", revealed);
     modal.querySelector(".flashcard-hint").hidden = revealed;
-    modal.querySelector("[data-flashcard-flip]").textContent = revealed ? "Show question" : "Reveal answer";
+    modal.querySelector(".flashcard-progress-percent").textContent = `${progressPercent}%`;
+    progress.setAttribute("aria-valuenow", String(cardIndex + 1));
+    progress.querySelector("span").style.width = `${progressPercent}%`;
     modal.querySelector("[data-flashcard-prev]").disabled = cardIndex === 0;
     modal.querySelector("[data-flashcard-next]").disabled = cardIndex === cards.length - 1;
     cardElement.setAttribute("aria-expanded", String(revealed));
+    cardElement.classList.toggle("is-revealed", revealed);
   };
   const flip = () => {
     revealed = !revealed;
@@ -1981,7 +3891,7 @@ function startFlashcards(nodeId) {
   };
   const onKeyDown = event => {
     if (event.key === "Escape") close();
-    else if (event.key === " " && !["BUTTON"].includes(event.target.tagName)) {
+    else if (event.code === "Space" && event.target.tagName !== "BUTTON") {
       event.preventDefault();
       flip();
     } else if (event.key === "ArrowRight" && cardIndex < cards.length - 1) {
@@ -1995,9 +3905,15 @@ function startFlashcards(nodeId) {
     }
   };
   modal.querySelector("[data-flashcard-close]").onclick = close;
-  overlay.onclick = close;
-  cardElement.onclick = flip;
-  modal.querySelector("[data-flashcard-flip]").onclick = flip;
+  cardElement.onclick = event => {
+    if (!event.target.closest(".note-code-copy")) flip();
+  };
+  cardElement.onkeydown = event => {
+    if (event.target === cardElement && event.key === "Enter") {
+      event.preventDefault();
+      flip();
+    }
+  };
   modal.querySelector("[data-flashcard-prev]").onclick = () => {
     if (cardIndex > 0) cardIndex--;
     revealed = false;
@@ -2010,7 +3926,7 @@ function startFlashcards(nodeId) {
   };
   document.addEventListener("keydown", onKeyDown);
   renderCard();
-  modal.querySelector("[data-flashcard-flip]").focus();
+  cardElement.focus();
 }
 
 function revealQuizNode(id) {
@@ -2119,11 +4035,9 @@ function resize(n){
     (n.children || []).forEach(w);
   })(n);
 
-  mx = Math.max(mx, window.innerWidth);
-  my = Math.max(my, window.innerHeight - 64);
+  mx = Math.max(mx, canvasEl.clientWidth, window.innerWidth);
+  my = Math.max(my, canvasEl.clientHeight);
 
-  canvasEl.style.width=mx+"px";
-  canvasEl.style.height=my+"px";
   svgEl.setAttribute("width",mx);
   svgEl.setAttribute("height",my);
 }
@@ -2380,7 +4294,6 @@ const nodeLabel = hiddenInQuiz ? "?" : n.text;
 const masteryStatus = getNodeMastery(n.id);
 const hasExplanation = Boolean(n.youtube);
 const hasViewMap = Boolean(n.viewMap);
-const hasBothLinks = hasExplanation && hasViewMap;
 
 el.className =
   "node" +
@@ -2388,8 +4301,7 @@ el.className =
   (n.note ? " has-note" : "") +
   (hiddenInQuiz ? " quiz-hidden" : "") +
   (nodeMatchesSearch(n) ? " search-hit" : "") +
-  (searchResults[searchIndex] === n.id ? " active-hit" : "") +
-  (hasBothLinks ? " has-rich-links" : hasExplanation ? " has-explanation-link" : hasViewMap ? " has-viewmap-link" : "");
+  (searchResults[searchIndex] === n.id ? " active-hit" : "");
 
 
 if (focusedNodeId && !isInFocusedPath(n, focusedNodeId)) {
@@ -2539,10 +4451,44 @@ ${APP_CONFIG.features.youtube ? (isAdmin
 
   el.append(h, m);
 
+if (hasExplanation || hasViewMap) {
+  if (hasExplanation) {
+    const linkIcon = document.createElement("button");
+    linkIcon.className = "node-attachment-icon node-link-icon";
+    if (hasViewMap) linkIcon.classList.add("node-link-icon-paired");
+    linkIcon.type = "button";
+    linkIcon.setAttribute("aria-label", "Open video explanation");
+    linkIcon.title = "Video explanation";
+    linkIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4 11 13"></path><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"></path></svg>';
+    linkIcon.onclick = (event) => {
+      event.stopPropagation();
+      openYoutube(n.id);
+    };
+    el.appendChild(linkIcon);
+  }
+
+  if (hasViewMap) {
+    const mapIcon = document.createElement("button");
+    mapIcon.className = "node-attachment-icon node-map-icon";
+    mapIcon.type = "button";
+    mapIcon.setAttribute("aria-label", "Open map explanation");
+    mapIcon.title = "Map explanation";
+    mapIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"></path><path d="M9 3v15M15 6v15"></path></svg>';
+    mapIcon.onclick = (event) => {
+      event.stopPropagation();
+      openViewMap(n.id);
+    };
+    el.appendChild(mapIcon);
+  }
+}
+
 if (APP_CONFIG.features.notes && n.note && !hiddenInQuiz) {
-  const noteIcon = document.createElement("div");
+  const noteIcon = document.createElement("button");
   noteIcon.className = "note-icon";
-  noteIcon.textContent = "✏️";
+  noteIcon.type = "button";
+  noteIcon.setAttribute("aria-label", `View note for ${n.text || "node"}`);
+  noteIcon.title = "View note";
+  noteIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.75h7l4 4v12.5H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z"></path><path d="M14 3.75v4h4"></path><path d="M8.5 12h7M8.5 15.5h7"></path></svg>';
 
   noteIcon.onclick = (e) => {
     e.stopPropagation();
@@ -2559,23 +4505,33 @@ function openNoteViewer(id){
 
   closeNoteViewers();
 
-  const canvasRect = canvas.getBoundingClientRect();
-  const rect = nodeEl.getBoundingClientRect();
+  const overlay = document.createElement("dialog");
+  overlay.className = "note-viewer-backdrop";
+  overlay.setAttribute("aria-label", node.text || "Note");
+  overlay.style.cssText = "position:fixed;inset:0;display:flex;box-sizing:border-box;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;";
 
   const viewer = document.createElement("div");
   viewer.className = "note-viewer";
+  viewer.tabIndex = -1;
 
   const noteText = node.note || "No note";
-  const noteHtml = APP_CONFIG.features.noteFormatting
-    ? renderMarkdown(noteText)
-    : escapeHtml(noteText).replace(/\n/g, "<br>");
+  const noteHtml = typeof node.noteHtml === "string" && node.noteHtml
+    ? sanitizeNoteHtml(node.noteHtml)
+    : APP_CONFIG.features.noteFormatting
+      ? renderMarkdown(noteText)
+      : escapeHtml(noteText).replace(/\n/g, "<br>");
   const safeTitle = escapeHtml(node.text || "");
 
   viewer.innerHTML = `
     <div class="note-viewer-header">
-      <span>${safeTitle}</span>
+      <div class="note-viewer-heading">
+        <span class="note-viewer-title">${safeTitle || "Untitled node"}</span>
+      </div>
       <div class="note-viewer-actions">
-        <button class="note-search-toggle" type="button" title="Search this note" aria-label="Search this note">
+        <button class="edit-note note-viewer-icon-button note-viewer-action-button" type="button" title="Edit note" aria-label="Edit note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>
+        </button>
+        <button class="note-search-toggle note-viewer-icon-button note-viewer-action-button" type="button" title="Search this note" aria-label="Search this note">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m15.5 15.5 4.2 4.2"></path></svg>
         </button>
         <div class="note-viewer-search" role="search" hidden>
@@ -2584,18 +4540,28 @@ function openNoteViewer(id){
           <button class="note-viewer-search-prev" type="button" title="Previous match" aria-label="Previous match">▲</button>
           <button class="note-viewer-search-next" type="button" title="Next match" aria-label="Next match">▼</button>
         </div>
-        <button class="copy" title="Copy note">❏</button>
-        <button class="close" title="Close">✖</button>
+        <button class="copy note-viewer-icon-button note-viewer-action-button" type="button" title="Copy note" aria-label="Copy note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>
+        </button>
+        <button class="close note-viewer-icon-button note-viewer-action-button" type="button" title="Close note" aria-label="Close note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+        </button>
       </div>
     </div>
     <div class="note-viewer-body">${searchQuery ? highlightRenderedHtml(noteHtml, searchQuery) : noteHtml}</div>
   `;
 
-  canvas.appendChild(viewer);
+  overlay.appendChild(viewer);
+  overlay.dataset.previousBodyOverflow = document.body.style.overflow;
+  document.body.style.overflow = "hidden";
+  document.body.appendChild(overlay);
+  overlay.showModal();
 
   const searchInput = viewer.querySelector(".note-viewer-search-input");
   const searchStatus = viewer.querySelector(".note-viewer-search-status");
   const noteBody = viewer.querySelector(".note-viewer-body");
+  makeNoteChecklistReadOnly(noteBody);
+  addCodeBlockCopyButtons(noteBody);
   let noteSearchMatches = [];
   let noteSearchIndex = -1;
 
@@ -2619,6 +4585,8 @@ function openNoteViewer(id){
     noteBody.innerHTML = query.length >= 3
       ? highlightRenderedHtml(noteHtml, query)
       : noteHtml;
+    makeNoteChecklistReadOnly(noteBody);
+    addCodeBlockCopyButtons(noteBody);
     noteSearchMatches = Array.from(noteBody.querySelectorAll(".search-match"));
     noteSearchIndex = noteSearchMatches.length ? 0 : -1;
     if (noteSearchIndex >= 0) {
@@ -2649,55 +4617,88 @@ function openNoteViewer(id){
   viewer.querySelector(".note-viewer-search-next").onclick = () =>
     selectNoteSearchMatch(noteSearchIndex + 1);
 
-  /* ✅ CORRECT POSITION */
-// ✅ include scroll offset (IMPORTANT)
-let left = rect.right - canvasRect.left + canvas.scrollLeft + 12;
-let top = rect.top - canvasRect.top + canvas.scrollTop;
-
-  let arrowClass = "arrow-left";
-
-  // smart flip based on the rendered note-viewer width
-  const viewerWidth = viewer.offsetWidth;
-  if (left + viewerWidth > canvas.scrollWidth){
-    left = rect.left - canvasRect.left + canvas.scrollLeft - viewerWidth - 12;
-    arrowClass = "arrow-right";
-  }
-
-  if (left < 10) {
-    left = 10;
-    arrowClass = "arrow-left";
-  }
-
-  const boxHeight = viewer.offsetHeight;
-  if (top + boxHeight > canvas.scrollHeight) {
-    top = canvas.scrollHeight - boxHeight - 10;
-  }
-
-  if (top < 10) {
-    top = 10;
-  }
-
-  viewer.classList.add(arrowClass);
-
-  viewer.style.left = left + "px";
-  viewer.style.top = top + "px";
-
-  viewer.querySelector(".copy").onclick = (e) => {
-    navigator.clipboard.writeText(node.note || "").then(() => {
-      const btn = e.target;
-      btn.textContent = "✓";
-      setTimeout(() => btn.textContent = "⧉", 2000);
-    });
+  viewer.querySelector(".edit-note").onclick = () => {
+    closeNoteViewers();
+    editNote(id, () => openNoteViewer(id));
   };
 
-  viewer.querySelector(".close").onclick = () => {
-    viewer.remove();
+  viewer.querySelector(".close").focus();
+  overlay.onclick = (event) => {
+    if (event.target === overlay) closeNoteViewers();
   };
+  overlay.oncancel = (event) => {
+    event.preventDefault();
+    closeNoteViewers();
+  };
+  viewer.onkeydown = (event) => {
+    if (event.key === "Escape") closeNoteViewers();
+  };
+
+  viewer.querySelector(".copy").onclick = async (e) => {
+    const btn = e.currentTarget;
+    const noteToCopy = node.note || "";
+    let copied = false;
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(noteToCopy);
+        copied = true;
+      }
+    } catch {
+      // Fall back for local files and browsers that deny clipboard permissions.
+    }
+
+    if (!copied) {
+      const temporaryInput = document.createElement("textarea");
+      temporaryInput.value = noteToCopy;
+      temporaryInput.setAttribute("readonly", "");
+      temporaryInput.setAttribute("aria-hidden", "true");
+      temporaryInput.style.position = "fixed";
+      temporaryInput.style.left = "-9999px";
+      temporaryInput.style.top = "0";
+      let fallbackError;
+      try {
+        document.body.appendChild(temporaryInput);
+        temporaryInput.select();
+        copied = document.execCommand("copy");
+      } catch (error) {
+        fallbackError = error;
+      } finally {
+        temporaryInput.remove();
+      }
+      if (!copied) {
+        console.error("Unable to copy note", fallbackError || new Error("Clipboard copy command was rejected."));
+        showFlashMessage("Unable to copy note.");
+        return;
+      }
+    }
+
+    const icon = btn.querySelector("svg");
+    const previousIcon = icon.innerHTML;
+    icon.innerHTML = '<path d="m5 12 4 4L19 6"></path>';
+    btn.classList.add("is-copied");
+    btn.setAttribute("aria-label", "Note copied");
+    btn.title = "Note copied";
+    showFlashMessage("Note copied.");
+    setTimeout(() => {
+      if (!btn.isConnected) return;
+      icon.innerHTML = previousIcon;
+      btn.classList.remove("is-copied");
+      btn.setAttribute("aria-label", "Copy note");
+      btn.title = "Copy note";
+    }, 1800);
+  };
+
+  viewer.querySelector(".close").onclick = closeNoteViewers;
 }
 
 
 function closeNoteViewers(){
-  document.querySelectorAll(".note-viewer").forEach(e => e.remove());
+  document.querySelectorAll(".note-viewer-backdrop").forEach(overlay => {
+    document.body.style.overflow = overlay.dataset.previousBodyOverflow || "";
+    if (overlay.open) overlay.close();
+    overlay.remove();
+  });
 }
 
 
@@ -2741,7 +4742,8 @@ function closeNoteViewers(){
         n._x + n._realW,
         n._y,
         c._x,
-        c._y
+        c._y,
+        depth + 1
       );
     }
     draw(c, depth + 1, drawConnectors);
@@ -2820,10 +4822,13 @@ function handleDrop(targetId, mouseY) {
 }
 
 /* ================= SVG ================= */
-function drawLine(x1,y1,x2,y2){
+function drawLine(x1,y1,x2,y2,level){
   const p=document.createElementNS("http://www.w3.org/2000/svg","path");
   p.setAttribute("d",`M${x1} ${y1} C ${x1+60} ${y1}, ${x2-60} ${y2}, ${x2} ${y2}`);
-  p.setAttribute("stroke","#3b7d5a");
+  p.style.stroke=connectorColor(level);
+  p.setAttribute("stroke-width","1.5");
+  p.setAttribute("stroke-linecap","round");
+  p.dataset.level=String(level);
   p.setAttribute("fill","none");
   svg.appendChild(p);
 }
@@ -3082,11 +5087,15 @@ function startNodeQuiz(nodeId, quizId = null) {
   if (!quiz || !Array.isArray(quiz.questions)) return;
 
   const quizData = JSON.parse(JSON.stringify(quiz.questions));
+  const quizLanguages = Array.isArray(quiz.languages) && quiz.languages.length
+    ? quiz.languages
+    : ["en", "hi"];
+  const defaultLang = quizLanguages.includes("hi") && !quizLanguages.includes("en") ? "hi" : "en";
   const timer = quiz.timerSeconds !== undefined ? quiz.timerSeconds : 600;
   const mode = quiz.quizMode || 'submit';
   const title = quiz.quizName || (node.text ? `${node.text} - Quiz` : 'Quiz');
 
-  showAIQuizModal(quizData, true, null, timer, nodeId, 'en', title, mode, quiz.id || "legacy");
+  showAIQuizModal(quizData, true, null, timer, nodeId, defaultLang, title, mode, quiz.id || "legacy", quizLanguages);
 }
 
 async function importPreImportedQuiz(fileName){
@@ -4602,6 +6611,7 @@ function openQuizSettingsModal(id) {
         <select id="qsLang" style="width:100%; padding:8px; border-radius:6px; border:1px solid #d1d5db; font-size:14px; background:transparent; color:inherit;">
           <option value="English" selected>English</option>
           <option value="Hindi">Hindi (हिंदी)</option>
+          <option value="Both">English + Hindi</option>
         </select>
       </div>
       <div style="margin-bottom:16px;">
@@ -4696,17 +6706,31 @@ async function fetchQuizFromAI(content, settings = { qsCount: 25, qsDiff: "Mediu
   if (!apiKey) {
     return null;
   }
+  const languageMode = settings.qsLang === "Hindi" || settings.qsLang === "Both"
+    ? settings.qsLang
+    : "English";
+  const includeEnglish = languageMode !== "Hindi";
+  const includeHindi = languageMode !== "English";
 
   if (APP_CONFIG.dev && APP_CONFIG.dev.mockAIQuizResponse) {
     return new Promise(resolve => {
       setTimeout(() => {
         const mockQuestions = [];
         for (let i = 1; i <= settings.qsCount; i++) {
+          const optionText = language => language === "en"
+            ? Array.from({ length: 4 }, (_, index) => includeEnglish ? `Option ${String.fromCharCode(65 + index)} for Q${i}` : "")
+            : Array.from({ length: 4 }, (_, index) => includeHindi ? `प्रश्न ${i} के लिए विकल्प ${String.fromCharCode(2309 + index)}` : "");
           mockQuestions.push({
-            question: { en: `This is mock question ${i} generated for testing.`, hi: `यह परीक्षण के लिए उत्पन्न मॉक प्रश्न ${i} है।` },
-            options: { en: [`Option A for Q${i}`, `Option B for Q${i}`, `Option C for Q${i}`, `Option D for Q${i}`], hi: [`प्रश्न ${i} के लिए विकल्प ए`, `प्रश्न ${i} के लिए विकल्प बी`, `प्रश्न ${i} के लिए विकल्प सी`, `प्रश्न ${i} के लिए विकल्प डी`] },
+            question: {
+              en: includeEnglish ? `This is mock question ${i} generated for testing.` : "",
+              hi: includeHindi ? `यह परीक्षण के लिए उत्पन्न मॉक प्रश्न ${i} है।` : ""
+            },
+            options: { en: optionText("en"), hi: optionText("hi") },
             answer: i % 4,
-            explanation: { en: `This is a mock explanation for question ${i}. Option ${String.fromCharCode(65 + (i % 4))} is the correct answer.`, hi: `यह प्रश्न ${i} का स्पष्टीकरण है। विकल्प ${String.fromCharCode(65 + (i % 4))} सही उत्तर है।` },
+            explanation: {
+              en: includeEnglish ? `This is a mock explanation for question ${i}. Option ${String.fromCharCode(65 + (i % 4))} is the correct answer.` : "",
+              hi: includeHindi ? `यह प्रश्न ${i} का स्पष्टीकरण है। विकल्प ${String.fromCharCode(2309 + (i % 4))} सही उत्तर है।` : ""
+            },
             pyq: i % 3 === 0 ? `SSC-202${i % 10}` : ""
           });
         }
@@ -4717,7 +6741,10 @@ async function fetchQuizFromAI(content, settings = { qsCount: 25, qsDiff: "Mediu
 
   const promptText = `Generate a ${settings.qsCount}-question multiple choice quiz based on the following mind map structure, detailed notes, and previous year question (PYQ) tags. Prioritize generating questions for topics that have PYQ tags.
 The difficulty level should be ${settings.qsDiff}.
-You must provide the quiz (questions, options, and explanations) in BOTH English and Hindi.
+Language selection: ${languageMode}.
+${languageMode === "Both"
+    ? "Provide all questions, options, and explanations in both English and Hindi."
+    : `Provide all questions, options, and explanations in ${languageMode} only. Put empty strings in the unselected language fields, and keep the unselected options array the same length using empty strings.`}
 If a question is based on a PYQ of an Indian govt exam (or any exam mentioned in the tags), include the exam name and year in the "pyq" field.
 Return ONLY a valid JSON array of objects with this exact structure:
 [{"question": {"en": "...", "hi": "..."}, "options": {"en": ["...", "...", "...", "..."], "hi": ["...", "...", "...", "..."]}, "answer": 0, "explanation": {"en": "...", "hi": "..."}, "pyq": "Exam name and year if applicable, else empty string"}] // answer is the 0-based index of the correct option. Do NOT wrap in markdown code blocks.
@@ -4808,7 +6835,8 @@ async function generateQuizForNode(id, content, settings = { qsCount: 25, qsDiff
   if (loadingOverlay) loadingOverlay.remove();
   
   if (quizData && Array.isArray(quizData)) {
-    const defaultLang = settings.qsLang === "Hindi" ? "hi" : "en";
+    const quizLanguages = settings.qsLang === "Hindi" ? ["hi"] : settings.qsLang === "Both" ? ["en", "hi"] : ["en"];
+    const defaultLang = quizLanguages.includes("en") ? "en" : "hi";
     
     // Save generated quiz on the node (do not add to global saved quizzes list)
     const node = find(currentMap, id);
@@ -4829,6 +6857,7 @@ async function generateQuizForNode(id, content, settings = { qsCount: 25, qsDiff
       score: `0/${quizData.length}`,
       timerSeconds: settings.qsTimer,
       quizMode: settings.quizMode || 'submit',
+      languages: quizLanguages,
       questions: quizData
     };
 
@@ -4841,7 +6870,7 @@ async function generateQuizForNode(id, content, settings = { qsCount: 25, qsDiff
     await render();
     showFlashMessage("✅ Quiz saved to node!");
 
-    showAIQuizModal(JSON.parse(JSON.stringify(quizData)), true, null, settings.qsTimer, id, defaultLang, quizName, settings.quizMode || 'submit', quizExport.id);
+    showAIQuizModal(JSON.parse(JSON.stringify(quizData)), true, null, settings.qsTimer, id, defaultLang, quizName, settings.quizMode || 'submit', quizExport.id, quizLanguages);
   }
 }
 
@@ -4849,6 +6878,9 @@ function editNodeQuiz(nodeId, quizId, quizRecord) {
   if (!isAdmin || !nodeId || !quizRecord) return;
   const node = find(currentMap, nodeId);
   if (!node || !findNodeQuiz(node, quizId)) return;
+  const quizLanguages = Array.isArray(quizRecord.languages) && quizRecord.languages.length
+    ? quizRecord.languages.filter(language => language === "en" || language === "hi")
+    : ["en"];
 
   const asBilingual = value => typeof value === "string"
     ? { en: value, hi: value }
@@ -5036,8 +7068,9 @@ function editNodeQuiz(nodeId, quizId, quizRecord) {
     const timerSeconds = Math.max(0, Number.parseInt(document.getElementById("nodeQuizTimer").value, 10) || 0);
     const quizMode = document.getElementById("nodeQuizMode").value === "instant" ? "instant" : "submit";
     const invalidQuestion = questions.findIndex(question =>
-      !question.question.en.trim() || question.options.length < 2 ||
-      question.options.some(option => !option.en.trim()) ||
+      quizLanguages.some(language =>
+        !question.question[language].trim() || question.options.some(option => !option[language].trim())
+      ) || question.options.length < 2 ||
       question.answer < 0 || question.answer >= question.options.length
     );
     if (!quizName) {
@@ -5045,7 +7078,8 @@ function editNodeQuiz(nodeId, quizId, quizRecord) {
       return;
     }
     if (invalidQuestion >= 0) {
-      alert(`Question ${invalidQuestion + 1} needs English question text and at least two English answer options.`);
+      const requiredLanguageNames = quizLanguages.map(language => language === "hi" ? "Hindi" : "English").join(" and ");
+      alert(`Question ${invalidQuestion + 1} needs ${requiredLanguageNames} question text and at least two answer options.`);
       return;
     }
 
@@ -5054,6 +7088,7 @@ function editNodeQuiz(nodeId, quizId, quizRecord) {
       savedQuiz.quizName = quizName;
       savedQuiz.timerSeconds = timerSeconds;
       savedQuiz.quizMode = quizMode;
+      savedQuiz.languages = quizLanguages;
       savedQuiz.questions = questions.map(question => ({
         ...question,
         options: {
@@ -5070,11 +7105,18 @@ function editNodeQuiz(nodeId, quizId, quizRecord) {
   };
 }
 
-async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, timerSeconds = 600, nodeId = null, defaultLang = 'en', quizTitle = null, quizMode = 'submit', nodeQuizId = null) {
+async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, timerSeconds = 600, nodeId = null, defaultLang = 'en', quizTitle = null, quizMode = 'submit', nodeQuizId = null, availableLanguages = ["en", "hi"]) {
+  availableLanguages = Array.isArray(availableLanguages) && availableLanguages.length
+    ? availableLanguages.filter(language => language === "en" || language === "hi")
+    : ["en", "hi"];
   const existing = document.getElementById('aiQuizModal');
   const existingOverlay = document.getElementById('aiQuizOverlay');
   if (existing) existing.remove();
-  if (existingOverlay) existingOverlay.remove();
+  if (existingOverlay) {
+    if (existingOverlay.open) existingOverlay.close();
+    document.body.style.overflow = existingOverlay.dataset.previousBodyOverflow || "";
+    existingOverlay.remove();
+  }
 
   // Shuffle for retakes
   if (isRetake) {
@@ -5109,16 +7151,21 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
     });
   }
 
-  const overlay = document.createElement('div');
+  const overlay = document.createElement('dialog');
   overlay.id = 'aiQuizOverlay';
-  overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99998;";
+  overlay.setAttribute("aria-label", "Quiz");
+  overlay.style.cssText = "position:fixed;inset:0;display:flex;box-sizing:border-box;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:rgba(15,23,42,.48);";
+  overlay.dataset.previousBodyOverflow = document.body.style.overflow;
   document.body.appendChild(overlay);
+  document.body.style.overflow = "hidden";
 
   const modal = document.createElement('div');
   modal.id = 'aiQuizModal';
   modal.className = "note-editor ai-quiz-wrapper"; 
   modal.setAttribute("data-lang", defaultLang);
-  modal.style.cssText = "position:fixed;width:70vw;max-width:90vw;min-width:320px;height:70vh;min-height:360px;max-height:90vh;z-index:99999;display:flex;flex-direction:column;padding:0;box-sizing:border-box;cursor:default;overflow:hidden;resize:both;";
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  modal.style.cssText = "position:relative;inset:auto;width:100%;max-width:none;min-width:0;height:100%;min-height:0;max-height:none;flex:1 1 auto;display:flex;flex-direction:column;margin:0;padding:0;box-sizing:border-box;cursor:default;overflow:hidden;resize:none;border:0;border-radius:0;";
 
   let currentQuestionIndex = 0;
   let isSubmitted = false;
@@ -5225,125 +7272,17 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   `;
 
   modal.innerHTML = html;
-  document.body.appendChild(modal);
+  overlay.appendChild(modal);
+  overlay.showModal();
   
   const toggleQuizLangBtn = document.getElementById('toggleQuizLangBtn');
   if (toggleQuizLangBtn) {
+    toggleQuizLangBtn.hidden = !availableLanguages.includes("en") || !availableLanguages.includes("hi");
     toggleQuizLangBtn.onclick = () => {
+      if (toggleQuizLangBtn.hidden) return;
       const current = modal.getAttribute("data-lang");
       modal.setAttribute("data-lang", current === "en" ? "hi" : "en");
     };
-  }
-
-  const nodeEl = nodeId ? document.querySelector(`.node[data-id="${nodeId}"]`) : null;
-  if (nodeEl) {
-    const rect = nodeEl.getBoundingClientRect();
-    const modalRect = modal.getBoundingClientRect();
-    let left = rect.right + 12;
-    let top = rect.top;
-    let arrowClass = "arrow-left";
-
-    const boxWidth = modalRect.width || 550;
-    const boxHeight = modalRect.height || 450;
-
-    if (left + boxWidth > window.innerWidth) {
-      left = rect.left - boxWidth - 12;
-      arrowClass = "arrow-right";
-    }
-    if (left < 10) {
-      left = 10;
-      arrowClass = "arrow-left";
-    }
-
-    if (top + boxHeight > window.innerHeight) {
-      top = Math.max(10, window.innerHeight - boxHeight - 10);
-    }
-    if (top < 10) {
-      top = 10;
-    }
-
-    if (left + boxWidth > window.innerWidth || top + boxHeight > window.innerHeight) {
-      modal.style.top = "50%";
-      modal.style.left = "50%";
-      modal.style.transform = "translate(-50%, -50%)";
-      modal.style.maxHeight = "85vh";
-    } else {
-      modal.classList.add(arrowClass);
-      modal.style.left = left + "px";
-      modal.style.top = top + "px";
-      modal.style.maxHeight = `calc(100vh - 20px)`;
-    }
-  } else {
-    modal.style.top = "50%";
-    modal.style.left = "50%";
-    modal.style.transform = "translate(-50%, -50%)";
-    modal.style.maxHeight = "85vh";
-  }
-
-  // Make modal draggable by header (mouse + touch)
-  try {
-    const headerEl = modal.querySelector('.note-editor-header');
-    if (headerEl) {
-      headerEl.style.cursor = 'move';
-
-      let isDragging = false;
-      let offsetX = 0, offsetY = 0;
-
-      const onMouseMove = (e) => {
-        if (!isDragging) return;
-        e.preventDefault();
-        const clientX = e.clientX || (e.touches && e.touches[0] && e.touches[0].clientX);
-        const clientY = e.clientY || (e.touches && e.touches[0] && e.touches[0].clientY);
-        if (!clientX || !clientY) return;
-        let left = clientX - offsetX;
-        let top = clientY - offsetY;
-
-        // clamp to viewport
-        const pad = 8;
-        const w = Math.max(200, modal.offsetWidth || 300);
-        const h = Math.max(160, modal.offsetHeight || 200);
-        left = Math.max(pad, Math.min(left, window.innerWidth - w - pad));
-        top = Math.max(pad, Math.min(top, window.innerHeight - h - pad));
-
-        modal.style.left = left + 'px';
-        modal.style.top = top + 'px';
-        modal.style.transform = '';
-        modal.classList.remove('arrow-left','arrow-right');
-      };
-
-      const onMouseUp = () => {
-        if (!isDragging) return;
-        isDragging = false;
-        document.body.style.userSelect = '';
-        document.removeEventListener('mousemove', onMouseMove);
-        document.removeEventListener('mouseup', onMouseUp);
-        document.removeEventListener('touchmove', onMouseMove);
-        document.removeEventListener('touchend', onMouseUp);
-      };
-
-      headerEl.addEventListener('mousedown', (e) => {
-        isDragging = true;
-        const rect = modal.getBoundingClientRect();
-        offsetX = e.clientX - rect.left;
-        offsetY = e.clientY - rect.top;
-        document.body.style.userSelect = 'none';
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseUp);
-      });
-
-      headerEl.addEventListener('touchstart', (e) => {
-        isDragging = true;
-        const t = e.touches[0];
-        const rect = modal.getBoundingClientRect();
-        offsetX = t.clientX - rect.left;
-        offsetY = t.clientY - rect.top;
-        document.body.style.userSelect = 'none';
-        document.addEventListener('touchmove', onMouseMove, { passive: false });
-        document.addEventListener('touchend', onMouseUp);
-      });
-    }
-  } catch (err) {
-    console.error('Draggable modal init failed', err);
   }
 
   const persistQuizMode = async () => {
@@ -5564,6 +7503,21 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   let timeLeft = timerSeconds;
   let timerInterval = null;
   let isTimeUp = false;
+  const closeQuizModal = () => {
+    if (timerInterval) clearInterval(timerInterval);
+    document.removeEventListener("keydown", handleQuizEscape);
+    document.body.style.overflow = overlay.dataset.previousBodyOverflow || "";
+    if (overlay.open) overlay.close();
+    overlay.remove();
+  };
+  overlay.oncancel = event => {
+    event.preventDefault();
+    closeQuizModal();
+  };
+  const handleQuizEscape = event => {
+    if (event.key === "Escape") closeQuizModal();
+  };
+  document.addEventListener("keydown", handleQuizEscape);
   
   if (timeLeft > 0) {
     timerInterval = setInterval(() => {
@@ -5587,16 +7541,12 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
     const node = find(currentMap, nodeId);
     const quiz = findNodeQuiz(node, nodeQuizId);
     if (!quiz) return;
-    if (timerInterval) clearInterval(timerInterval);
-    modal.remove();
-    overlay.remove();
+    closeQuizModal();
     editNodeQuiz(nodeId, nodeQuizId, clone(quiz));
   });
 
   document.getElementById('closeAiQuizBtn').onclick = () => {
-    if (timerInterval) clearInterval(timerInterval);
-    modal.remove();
-    overlay.remove();
+    closeQuizModal();
   };
 
   if (savedQuizId || nodeId) {
@@ -5607,18 +7557,14 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
         if (!confirm("Are you sure you want to delete this saved quiz?")) return;
         if (savedQuizId) {
           await deleteQuizDB(savedQuizId);
-          if (timerInterval) clearInterval(timerInterval);
-          modal.remove();
-          overlay.remove();
+          closeQuizModal();
           showFlashMessage("🗑️ Quiz deleted successfully!");
         } else if (nodeId) {
           pushHistory();
           const node = find(currentMap, nodeId);
           deleteNodeQuiz(node, nodeQuizId);
           await saveMap(activeId, currentMap.text, currentMap);
-          if (timerInterval) clearInterval(timerInterval);
-          modal.remove();
-          overlay.remove();
+          closeQuizModal();
           render();
           showFlashMessage("🗑️ Quiz removed from node.");
         }
@@ -5698,16 +7644,14 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
           if (!confirm("Are you sure you want to delete this saved quiz?")) return;
           if (savedQuizId) {
             await deleteQuizDB(savedQuizId);
-            modal.remove();
-            overlay.remove();
+            closeQuizModal();
             showFlashMessage("🗑️ Quiz deleted successfully!");
           } else if (nodeId) {
             pushHistory();
             const node = find(currentMap, nodeId);
             deleteNodeQuiz(node, nodeQuizId);
             await saveMap(activeId, currentMap.text, currentMap);
-            modal.remove();
-            overlay.remove();
+            closeQuizModal();
             render();
             showFlashMessage("🗑️ Quiz removed from node.");
           }
@@ -5716,13 +7660,11 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
     }
 
     document.getElementById('closeAiQuizBtn').onclick = () => {
-      modal.remove();
-      overlay.remove();
+      closeQuizModal();
     };
     document.getElementById('retakeAiQuizBtn').onclick = async () => {
       const currentLang = modal.getAttribute("data-lang") || 'en';
-      modal.remove();
-      overlay.remove();
+      closeQuizModal();
       let title = null;
       let retakeQuizData = quizData;
       if (savedQuizId) {
@@ -5743,7 +7685,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
           title = quiz.quizName || (node.text ? `${node.text} - Quiz` : (currentMap ? `${currentMap.text} - Quiz` : 'Quiz'));
         }
       }
-      showAIQuizModal(JSON.parse(JSON.stringify(retakeQuizData)), true, savedQuizId, timerSeconds, nodeId, currentLang, title, quizModeState, nodeQuizId);
+      showAIQuizModal(JSON.parse(JSON.stringify(retakeQuizData)), true, savedQuizId, timerSeconds, nodeId, currentLang, title, quizModeState, nodeQuizId, availableLanguages);
     };
 
   };
@@ -5763,7 +7705,12 @@ function studyStreak(attempts) {
 }
 
 function closeProgressDashboard() {
-  document.getElementById("studyDashboardOverlay")?.remove();
+  const overlay = document.getElementById("studyDashboardOverlay");
+  if (overlay) {
+    document.removeEventListener("keydown", overlay.closeDashboardOnEscape);
+    document.body.style.overflow = overlay.dataset.previousBodyOverflow || "";
+    overlay.remove();
+  }
   document.getElementById("studyDashboardModal")?.remove();
 }
 
@@ -5903,13 +7850,21 @@ async function openProgressDashboard(filterState = {}, options = {}) {
   if (!existingOverlay) {
     overlay.id = "studyDashboardOverlay";
     overlay.className = "study-dashboard-overlay";
+    overlay.dataset.previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    overlay.closeDashboardOnEscape = event => {
+      if (event.key === "Escape" && !document.getElementById("studyReviewModal")) {
+        closeProgressDashboard();
+      }
+    };
+    document.addEventListener("keydown", overlay.closeDashboardOnEscape);
     document.body.appendChild(overlay);
   }
 
   const modal = existingModal || document.createElement("div");
   if (!existingModal) {
     modal.id = "studyDashboardModal";
-    modal.className = `study-dashboard-modal${options.skipAnimation ? " no-animation" : ""}`;
+    modal.className = `study-dashboard-modal study-dashboard-fullscreen${options.skipAnimation ? " no-animation" : ""}`;
   }
   const dashboardContentMarkup = `
     <div class="study-stat-grid">
