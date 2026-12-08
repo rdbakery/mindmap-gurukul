@@ -2080,6 +2080,8 @@ function editNote(id, onReturnToViewer = null){
       <button class="note-format-bold" type="button" title="Bold selected text" aria-label="Bold selected text"><strong>B</strong></button>
       <button class="note-format-italic" type="button" title="Italic selected text" aria-label="Italic selected text"><em>I</em></button>
       <button class="note-format-underline" type="button" title="Underline selected text" aria-label="Underline selected text"><u>U</u></button>
+      <button class="note-history-undo" type="button" title="Undo note edit (Ctrl/Cmd+Z)" aria-label="Undo note edit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h9a7 7 0 0 1 0 14h-1"></path></svg></button>
+      <button class="note-history-redo" type="button" title="Redo note edit (Ctrl/Cmd+Shift+Z)" aria-label="Redo note edit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"></path><path d="M20 9h-9a7 7 0 0 0 0 14h1"></path></svg></button>
       <button class="note-format-link-toggle" type="button" title="Add or remove a hyperlink" aria-label="Add or remove a hyperlink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13.5 4-4"></path><path d="M8.5 15H7a4 4 0 0 1 0-8h4"></path><path d="M15.5 9H17a4 4 0 0 1 0 8h-4"></path></svg></button>
       <button class="note-format-code" type="button" title="Format selected text as a code block" aria-label="Format selected text as a code block"><code>{ }</code></button>
       <button class="note-format-unordered-list" type="button" title="Bulleted list" aria-label="Bulleted list">
@@ -2177,11 +2179,109 @@ function editNote(id, onReturnToViewer = null){
   textarea.innerHTML = typeof node.noteHtml === "string" && node.noteHtml
     ? sanitizeNoteHtml(node.noteHtml)
     : escapeHtml(node.note || "").replace(/\r\n?/g, "\n").replace(/\n/g, "<br>");
+
+  const undoButton = editor.querySelector(".note-history-undo");
+  const redoButton = editor.querySelector(".note-history-redo");
+  const noteHistoryLimit = 30;
+  const getNoteCaretOffset = () => {
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || !selection.anchorNode || !textarea.contains(selection.anchorNode)) return 0;
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(textarea);
+      range.setEnd(selection.anchorNode, selection.anchorOffset);
+      return range.toString().length;
+    } catch {
+      return 0;
+    }
+  };
+  const moveNoteCaretToOffset = (offset) => {
+    const walker = document.createTreeWalker(textarea, NodeFilter.SHOW_TEXT);
+    let remaining = Math.max(0, offset);
+    let textNode;
+    let lastTextNode = null;
+    while ((textNode = walker.nextNode())) {
+      lastTextNode = textNode;
+      if (remaining <= textNode.textContent.length) {
+        const range = document.createRange();
+        range.setStart(textNode, remaining);
+        range.collapse(true);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        return;
+      }
+      remaining -= textNode.textContent.length;
+    }
+    const range = document.createRange();
+    if (lastTextNode) range.setStart(lastTextNode, lastTextNode.textContent.length);
+    else range.selectNodeContents(textarea);
+    range.collapse(false);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  };
+  const captureNoteState = () => ({ html: textarea.innerHTML, caret: getNoteCaretOffset() });
+  const noteHistory = [captureNoteState()];
+  let noteHistoryIndex = 0;
+  let noteHistoryTimer = null;
+  let noteHistoryObserver = null;
+  let noteHistoryPending = false;
+  const updateNoteHistoryButtons = () => {
+    undoButton.disabled = noteHistoryIndex <= 0 && !noteHistoryPending;
+    redoButton.disabled = noteHistoryPending || noteHistoryIndex >= noteHistory.length - 1;
+  };
+  const commitNoteHistory = () => {
+    window.clearTimeout(noteHistoryTimer);
+    noteHistoryTimer = null;
+    noteHistoryPending = false;
+    const nextState = captureNoteState();
+    if (noteHistory[noteHistoryIndex]?.html === nextState.html) {
+      noteHistory[noteHistoryIndex].caret = nextState.caret;
+      updateNoteHistoryButtons();
+      return;
+    }
+    noteHistory.splice(noteHistoryIndex + 1);
+    noteHistory.push(nextState);
+    if (noteHistory.length > noteHistoryLimit) noteHistory.shift();
+    noteHistoryIndex = noteHistory.length - 1;
+    updateNoteHistoryButtons();
+  };
+  const queueNoteHistoryCommit = () => {
+    noteHistoryPending = true;
+    updateNoteHistoryButtons();
+    window.clearTimeout(noteHistoryTimer);
+    noteHistoryTimer = window.setTimeout(commitNoteHistory, 450);
+  };
+  const applyNoteHistory = (direction) => {
+    commitNoteHistory();
+    const nextIndex = noteHistoryIndex + direction;
+    if (nextIndex < 0 || nextIndex >= noteHistory.length) return;
+    noteHistoryIndex = nextIndex;
+    const state = noteHistory[noteHistoryIndex];
+    noteHistoryObserver?.disconnect();
+    textarea.innerHTML = state.html;
+    textarea.focus();
+    moveNoteCaretToOffset(state.caret);
+    noteHistoryObserver?.observe(textarea, { subtree: true, childList: true, characterData: true, attributes: true });
+    rememberSelection();
+    updateNoteHistoryButtons();
+  };
+  undoButton.addEventListener("mousedown", event => event.preventDefault());
+  redoButton.addEventListener("mousedown", event => event.preventDefault());
+  undoButton.onclick = () => applyNoteHistory(-1);
+  redoButton.onclick = () => applyNoteHistory(1);
+  noteHistoryObserver = new MutationObserver(queueNoteHistoryCommit);
+  noteHistoryObserver.observe(textarea, { subtree: true, childList: true, characterData: true, attributes: true });
+  updateNoteHistoryButtons();
+
   editor.dataset.previousBodyOverflow = document.body.style.overflow;
   document.body.style.overflow = "hidden";
   document.body.appendChild(editor);
 
   const closeEditor = () => {
+    window.clearTimeout(noteHistoryTimer);
+    noteHistoryObserver?.disconnect();
     document.removeEventListener("keydown", handleEditorEscape);
     document.body.style.overflow = editor.dataset.previousBodyOverflow || "";
     editor.remove();
@@ -3046,6 +3146,16 @@ function editNote(id, onReturnToViewer = null){
     checkbox.toggleAttribute("checked", checkbox.checked);
   });
   textarea.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "z") {
+      event.preventDefault();
+      applyNoteHistory(event.shiftKey ? 1 : -1);
+      return;
+    }
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "y") {
+      event.preventDefault();
+      applyNoteHistory(1);
+      return;
+    }
     if (event.key !== "Enter" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
     const selection = window.getSelection();
     if (!selection?.rangeCount) return;

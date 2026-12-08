@@ -2776,6 +2776,25 @@ body.dark-mode .node.drop-after {
   pointer-events: none;
 }
 
+.note-editor-toolbar .note-history-undo svg,
+.note-editor-toolbar .note-history-redo svg {
+  position: static;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  pointer-events: none;
+}
+
+.note-editor-toolbar .note-history-undo:disabled,
+.note-editor-toolbar .note-history-redo:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
 .note-editor-toolbar .note-format-link-toggle.is-unlink {
   border-color: #9dc9c0;
   background: #eef8f5;
