@@ -391,6 +391,28 @@ function normalizeNoteLinkHref(value) {
   return "";
 }
 
+function normalizeNoteCodeLanguage(value) {
+  const language = String(value || "").trim().toLowerCase();
+  const aliases = new Map([
+    ["", "plaintext"], ["plain", "plaintext"], ["text", "plaintext"], ["plaintext", "plaintext"],
+    ["java", "java"], ["cpp", "cpp"], ["c++", "cpp"], ["cxx", "cpp"], ["cc", "cpp"],
+    ["json", "json"], ["xml", "xml"]
+  ]);
+  return aliases.get(language) || "plaintext";
+}
+
+function getNoteCodeText(codeElement) {
+  const readNode = (node) => {
+    if (node.nodeType === Node.TEXT_NODE) return node.nodeValue || "";
+    if (node.nodeType !== Node.ELEMENT_NODE) return "";
+    const element = node;
+    if (element.tagName === "BR") return "\n";
+    const content = Array.from(element.childNodes, readNode).join("");
+    return ["DIV", "P"].includes(element.tagName) ? `${content}\n` : content;
+  };
+  return Array.from(codeElement.childNodes, readNode).join("").replace(/\n+$/, "");
+}
+
 function sanitizeNoteHtml(rawHtml) {
   const template = document.createElement("template");
   template.innerHTML = String(rawHtml || "");
@@ -458,6 +480,15 @@ function sanitizeNoteHtml(rawHtml) {
       }
       if (tagName === "UL" && sourceElement.classList.contains("note-checklist")) {
         safeElement.classList.add("note-checklist");
+      }
+      if (tagName === "CODE") {
+        const language = normalizeNoteCodeLanguage(sourceElement.getAttribute("data-language"));
+        if (language !== "plaintext") safeElement.setAttribute("data-language", language);
+        if (sourceElement.parentElement?.tagName === "PRE") {
+          safeElement.textContent = getNoteCodeText(sourceElement);
+          target.appendChild(safeElement);
+          return;
+        }
       }
       if (tagName === "A") {
         const href = normalizeNoteLinkHref(sourceElement.getAttribute("href"));
@@ -606,10 +637,12 @@ function renderMarkdown(raw) {
   let text = String(raw || "").replace(/\r/g, "");
 
   const codeBlocks = [];
-  text = text.replace(/```(?:[^\n]*\n)?([\s\S]*?)```/g, (_m, code) => {
+  text = text.replace(/```([^\n`]*)\n([\s\S]*?)```/g, (_m, language, code) => {
     const safeCode = escapeHtml(code);
     const placeholder = `@@CODEBLOCK_${codeBlocks.length}@@`;
-    codeBlocks.push(`<pre><code>${safeCode}</code></pre>`);
+    const normalizedLanguage = normalizeNoteCodeLanguage(language);
+    const languageAttribute = normalizedLanguage === "plaintext" ? "" : ` data-language="${normalizedLanguage}"`;
+    codeBlocks.push(`<pre><code${languageAttribute}>${safeCode}</code></pre>`);
     return placeholder;
   });
 
@@ -2083,7 +2116,14 @@ function editNote(id, onReturnToViewer = null){
       <button class="note-history-undo" type="button" title="Undo note edit (Ctrl/Cmd+Z)" aria-label="Undo note edit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h9a7 7 0 0 1 0 14h-1"></path></svg></button>
       <button class="note-history-redo" type="button" title="Redo note edit (Ctrl/Cmd+Shift+Z)" aria-label="Redo note edit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"></path><path d="M20 9h-9a7 7 0 0 0 0 14h1"></path></svg></button>
       <button class="note-format-link-toggle" type="button" title="Add or remove a hyperlink" aria-label="Add or remove a hyperlink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13.5 4-4"></path><path d="M8.5 15H7a4 4 0 0 1 0-8h4"></path><path d="M15.5 9H17a4 4 0 0 1 0 8h-4"></path></svg></button>
-      <button class="note-format-code" type="button" title="Format selected text as a code block" aria-label="Format selected text as a code block"><code>{ }</code></button>
+      <select class="note-format-code-language" aria-label="Code language" title="Choose code language">
+        <option value="plaintext">Plain text</option>
+        <option value="java">Java</option>
+        <option value="cpp">C++</option>
+        <option value="json">JSON</option>
+        <option value="xml">XML</option>
+      </select>
+      <button class="note-format-code" type="button" title="Insert a syntax-highlighted code block" aria-label="Insert a code block"><code>{ }</code></button>
       <button class="note-format-unordered-list" type="button" title="Bulleted list" aria-label="Bulleted list">
         <span class="note-list-icon note-bulleted-list-icon" aria-hidden="true">
           <span class="note-list-icon-row"><span class="note-list-marker">•</span><span class="note-list-line"></span></span>
@@ -2295,6 +2335,7 @@ function editNote(id, onReturnToViewer = null){
   document.addEventListener("keydown", handleEditorEscape);
 
   const linkToggleButton = editor.querySelector(".note-format-link-toggle");
+  const codeLanguageSelect = editor.querySelector(".note-format-code-language");
   const findLinkForRange = (range) => {
     if (!range || !textarea.contains(range.commonAncestorContainer)) return null;
     const startElement = range.startContainer instanceof Element
@@ -2319,12 +2360,22 @@ function editNote(id, onReturnToViewer = null){
       ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07l-1.22 1.22"></path><path d="M14 11a5 5 0 0 0-7.07 0L4.81 8.88a5 5 0 0 1 7.07-7.07l1.22 1.22"></path><path d="m3 3 18 18"></path></svg>'
       : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13.5 4-4"></path><path d="M8.5 15H7a4 4 0 0 1 0-8h4"></path><path d="M15.5 9H17a4 4 0 0 1 0 8h-4"></path></svg>';
   };
+  const findCodeForRange = (range) => {
+    if (!range || !textarea.contains(range.commonAncestorContainer)) return null;
+    const startElement = range.startContainer instanceof Element
+      ? range.startContainer
+      : range.startContainer.parentElement;
+    const code = startElement?.closest("pre > code");
+    return code && textarea.contains(code) ? code : null;
+  };
   let savedSelection = null;
   const rememberSelection = () => {
     const selection = window.getSelection();
     if (selection?.rangeCount && selection.anchorNode && editor.contains(selection.anchorNode)) {
       savedSelection = selection.getRangeAt(0).cloneRange();
       updateLinkToggleButton();
+      const activeCode = findCodeForRange(savedSelection);
+      if (activeCode?.dataset.language) codeLanguageSelect.value = activeCode.dataset.language;
     }
   };
   const restoreSelection = () => {
@@ -2339,6 +2390,18 @@ function editNote(id, onReturnToViewer = null){
     textarea.focus();
     rememberSelection();
   };
+
+  codeLanguageSelect.addEventListener("pointerdown", rememberSelection);
+  codeLanguageSelect.addEventListener("change", () => {
+    restoreSelection();
+    const activeCode = findCodeForRange(savedSelection);
+    if (activeCode) {
+      if (codeLanguageSelect.value === "plaintext") delete activeCode.dataset.language;
+      else activeCode.dataset.language = codeLanguageSelect.value;
+    }
+    textarea.focus();
+    rememberSelection();
+  });
 
   const colorToggle = editor.querySelector(".note-format-color-toggle");
   const colorPopover = editor.querySelector(".note-format-popover");
@@ -3073,8 +3136,10 @@ function editNote(id, onReturnToViewer = null){
     const selectedText = selection?.rangeCount && textarea.contains(selection.anchorNode)
       ? selection.toString()
       : "";
+    const codeLanguage = normalizeNoteCodeLanguage(codeLanguageSelect.value);
+    const languageAttribute = codeLanguage === "plaintext" ? "" : ` data-language="${codeLanguage}"`;
     document.execCommand("insertHTML", false,
-      `<pre><code>${escapeHtml(selectedText || "Paste code here")}</code></pre><p><br></p>`);
+      `<pre><code${languageAttribute}>${escapeHtml(selectedText || "Paste code here")}</code></pre><p><br></p>`);
     textarea.focus();
     const insertedCode = textarea.querySelector("pre:last-of-type code");
     if (!selectedText && insertedCode && selection) {
@@ -3563,12 +3628,75 @@ function toggleQuizMode(){
   render();   // full redraw (nodes + connectors)
 }
 
+function highlightNoteCodeElement(codeElement) {
+  const language = normalizeNoteCodeLanguage(codeElement.dataset.language);
+  if (language === "plaintext") return;
+
+  const source = codeElement.textContent || "";
+  const javaKeywords = new Set("abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while var record sealed permits yield".split(" "));
+  const cppKeywords = new Set("alignas alignof and asm auto bitand bitor bool break case catch char class compl concept const constexpr const_cast continue co_await co_return co_yield decltype default delete do double dynamic_cast else enum explicit export extern false float for friend goto if inline int long mutable namespace new noexcept not nullptr operator or private protected public register reinterpret_cast requires return short signed sizeof static static_assert static_cast struct switch template this thread_local throw true try typedef typeid typename union unsigned using virtual void volatile wchar_t while".split(" "));
+  let pattern;
+  if (language === "json") {
+    pattern = /"(?:\\.|[^"\\])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|\b(?:true|false|null)\b|[{}\[\],:]/g;
+  } else if (language === "xml") {
+    pattern = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<!DOCTYPE[^>]*>|<\/?[A-Za-z_][\w:.-]*|\/?>|[A-Za-z_:][\w:.-]*(?=\s*=)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|&(?:#x[\da-f]+|#\d+|[a-z][\w.-]*);|=/gi;
+  } else {
+    pattern = /\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#\s*[A-Za-z_]\w*[^\n]*|@[A-Za-z_]\w*|\b[A-Za-z_$][\w$]*\b|\b(?:0[xX][\da-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)[fFdDlL]?\b|==|!=|<=|>=|->|::|&&|\|\||\+\+|--|[{}()[\].,;]|[=+\-*/%<>!&|^~?:]/g;
+  }
+
+  const tokens = [];
+  let previousIndex = 0;
+  let match;
+  while ((match = pattern.exec(source))) {
+    if (match.index > previousIndex) tokens.push(escapeHtml(source.slice(previousIndex, match.index)));
+    const token = match[0];
+    let tokenClass = "";
+    if (language === "json") {
+      if (token.startsWith('"')) {
+        tokenClass = /^\s*:/.test(source.slice(pattern.lastIndex)) ? "code-token-key" : "code-token-string";
+      } else if (/^(?:true|false|null)$/.test(token)) tokenClass = "code-token-literal";
+      else if (/^-?\d/.test(token)) tokenClass = "code-token-number";
+      else tokenClass = "code-token-punctuation";
+    } else if (language === "xml") {
+      if (token.startsWith("<!--") || token.startsWith("<![CDATA[") || token.startsWith("<!DOCTYPE")) tokenClass = "code-token-comment";
+      else if (/^<\/?/.test(token) || /^\/?\u003e$/.test(token)) tokenClass = "code-token-tag";
+      else if (/^[A-Za-z_:]/.test(token)) tokenClass = "code-token-attribute";
+      else if (/^["']/.test(token)) tokenClass = "code-token-string";
+      else if (token.startsWith("&")) tokenClass = "code-token-entity";
+      else tokenClass = "code-token-punctuation";
+    } else if (token.startsWith("//") || token.startsWith("/*")) tokenClass = "code-token-comment";
+    else if (token.startsWith('"') || token.startsWith("'")) tokenClass = "code-token-string";
+    else if (token.startsWith("#")) tokenClass = "code-token-preprocessor";
+    else if (token.startsWith("@")) tokenClass = "code-token-annotation";
+    else if (/^\d/.test(token)) tokenClass = "code-token-number";
+    else if (/^(?:true|false|null|nullptr)$/.test(token)) tokenClass = "code-token-literal";
+    else if ((language === "java" ? javaKeywords : cppKeywords).has(token)) tokenClass = "code-token-keyword";
+    else if (/^[{}()[\].,;]$/.test(token)) tokenClass = "code-token-punctuation";
+    else if (/^[=+\-*/%<>!&|^~?:]|^(?:==|!=|<=|>=|->|::|&&|\|\||\+\+|--)$/.test(token)) tokenClass = "code-token-operator";
+
+    const safeToken = escapeHtml(token);
+    tokens.push(tokenClass ? `<span class="${tokenClass}">${safeToken}</span>` : safeToken);
+    previousIndex = pattern.lastIndex;
+  }
+  if (previousIndex < source.length) tokens.push(escapeHtml(source.slice(previousIndex)));
+  codeElement.innerHTML = tokens.join("");
+}
+
+function highlightNoteCodeBlocks(container) {
+  container.querySelectorAll("pre > code[data-language]").forEach(highlightNoteCodeElement);
+}
+
 function addCodeBlockCopyButtons(container) {
+  highlightNoteCodeBlocks(container);
   container.querySelectorAll("pre").forEach(pre => {
     if (pre.parentElement.classList.contains("note-code-block")) return;
 
     const wrapper = document.createElement("div");
     wrapper.className = "note-code-block";
+    const language = normalizeNoteCodeLanguage(pre.querySelector("code")?.dataset.language);
+    if (language !== "plaintext") {
+      wrapper.dataset.language = ({ cpp: "C++", java: "Java", json: "JSON", xml: "XML" })[language];
+    }
     pre.parentNode.insertBefore(wrapper, pre);
     wrapper.appendChild(pre);
 
