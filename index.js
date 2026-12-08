@@ -2215,6 +2215,26 @@ function editNote(id, onReturnToViewer = null){
       <button class="save">Save changes</button>
     </div>
   `;
+  const toolbar = editor.querySelector(".note-editor-toolbar");
+  const toolbarGroups = [
+    ["Text style", [".note-format-bold", ".note-format-italic", ".note-format-underline", ".note-format-link-toggle"]],
+    ["Edit history", [".note-history-undo", ".note-history-redo"]],
+    ["Links and code", [".note-format-code-language", ".note-format-code"]],
+    ["Lists", [".note-format-unordered-list", ".note-format-ordered-list", ".note-format-checklist"]],
+    ["Insert content", [".note-format-table", ".note-format-image"]],
+    ["Font settings", [".note-format-font-family", ".note-format-font-size", ".note-format-color-control"]]
+  ];
+  toolbarGroups.forEach(([label, selectors]) => {
+    const group = document.createElement("div");
+    group.className = "note-toolbar-group";
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", label);
+    selectors.forEach(selector => {
+      const control = toolbar.querySelector(selector);
+      if (control) group.appendChild(control);
+    });
+    toolbar.appendChild(group);
+  });
   const textarea = editor.querySelector(".note-editor-textarea");
   textarea.innerHTML = typeof node.noteHtml === "string" && node.noteHtml
     ? sanitizeNoteHtml(node.noteHtml)

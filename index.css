@@ -8803,3 +8803,107 @@ body.dark-mode .flashcard-answer .code-token-entity { color: #f4bd68; }
 html[data-canvas-grid="off"] #canvas {
   background-image: none !important;
 }
+
+/* Keep the note formatting controls comfortable to scan and use. */
+.note-editor-fullscreen .note-editor-toolbar {
+  gap: 8px;
+  padding: 10px 12px;
+  border-color: color-mix(in srgb, var(--note-container-border) 78%, #94a3b8);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--note-content-bg) 94%, var(--primary) 6%);
+  box-shadow: 0 5px 18px rgba(15, 23, 42, 0.07);
+}
+
+.note-editor-fullscreen .note-toolbar-group {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 4px;
+  border: 1px solid color-mix(in srgb, var(--note-container-border) 74%, #94a3b8);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--note-content-bg) 97%, var(--primary) 3%);
+}
+
+.note-editor-fullscreen .note-editor-toolbar button,
+.note-editor-fullscreen .note-editor-toolbar select {
+  min-height: 42px;
+  border-color: color-mix(in srgb, var(--note-container-border) 65%, #94a3b8);
+  border-radius: 10px;
+  background-color: var(--note-content-bg);
+}
+
+.note-editor-fullscreen .note-editor-toolbar button {
+  width: 42px;
+  padding: 7px;
+}
+
+.note-editor-fullscreen .note-editor-toolbar .note-format-table,
+.note-editor-fullscreen .note-editor-toolbar .note-format-image {
+  width: auto;
+  min-width: 92px;
+  padding-inline: 12px;
+}
+
+.note-editor-fullscreen .note-editor-toolbar select {
+  padding: 7px 30px 7px 11px;
+  font-size: 14px;
+}
+
+.note-editor-fullscreen .note-editor-toolbar .note-format-code-language {
+  width: 132px;
+}
+
+.note-editor-fullscreen .note-editor-toolbar .note-format-font-family {
+  width: 148px;
+}
+
+.note-editor-fullscreen .note-toolbar-group .note-history-undo,
+.note-editor-fullscreen .note-toolbar-group .note-format-link-toggle,
+.note-editor-fullscreen .note-toolbar-group .note-format-code,
+.note-editor-fullscreen .note-toolbar-group .note-format-font-family {
+  margin-left: 0;
+}
+
+.note-editor-fullscreen .note-editor-toolbar .note-format-font-size {
+  width: 74px;
+}
+
+.note-editor-fullscreen .note-editor-toolbar .note-history-undo,
+.note-editor-fullscreen .note-editor-toolbar .note-format-link-toggle,
+.note-editor-fullscreen .note-editor-toolbar .note-format-code,
+.note-editor-fullscreen .note-editor-toolbar .note-format-font-family {
+  margin-left: 6px;
+}
+
+.note-editor-fullscreen .note-editor-toolbar button:hover:not(:disabled),
+.note-editor-fullscreen .note-editor-toolbar select:hover {
+  border-color: var(--primary);
+  background-color: color-mix(in srgb, var(--note-content-bg) 91%, var(--primary) 9%);
+}
+
+.note-editor-fullscreen .note-editor-toolbar button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+@media (max-width: 700px) {
+  .note-editor-fullscreen .note-editor-toolbar {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar button,
+  .note-editor-fullscreen .note-editor-toolbar select {
+    min-height: 40px;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar button {
+    width: 40px;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar .note-format-table,
+  .note-editor-fullscreen .note-editor-toolbar .note-format-image {
+    min-width: 82px;
+  }
+}
