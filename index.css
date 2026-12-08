@@ -414,13 +414,20 @@ html[data-watermark="off"]::after {
   transform: none;
 }
 
+#mapSelector:hover,
+#mapSelector:focus-visible {
+  border: 0;
+  box-shadow: none;
+  outline: none;
+}
+
 .preimported-picker {
   position: relative;
   display: inline-flex;
   flex: 0 0 auto;
   isolation: isolate;
   overflow: hidden;
-  padding: 2px;
+  padding: 3px;
   border-radius: 12px;
 }
 
@@ -429,7 +436,7 @@ html[data-watermark="off"]::after {
   position: absolute;
   z-index: 0;
   inset: 0;
-  opacity: 0;
+  opacity: 1;
   background: conic-gradient(
     #22c55e,
     #06b6d4,
@@ -442,8 +449,7 @@ html[data-watermark="off"]::after {
   transition: opacity 0.2s ease;
 }
 
-.preimported-picker.is-highlighting::before,
-.preimported-picker.is-highlighted::before {
+.preimported-picker.is-highlighting::before {
   opacity: 1;
 }
 
@@ -4630,6 +4636,12 @@ body.dark-mode #mapSelector {
   border: 0;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
   color: #dcfce7;
+}
+
+body.dark-mode #mapSelector:hover,
+body.dark-mode #mapSelector:focus-visible {
+  border: 0;
+  box-shadow: none;
 }
 
 body.dark-mode .toolbar button:hover {
