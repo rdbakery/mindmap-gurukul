@@ -5,6 +5,7 @@ if (typeof window.APP_CONFIG === 'undefined') {
 }
 const APP_CONFIG = window.APP_CONFIG;
 document.documentElement.dataset.watermark = APP_CONFIG.features?.watermark === false ? "off" : "on";
+document.documentElement.dataset.canvasGrid = APP_CONFIG.features?.canvasGrid === false ? "off" : "on";
 
 function getGeminiGenerateContentUrl(apiKey) {
   const model = APP_CONFIG.ai?.geminiModel || "gemini-3.6-flash";

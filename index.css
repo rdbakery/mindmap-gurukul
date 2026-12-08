@@ -8699,3 +8699,7 @@ body.dark-mode .note-viewer-body .search-match-active {
   text-align: left !important;
   white-space: inherit;
 }
+
+html[data-canvas-grid="off"] #canvas {
+  background-image: none !important;
+}
