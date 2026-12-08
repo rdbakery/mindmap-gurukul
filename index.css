@@ -431,6 +431,35 @@ html[data-watermark="off"]::after {
   border-radius: 12px;
 }
 
+.mindmap-loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.42);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.mindmap-loading-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: mindmap-loading-spin 0.8s linear infinite;
+}
+
+@keyframes mindmap-loading-spin {
+  to { transform: rotate(360deg); }
+}
+
 .preimported-picker::before {
   content: "";
   position: absolute;

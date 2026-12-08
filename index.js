@@ -1735,20 +1735,37 @@ function toggleRecursive(node, collapse) {
 
 
 
+function showMindMapLoading() {
+  const overlay = document.createElement("div");
+  overlay.className = "mindmap-loading-overlay";
+  overlay.setAttribute("role", "status");
+  overlay.setAttribute("aria-live", "polite");
+  overlay.innerHTML = '<span class="mindmap-loading-spinner" aria-hidden="true"></span><span>Loading mind map…</span>';
+  document.body.appendChild(overlay);
+  return overlay;
+}
+
 mapSelector.onchange = async e => {
   if (e.target.value.startsWith("preimport:")) {
     await importPreImportedMap(e.target.value.replace("preimport:", ""));
     return;
   }
 
-  activeId = e.target.value;
-  currentMap = await loadMap(activeId);
-  localStorage.setItem(LAST_ACTIVE_MAP_KEY, activeId);
-  undoStack = [];
-  redoStack = [];
-  allCollapsed = false; // ✅ reset icon state
-  resetQuizState();
-  render();
+  const loadingOverlay = showMindMapLoading();
+  mapSelector.disabled = true;
+  try {
+    activeId = e.target.value;
+    currentMap = await loadMap(activeId);
+    localStorage.setItem(LAST_ACTIVE_MAP_KEY, activeId);
+    undoStack = [];
+    redoStack = [];
+    allCollapsed = false;
+    resetQuizState();
+    render();
+  } finally {
+    mapSelector.disabled = false;
+    loadingOverlay.remove();
+  }
 };
 
 
@@ -5031,6 +5048,8 @@ async function importJSON(e){
 async function importPreImportedMap(fileName){
   if (!fileName) return;
 
+  const loadingOverlay = showMindMapLoading();
+  mapSelector.disabled = true;
   try {
     const response = await fetch(`notes/${fileName}`, { cache: "no-store" });
     if (!response.ok) {
@@ -5042,7 +5061,12 @@ async function importPreImportedMap(fileName){
   } catch (err) {
     alert(err.message || "Unable to import pre imported mind map.");
   } finally {
-    await refreshSelector();
+    try {
+      await refreshSelector();
+    } finally {
+      mapSelector.disabled = false;
+      loadingOverlay.remove();
+    }
   }
 }
 
