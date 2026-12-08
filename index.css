@@ -3903,14 +3903,13 @@ body.dark-mode .import-guide-actions .import-guide-skip {
 }
 
 .note-viewer-body .search-match {
-  background-color: #ffeb3b;
-  border-radius: 4px;
-  padding: 0 2px;
+  background-color: #fff1b8;
+  border-radius: 2px;
 }
 
 .note-viewer-body .search-match-active {
-  background-color: #ff9800;
-  outline: 2px solid rgba(255, 159, 28, 0.45);
+  background-color: #e87900;
+  outline: none;
 }
 
 .node.active-hit {
@@ -8665,14 +8664,11 @@ body.dark-mode .note-code-copy:hover {
 body.dark-mode .note-viewer-body .search-match {
   background-color: #5a4310;
   color: #fff3c4;
-  box-shadow: 0 0 0 1px rgba(255, 213, 106, 0.2);
 }
 
 body.dark-mode .note-viewer-body .search-match-active {
-  background-color: #773b12;
-  color: #fff7e8;
-  outline: 2px solid rgba(255, 184, 77, 0.7);
-  box-shadow: 0 0 0 3px rgba(255, 184, 77, 0.14);
+  background-color: #c65d00;
+  outline: none;
 }
 
 .note-editor-textarea pre > code,
