@@ -8898,7 +8898,11 @@ html[data-canvas-grid="off"] #canvas {
 }
 
 .note-editor-fullscreen .note-editor-toolbar .note-format-font-size {
-  width: 74px;
+  width: 96px;
+  min-width: 96px;
+  box-sizing: border-box;
+  padding-left: 12px;
+  padding-right: 34px;
 }
 
 .note-editor-fullscreen .note-editor-toolbar .note-history-undo,
@@ -8950,9 +8954,9 @@ html[data-canvas-grid="off"] #canvas {
   }
 
   .note-editor-fullscreen .note-editor-toolbar .note-format-font-size {
-    width: 88px;
-    min-width: 88px;
-    padding: 7px 28px 7px 10px;
+    width: 96px;
+    min-width: 96px;
+    padding: 7px 34px 7px 12px;
     font-size: 13px;
   }
 }
