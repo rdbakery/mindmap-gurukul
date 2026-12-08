@@ -8950,9 +8950,9 @@ html[data-canvas-grid="off"] #canvas {
   }
 
   .note-editor-fullscreen .note-editor-toolbar .note-format-font-size {
-    width: 68px;
-    min-width: 68px;
-    padding-inline: 5px;
+    width: 88px;
+    min-width: 88px;
+    padding: 7px 28px 7px 10px;
     font-size: 13px;
   }
 }
