@@ -448,7 +448,7 @@ function sanitizeNoteHtml(rawHtml) {
     ["32px", "32px"]
   ]);
 
-  const copySafeNodes = (source, target) => {
+  const copySafeNodes = (source, target, insideNoteDefinition = false) => {
     Array.from(source.childNodes).forEach((sourceNode) => {
       if (sourceNode.nodeType === Node.TEXT_NODE) {
         target.appendChild(document.createTextNode(sourceNode.nodeValue || ""));
@@ -461,12 +461,16 @@ function sanitizeNoteHtml(rawHtml) {
       if (blockedTags.has(tagName)) return;
 
       if (!allowedTags.has(tagName)) {
-        copySafeNodes(sourceElement, target);
+        copySafeNodes(sourceElement, target, insideNoteDefinition);
         return;
       }
 
       const outputTag = tagName === "FONT" ? "SPAN" : tagName.toLowerCase();
       const safeElement = document.createElement(outputTag);
+      const definitionText = tagName === "SPAN" && sourceElement.classList.contains("note-definition")
+        ? (sourceElement.getAttribute("data-note-definition") || "").trim().slice(0, 500)
+        : "";
+      const isNoteDefinition = Boolean(definitionText);
       if (tagName === "INPUT") {
         if (sourceElement.type !== "checkbox") return;
         safeElement.type = "checkbox";
@@ -569,6 +573,10 @@ function sanitizeNoteHtml(rawHtml) {
         if (sourceElement.classList.contains("note-default-font-color")) {
           safeElement.classList.add("note-default-font-color");
         }
+        if (isNoteDefinition && !insideNoteDefinition) {
+          safeElement.classList.add("note-definition");
+          safeElement.setAttribute("data-note-definition", definitionText);
+        }
         const fontFamily = (sourceElement.getAttribute("face") || sourceElement.style.fontFamily || "")
           .replace(/["']/g, "")
           .trim()
@@ -582,7 +590,7 @@ function sanitizeNoteHtml(rawHtml) {
         }
       }
       target.appendChild(safeElement);
-      copySafeNodes(sourceElement, safeElement);
+      copySafeNodes(sourceElement, safeElement, insideNoteDefinition || isNoteDefinition);
     });
   };
 
@@ -2130,6 +2138,7 @@ function editNote(id, onReturnToViewer = null){
       <button class="note-format-bold" type="button" title="Bold selected text" aria-label="Bold selected text"><strong>B</strong></button>
       <button class="note-format-italic" type="button" title="Italic selected text" aria-label="Italic selected text"><em>I</em></button>
       <button class="note-format-underline" type="button" title="Underline selected text" aria-label="Underline selected text"><u>U</u></button>
+      <button class="note-definition-button" type="button" title="Add or edit a definition for selected text" aria-label="Add or edit a definition for selected text" disabled>ⓘ</button>
       <button class="note-history-undo" type="button" title="Undo note edit (Ctrl/Cmd+Z)" aria-label="Undo note edit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h9a7 7 0 0 1 0 14h-1"></path></svg></button>
       <button class="note-history-redo" type="button" title="Redo note edit (Ctrl/Cmd+Shift+Z)" aria-label="Redo note edit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"></path><path d="M20 9h-9a7 7 0 0 0 0 14h1"></path></svg></button>
       <button class="note-format-link-toggle" type="button" title="Add or remove a hyperlink" aria-label="Add or remove a hyperlink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13.5 4-4"></path><path d="M8.5 15H7a4 4 0 0 1 0-8h4"></path><path d="M15.5 9H17a4 4 0 0 1 0 8h-4"></path></svg></button>
@@ -2234,7 +2243,7 @@ function editNote(id, onReturnToViewer = null){
   `;
   const toolbar = editor.querySelector(".note-editor-toolbar");
   const toolbarGroups = [
-    ["Text style", [".note-format-bold", ".note-format-italic", ".note-format-underline", ".note-format-link-toggle"]],
+    ["Text style", [".note-format-bold", ".note-format-italic", ".note-format-underline", ".note-definition-button", ".note-format-link-toggle"]],
     ["Edit history", [".note-history-undo", ".note-history-redo"]],
     ["Links and code", [".note-format-code-language", ".note-format-code"]],
     ["Lists", [".note-format-unordered-list", ".note-format-ordered-list", ".note-format-checklist"]],
@@ -2372,6 +2381,7 @@ function editNote(id, onReturnToViewer = null){
   document.addEventListener("keydown", handleEditorEscape);
 
   const linkToggleButton = editor.querySelector(".note-format-link-toggle");
+  const definitionButton = editor.querySelector(".note-definition-button");
   const codeLanguageSelect = editor.querySelector(".note-format-code-language");
   const findLinkForRange = (range) => {
     if (!range || !textarea.contains(range.commonAncestorContainer)) return null;
@@ -2411,6 +2421,8 @@ function editNote(id, onReturnToViewer = null){
     if (selection?.rangeCount && selection.anchorNode && editor.contains(selection.anchorNode)) {
       savedSelection = selection.getRangeAt(0).cloneRange();
       updateLinkToggleButton();
+      const selectionNode = savedSelection.commonAncestorContainer;
+      definitionButton.disabled = savedSelection.collapsed || !savedSelection.toString().trim() || !(selectionNode === textarea || textarea.contains(selectionNode));
       const activeCode = findCodeForRange(savedSelection);
       if (activeCode?.dataset.language) codeLanguageSelect.value = activeCode.dataset.language;
     }
@@ -2420,6 +2432,75 @@ function editNote(id, onReturnToViewer = null){
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(savedSelection);
+  };
+  definitionButton.addEventListener("mousedown", event => {
+    rememberSelection();
+    event.preventDefault();
+  });
+  definitionButton.onclick = () => {
+    restoreSelection();
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || !selection.anchorNode || !(selection.anchorNode === textarea || textarea.contains(selection.anchorNode))) return;
+    const range = selection.getRangeAt(0);
+    const selectedText = range.toString();
+    if (range.collapsed || !selectedText.trim()) return;
+    const findDefinition = node => {
+      const element = node instanceof Element ? node : node?.parentElement;
+      const definitionElement = element?.closest("span.note-definition");
+      return definitionElement && textarea.contains(definitionElement) ? definitionElement : null;
+    };
+    const startDefinition = findDefinition(range.startContainer);
+    const endDefinition = findDefinition(range.endContainer);
+    const existingDefinition = startDefinition && startDefinition === endDefinition ? startDefinition : null;
+    const currentDefinition = existingDefinition?.dataset.noteDefinition || "";
+    const definition = window.prompt(
+      `${currentDefinition ? "Edit" : "Write"} a short definition for “${selectedText.trim().slice(0, 120)}”${currentDefinition ? " (leave blank to remove it)" : ""}:`,
+      currentDefinition
+    );
+    if (definition === null) return;
+
+    if (existingDefinition) {
+      if (!definition.trim()) {
+        const clearDefinitionMarker = element => {
+          element.classList.remove("note-definition");
+          delete element.dataset.noteDefinition;
+        };
+        existingDefinition.querySelectorAll("span.note-definition").forEach(clearDefinitionMarker);
+        clearDefinitionMarker(existingDefinition);
+        let parentDefinition = existingDefinition.parentElement?.closest("span.note-definition");
+        while (parentDefinition) {
+          const nextParent = parentDefinition.parentElement?.closest("span.note-definition");
+          clearDefinitionMarker(parentDefinition);
+          parentDefinition = nextParent;
+        }
+        textarea.focus();
+        rememberSelection();
+        return;
+      }
+      existingDefinition.querySelectorAll("span.note-definition").forEach(nestedDefinition => {
+        nestedDefinition.classList.remove("note-definition");
+        delete nestedDefinition.dataset.noteDefinition;
+      });
+      let parentDefinition = existingDefinition.parentElement?.closest("span.note-definition");
+      while (parentDefinition) {
+        parentDefinition.classList.remove("note-definition");
+        delete parentDefinition.dataset.noteDefinition;
+        parentDefinition = parentDefinition.parentElement?.closest("span.note-definition");
+      }
+      existingDefinition.dataset.noteDefinition = definition.trim().slice(0, 500);
+    } else if (definition.trim()) {
+      const definitionSpan = document.createElement("span");
+      definitionSpan.className = "note-definition";
+      definitionSpan.dataset.noteDefinition = definition.trim().slice(0, 500);
+      definitionSpan.appendChild(range.extractContents());
+      range.insertNode(definitionSpan);
+      const updatedRange = document.createRange();
+      updatedRange.selectNodeContents(definitionSpan);
+      selection.removeAllRanges();
+      selection.addRange(updatedRange);
+    }
+    textarea.focus();
+    rememberSelection();
   };
   const applyTextColor = (color) => {
     restoreSelection();
