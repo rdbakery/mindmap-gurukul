@@ -9417,3 +9417,61 @@ body.dark-mode #nodeQuizEditor .quiz-editor-footer .quiz-editor-danger-button {
   #nodeQuizEditor .quiz-editor-option-languages span:nth-child(3) { display: none; }
   #nodeQuizEditor .quiz-editor-footer { flex-wrap: wrap; gap: 8px; }
 }
+
+/* Keep rich note spacing compact and consistent in edit and view modes. */
+.note-editor-textarea,
+.note-viewer-body {
+  line-height: 1.5;
+}
+
+.note-editor-textarea p,
+.note-viewer-body p {
+  margin-block: 0 !important;
+  line-height: 1.5 !important;
+}
+
+/* Contenteditable commonly creates DIVs for Enter; give them the same compact rhythm. */
+.note-editor-textarea > div,
+.note-viewer-body > div,
+.note-editor-textarea li,
+.note-viewer-body li {
+  margin-block: 0 !important;
+  line-height: 1.5 !important;
+}
+
+.note-editor-textarea ul,
+.note-editor-textarea ol,
+.note-viewer-body ul,
+.note-viewer-body ol {
+  margin-block: 0.2em !important;
+}
+
+.note-editor-textarea h1,
+.note-editor-textarea h2,
+.note-editor-textarea h3,
+.note-editor-textarea h4,
+.note-editor-textarea h5,
+.note-editor-textarea h6,
+.note-viewer-body h1,
+.note-viewer-body h2,
+.note-viewer-body h3,
+.note-viewer-body h4,
+.note-viewer-body h5,
+.note-viewer-body h6 {
+  margin-block: 0 0.25em !important;
+}
+
+.note-editor-fullscreen .note-editor-textarea {
+  padding-top: 12px !important;
+  line-height: 1.5 !important;
+}
+
+.note-editor-fullscreen .note-editor-textarea h1,
+.note-editor-fullscreen .note-editor-textarea h2,
+.note-editor-fullscreen .note-editor-textarea h3,
+.note-editor-fullscreen .note-editor-textarea h4,
+.note-editor-fullscreen .note-editor-textarea h5,
+.note-editor-fullscreen .note-editor-textarea h6 {
+  margin-block: 0 !important;
+  line-height: 1.5 !important;
+}
