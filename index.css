@@ -8494,6 +8494,18 @@ body.dark-mode .note-definition::after {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
 }
 
+.note-editor-textarea p,
+.note-viewer-body p {
+  margin-block: 0.3em;
+}
+
+.note-editor-textarea td p,
+.note-editor-textarea th p,
+.note-viewer-body td p,
+.note-viewer-body th p {
+  margin-block: 0;
+}
+
 .note-editor-fullscreen .note-editor-header > .note-definition-button {
   margin-left: auto;
 }

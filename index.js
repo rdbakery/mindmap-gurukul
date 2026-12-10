@@ -3436,7 +3436,31 @@ function editNote(id, onReturnToViewer = null){
     const imageFiles = itemImageFiles.length
       ? itemImageFiles
       : clipboardFiles.filter(file => file.type.startsWith("image/"));
-    const html = clipboard.getData("text/html");
+    const clipboardHtml = clipboard.getData("text/html");
+    let html = clipboardHtml;
+    if (clipboardHtml) {
+      const pastedTemplate = document.createElement("template");
+      pastedTemplate.innerHTML = clipboardHtml;
+      pastedTemplate.content.querySelectorAll("p, div, table, thead, tbody, tfoot, tr, td, th, li, blockquote").forEach(element => {
+        ["height", "min-height", "margin", "margin-top", "margin-bottom", "line-height"].forEach(property => {
+          element.style.removeProperty(property);
+        });
+        if (["TABLE", "TR", "TD", "TH"].includes(element.tagName)) {
+          element.removeAttribute("height");
+          if (["TD", "TH"].includes(element.tagName)) {
+            ["padding", "padding-top", "padding-bottom"].forEach(property => element.style.removeProperty(property));
+          }
+        }
+      });
+      pastedTemplate.content.querySelectorAll("p").forEach(paragraph => {
+        const hasContent = paragraph.textContent.replace(/[\s\u00a0\u200b]/g, "") || paragraph.querySelector("img, table, input, pre");
+        if (!hasContent) paragraph.remove();
+      });
+      pastedTemplate.content.querySelectorAll("br").forEach(lineBreak => {
+        if (lineBreak.previousElementSibling?.tagName === "BR") lineBreak.remove();
+      });
+      html = pastedTemplate.innerHTML;
+    }
     if (imageFiles.length || html) {
       event.preventDefault();
       rememberSelection();
