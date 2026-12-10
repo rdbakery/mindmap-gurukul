@@ -296,12 +296,16 @@ html[data-watermark="off"]::after {
 /* ===== Expand / Collapse All Icon ===== */
 .expand-collapse-btn {
   width: 36px;
+  min-width: 36px;
   height: 36px;
+  flex: 0 0 36px;
+  margin-left: 4px;
   background: #ffffff;
   border: 1px solid #a3b5aa;
   border-radius: 8px;
   cursor: pointer;
   position: relative;
+  z-index: 21;
 }
 
 .expand-collapse-btn::before,
