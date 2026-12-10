@@ -6902,7 +6902,7 @@ function editNodeQuiz(nodeId, quizId, quizRecord) {
   if (!isAdmin || !nodeId || !quizRecord) return;
   const node = find(currentMap, nodeId);
   if (!node || !findNodeQuiz(node, quizId)) return;
-  const quizLanguages = Array.isArray(quizRecord.languages) && quizRecord.languages.length
+  let quizLanguages = Array.isArray(quizRecord.languages) && quizRecord.languages.length
     ? quizRecord.languages.filter(language => language === "en" || language === "hi")
     : ["en"];
 
@@ -6926,6 +6926,11 @@ function editNodeQuiz(nodeId, quizId, quizRecord) {
     answer: Number.isInteger(Number(question.answer)) ? Number(question.answer) : 0,
     pyq: question.pyq || ""
   }));
+  const hasHindiQuizContent = questions.some(question =>
+    question.question.hi.trim() ||
+    question.explanation.hi.trim() ||
+    question.options.some(option => option.hi.trim())
+  );
 
   const overlay = document.createElement("div");
   overlay.id = "nodeQuizEditorOverlay";
@@ -6958,15 +6963,16 @@ function editNodeQuiz(nodeId, quizId, quizRecord) {
             <textarea data-question="${questionIndex}" data-field="question" data-language="en" placeholder="Write the question in English" rows="3"></textarea>
           </label>
           <label>Hindi
-            <textarea data-question="${questionIndex}" data-field="question" data-language="hi" placeholder="प्रश्न हिंदी में लिखें" rows="3"></textarea>
+            <textarea data-question="${questionIndex}" data-field="question" data-language="hi" placeholder="हिंदी अनुवाद उपलब्ध नहीं है" rows="3"></textarea>
           </label>
         </div>
         <div class="quiz-editor-section-title">Answer options <span>${question.options.length} options</span></div>
+        <div class="quiz-editor-option-languages" aria-hidden="true"><span></span><span>English</span><span>Hindi</span><span></span></div>
         ${question.options.map((option, optionIndex) => `
           <div class="quiz-editor-option-row">
             <span class="quiz-editor-option-index">${String.fromCharCode(65 + optionIndex)}</span>
             <textarea data-question="${questionIndex}" data-option="${optionIndex}" data-language="en" aria-label="Question ${questionIndex + 1}, option ${optionIndex + 1}, English" placeholder="English option" rows="2"></textarea>
-            <textarea data-question="${questionIndex}" data-option="${optionIndex}" data-language="hi" aria-label="Question ${questionIndex + 1}, option ${optionIndex + 1}, Hindi" placeholder="Hindi option" rows="2"></textarea>
+            <textarea data-question="${questionIndex}" data-option="${optionIndex}" data-language="hi" aria-label="Question ${questionIndex + 1}, option ${optionIndex + 1}, Hindi" placeholder="हिंदी अनुवाद उपलब्ध नहीं है" rows="2"></textarea>
             <button class="quiz-editor-icon-button" type="button" data-action="remove-option" data-question="${questionIndex}" data-option="${optionIndex}" title="Remove option" aria-label="Remove option ${optionIndex + 1}" ${question.options.length <= 2 ? "disabled" : ""}>×</button>
           </div>
         `).join("")}
@@ -6988,7 +6994,7 @@ function editNodeQuiz(nodeId, quizId, quizRecord) {
               <textarea data-question="${questionIndex}" data-field="explanation" data-language="en" placeholder="Explain the correct answer" rows="2"></textarea>
             </label>
             <label>Hindi
-              <textarea data-question="${questionIndex}" data-field="explanation" data-language="hi" placeholder="सही उत्तर की व्याख्या करें" rows="2"></textarea>
+              <textarea data-question="${questionIndex}" data-field="explanation" data-language="hi" placeholder="हिंदी में व्याख्या उपलब्ध नहीं है" rows="2"></textarea>
             </label>
           </div>
         </details>
@@ -7020,6 +7026,7 @@ function editNodeQuiz(nodeId, quizId, quizRecord) {
       <div class="quiz-editor-heading">
         <span class="quiz-editor-kicker">QUIZ BUILDER</span>
         <h2>Edit generated quiz</h2>
+        <p class="quiz-editor-subtitle">Refine each question, answer, and explanation.</p>
       </div>
       <div class="quiz-editor-settings">
         <label class="quiz-editor-name-field">Quiz name
@@ -7037,6 +7044,7 @@ function editNodeQuiz(nodeId, quizId, quizRecord) {
     </header>
     <div id="quizQuestionEditorList" class="quiz-editor-question-list"></div>
     <footer class="quiz-editor-footer">
+      <button class="quiz-editor-text-button quiz-editor-danger-button" id="removeHindiQuiz" type="button" ${hasHindiQuizContent ? "" : "hidden"}>Remove Hindi content</button>
       <button class="quiz-editor-add-question" id="addQuizQuestion" type="button">＋ Add question</button>
       <div><button class="quiz-editor-cancel" id="cancelQuizEditFooter" type="button">Cancel</button><button class="quiz-editor-save" id="saveQuizEdit" type="button">Save changes</button></div>
     </footer>
@@ -7086,6 +7094,18 @@ function editNodeQuiz(nodeId, quizId, quizRecord) {
     modal.querySelector("#quizQuestionEditorList").lastElementChild?.scrollIntoView({ behavior: "smooth", block: "end" });
   };
 
+  document.getElementById("removeHindiQuiz").onclick = () => {
+    syncForm();
+    questions.forEach(question => {
+      question.question.hi = "";
+      question.explanation.hi = "";
+      question.options.forEach(option => { option.hi = ""; });
+    });
+    quizLanguages = quizLanguages.filter(language => language !== "hi");
+    document.getElementById("removeHindiQuiz").hidden = true;
+    renderQuestions();
+  };
+
   document.getElementById("saveQuizEdit").onclick = async () => {
     syncForm();
     const quizName = document.getElementById("nodeQuizName").value.trim();
@@ -7133,6 +7153,22 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   availableLanguages = Array.isArray(availableLanguages) && availableLanguages.length
     ? availableLanguages.filter(language => language === "en" || language === "hi")
     : ["en", "hi"];
+  const hasTranslationContent = Array.isArray(quizData) && quizData.some(question => {
+    const hasEnglishAndHindi = value => {
+      if (!value || typeof value !== "object") return false;
+      if (Array.isArray(value)) return false;
+      if (typeof value.en === "string" && value.en.trim() && typeof value.hi === "string" && value.hi.trim() && value.hi.trim() !== value.en.trim()) return true;
+      if (Array.isArray(value.en) && Array.isArray(value.hi)) {
+        return value.en.some((english, index) => {
+          const englishText = String(english || "").trim();
+          const hindiText = String(value.hi[index] || "").trim();
+          return englishText && hindiText && hindiText !== englishText;
+        });
+      }
+      return false;
+    };
+    return [question?.question, question?.options, question?.explanation].some(hasEnglishAndHindi);
+  });
   const existing = document.getElementById('aiQuizModal');
   const existingOverlay = document.getElementById('aiQuizOverlay');
   if (existing) existing.remove();
@@ -7201,7 +7237,9 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
       return `<span class="lang-en">${escapeHtml(obj[field])}</span><span class="lang-hi">${escapeHtml(obj[field])}</span>`;
     }
     if (obj[field] && typeof obj[field] === 'object') {
-      return `<span class="lang-en">${escapeHtml(obj[field].en || '')}</span><span class="lang-hi">${escapeHtml(obj[field].hi || '')}</span>`;
+      const englishText = obj[field].en || obj[field].hi || '';
+      const hindiText = obj[field].hi || obj[field].en || '';
+      return `<span class="lang-en">${escapeHtml(englishText)}</span><span class="lang-hi">${escapeHtml(hindiText)}</span>`;
     }
     return '';
   };
@@ -7211,7 +7249,9 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
       return `<span class="lang-en">${escapeHtml(q.options[j])}</span><span class="lang-hi">${escapeHtml(q.options[j])}</span>`;
     }
     if (q.options && q.options.en && q.options.hi) {
-      return `<span class="lang-en">${escapeHtml(q.options.en[j] || '')}</span><span class="lang-hi">${escapeHtml(q.options.hi[j] || '')}</span>`;
+      const englishText = q.options.en[j] || q.options.hi[j] || '';
+      const hindiText = q.options.hi[j] || q.options.en[j] || '';
+      return `<span class="lang-en">${escapeHtml(englishText)}</span><span class="lang-hi">${escapeHtml(hindiText)}</span>`;
     }
     return '';
   };
@@ -7301,7 +7341,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   
   const toggleQuizLangBtn = document.getElementById('toggleQuizLangBtn');
   if (toggleQuizLangBtn) {
-    toggleQuizLangBtn.hidden = !availableLanguages.includes("en") || !availableLanguages.includes("hi");
+    toggleQuizLangBtn.hidden = !hasTranslationContent;
     toggleQuizLangBtn.onclick = () => {
       if (toggleQuizLangBtn.hidden) return;
       const current = modal.getAttribute("data-lang");
@@ -7634,7 +7674,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
     const header = modal.querySelector('.note-editor-header');
     header.innerHTML = `<div style="display:flex; align-items:center; gap:12px;">
       <span>Quiz Results (Score: ${score}/${quizData.length})</span>
-      <button id="toggleQuizLangBtn" style="background:transparent; border:1px solid #d1d5db; border-radius:4px; padding:4px 8px; font-size:12px; cursor:pointer; color:inherit;">
+      <button id="toggleQuizLangBtn" ${hasTranslationContent ? "" : "hidden"} style="background:transparent; border:1px solid #d1d5db; border-radius:4px; padding:4px 8px; font-size:12px; cursor:pointer; color:inherit;">
         🌐 Translate
       </button>
     </div>
