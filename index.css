@@ -8817,6 +8817,38 @@ body.dark-mode .note-editor-fullscreen .note-editor-actions .save:hover {
   cursor: pointer;
 }
 
+.note-code-toggle {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  right: 72px;
+  padding: 5px 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.82);
+  color: #374151;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.note-code-toggle:hover {
+  background: #ffffff;
+}
+
+.note-code-block.is-collapsed {
+  min-height: 42px;
+  box-sizing: border-box;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 10px;
+  background: var(--note-pre-bg);
+}
+
+.note-code-block.is-collapsed pre {
+  display: none;
+}
+
 .note-code-copy:hover {
   background: #ffffff;
 }
@@ -8830,6 +8862,16 @@ body.dark-mode .note-code-copy {
   border-color: rgba(203, 213, 225, 0.28);
   background: rgba(15, 23, 42, 0.72);
   color: #e2e8f0;
+}
+
+body.dark-mode .note-code-toggle {
+  border-color: rgba(203, 213, 225, 0.28);
+  background: rgba(15, 23, 42, 0.72);
+  color: #e2e8f0;
+}
+
+body.dark-mode .note-code-toggle:hover {
+  background: rgba(15, 23, 42, 0.96);
 }
 
 body.dark-mode .note-code-copy:hover {

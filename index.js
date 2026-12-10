@@ -494,6 +494,9 @@ function sanitizeNoteHtml(rawHtml) {
           return;
         }
       }
+      if (tagName === "PRE" && sourceElement.getAttribute("data-collapsed") === "true") {
+        safeElement.setAttribute("data-collapsed", "true");
+      }
       if (tagName === "A") {
         const href = normalizeNoteLinkHref(sourceElement.getAttribute("href"));
         if (href) {
@@ -3804,9 +3807,9 @@ function highlightNoteCodeBlocks(container) {
   container.querySelectorAll("pre > code[data-language]").forEach(highlightNoteCodeElement);
 }
 
-function addCodeBlockCopyButtons(container) {
+function addCodeBlockCopyButtons(container, onCollapseChange = null) {
   highlightNoteCodeBlocks(container);
-  container.querySelectorAll("pre").forEach(pre => {
+  container.querySelectorAll("pre").forEach((pre, index) => {
     if (pre.parentElement.classList.contains("note-code-block")) return;
 
     const wrapper = document.createElement("div");
@@ -3817,6 +3820,27 @@ function addCodeBlockCopyButtons(container) {
     }
     pre.parentNode.insertBefore(wrapper, pre);
     wrapper.appendChild(pre);
+
+    const toggleButton = document.createElement("button");
+    toggleButton.className = "note-code-toggle";
+    toggleButton.type = "button";
+    const startsCollapsed = pre.dataset.collapsed === "true";
+    if (startsCollapsed) wrapper.classList.add("is-collapsed");
+    toggleButton.textContent = startsCollapsed ? "Expand" : "Collapse";
+    toggleButton.title = startsCollapsed ? "Expand code block" : "Collapse code block";
+    toggleButton.setAttribute("aria-label", toggleButton.title);
+    toggleButton.setAttribute("aria-expanded", String(!startsCollapsed));
+    toggleButton.onclick = event => {
+      event.stopPropagation();
+      const isCollapsed = wrapper.classList.toggle("is-collapsed");
+      if (isCollapsed) pre.dataset.collapsed = "true";
+      else delete pre.dataset.collapsed;
+      toggleButton.textContent = isCollapsed ? "Expand" : "Collapse";
+      toggleButton.title = isCollapsed ? "Expand code block" : "Collapse code block";
+      toggleButton.setAttribute("aria-label", toggleButton.title);
+      toggleButton.setAttribute("aria-expanded", String(!isCollapsed));
+      onCollapseChange?.(pre, index, isCollapsed);
+    };
 
     const button = document.createElement("button");
     button.className = "note-code-copy";
@@ -3874,6 +3898,7 @@ function addCodeBlockCopyButtons(container) {
         button.setAttribute("aria-label", "Copy code block");
       }, 1600);
     };
+    wrapper.insertBefore(toggleButton, pre);
     wrapper.insertBefore(button, pre);
   });
 }
@@ -4659,7 +4684,27 @@ function openNoteViewer(id){
   const searchStatus = viewer.querySelector(".note-viewer-search-status");
   const noteBody = viewer.querySelector(".note-viewer-body");
   makeNoteChecklistReadOnly(noteBody);
-  addCodeBlockCopyButtons(noteBody);
+  const persistCodeCollapse = async (_pre, codeIndex, collapsed) => {
+    const currentNode = find(currentMap, id) || node;
+    if (!currentNode) return;
+    const sourceHtml = typeof currentNode.noteHtml === "string" && currentNode.noteHtml
+      ? currentNode.noteHtml
+      : noteHtml;
+    const holder = document.createElement("div");
+    holder.innerHTML = sanitizeNoteHtml(sourceHtml);
+    const savedPre = holder.querySelectorAll("pre")[codeIndex];
+    if (!savedPre) return;
+    if (collapsed) savedPre.setAttribute("data-collapsed", "true");
+    else savedPre.removeAttribute("data-collapsed");
+    currentNode.noteHtml = sanitizeNoteHtml(holder.innerHTML);
+    try {
+      await saveMap(activeId, currentMap.text, currentMap);
+    } catch (error) {
+      console.error("Unable to save code block display state", error);
+      showFlashMessage("Unable to save code block display state.");
+    }
+  };
+  addCodeBlockCopyButtons(noteBody, persistCodeCollapse);
   let noteSearchMatches = [];
   let noteSearchIndex = -1;
 
@@ -4684,7 +4729,7 @@ function openNoteViewer(id){
       ? highlightRenderedHtml(noteHtml, query)
       : noteHtml;
     makeNoteChecklistReadOnly(noteBody);
-    addCodeBlockCopyButtons(noteBody);
+    addCodeBlockCopyButtons(noteBody, persistCodeCollapse);
     noteSearchMatches = Array.from(noteBody.querySelectorAll(".search-match"));
     noteSearchIndex = noteSearchMatches.length ? 0 : -1;
     if (noteSearchIndex >= 0) {
