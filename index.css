@@ -9444,6 +9444,7 @@ body.dark-mode #nodeQuizEditor .quiz-editor-footer .quiz-editor-danger-button {
 .note-viewer-body ul,
 .note-viewer-body ol {
   margin-block: 0.2em !important;
+  padding-left: 20px !important;
 }
 
 .note-editor-textarea h1,
@@ -9462,7 +9463,7 @@ body.dark-mode #nodeQuizEditor .quiz-editor-footer .quiz-editor-danger-button {
 }
 
 .note-editor-fullscreen .note-editor-textarea {
-  padding-top: 12px !important;
+  padding-top: 8px !important;
   line-height: 1.5 !important;
 }
 
@@ -9474,4 +9475,110 @@ body.dark-mode #nodeQuizEditor .quiz-editor-footer .quiz-editor-danger-button {
 .note-editor-fullscreen .note-editor-textarea h6 {
   margin-block: 0 !important;
   line-height: 1.5 !important;
+}
+
+.note-viewer-backdrop > .note-viewer {
+  padding-top: max(8px, env(safe-area-inset-top)) !important;
+}
+
+.note-viewer-backdrop .note-viewer-body {
+  padding-top: 8px !important;
+}
+
+/* Normalize rich text rendering: the editor must not preserve formatting whitespace
+   between HTML blocks, while the viewer collapses it by default. */
+.note-editor-textarea,
+.note-viewer-body {
+  white-space: normal !important;
+  font-size: 16px;
+  line-height: 1.5 !important;
+}
+
+.note-editor-textarea :is(p, div, li),
+.note-viewer-body :is(p, div, li) {
+  line-height: 1.5 !important;
+}
+
+.note-editor-textarea :is(p, div, h1, h2, h3, h4, h5, h6, ul, ol),
+.note-viewer-body :is(p, div, h1, h2, h3, h4, h5, h6, ul, ol) {
+  margin-block: 0 !important;
+}
+
+.note-editor-textarea :is(h1, h2, h3, h4, h5, h6),
+.note-viewer-body :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 700;
+  line-height: 1.35 !important;
+}
+
+.note-editor-textarea h1, .note-viewer-body h1 { font-size: 1.5em; }
+.note-editor-textarea h2, .note-viewer-body h2 { font-size: 1.35em; }
+.note-editor-textarea h3, .note-viewer-body h3 { font-size: 1.2em; }
+.note-editor-textarea h4, .note-viewer-body h4 { font-size: 1.1em; }
+.note-editor-textarea h5, .note-viewer-body h5 { font-size: 1em; }
+.note-editor-textarea h6, .note-viewer-body h6 { font-size: 0.95em; }
+
+.note-editor-textarea :is(ul, ol),
+.note-viewer-body :is(ul, ol) {
+  padding-left: 20px !important;
+}
+
+.note-editor-textarea ul.note-checklist,
+.note-viewer-body ul.note-checklist {
+  padding-left: 0 !important;
+}
+
+.note-editor-textarea blockquote,
+.note-viewer-body blockquote {
+  margin: 8px 0 !important;
+  padding: 10px 12px;
+  border-left: 4px solid var(--note-quote-border);
+  background: var(--note-quote-bg);
+  color: var(--note-quote-color);
+}
+
+.note-editor-textarea pre,
+.note-viewer-body pre {
+  margin: 12px 0;
+  padding: 12px;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: var(--note-pre-bg);
+  color: var(--note-pre-color);
+  white-space: pre;
+}
+
+.note-editor-textarea code,
+.note-viewer-body code {
+  border-radius: 4px;
+  background: var(--note-code-bg);
+  color: var(--note-code-color);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+.note-editor-textarea pre code,
+.note-viewer-body pre code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  white-space: inherit;
+}
+
+.note-editor-textarea table,
+.note-viewer-body table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.note-editor-textarea :is(th, td),
+.note-viewer-body :is(th, td) {
+  min-width: 90px;
+  padding: 8px 10px;
+  border: 1px solid var(--note-content-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.note-editor-textarea :is(th, td) p,
+.note-viewer-body :is(th, td) p {
+  margin: 0 !important;
 }

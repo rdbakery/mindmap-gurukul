@@ -598,6 +598,20 @@ function sanitizeNoteHtml(rawHtml) {
   };
 
   copySafeNodes(template.content, safeContainer);
+  while (safeContainer.firstChild) {
+    const first = safeContainer.firstChild;
+    if (first.nodeType === Node.TEXT_NODE && !first.nodeValue.trim()) {
+      first.remove();
+      continue;
+    }
+    if (first.nodeType !== Node.ELEMENT_NODE) break;
+    const isEmptyBreak = first.tagName === "BR";
+    const isEmptyBlock = ["DIV", "P"].includes(first.tagName)
+      && !first.textContent.replace(/[\s\u00a0\u200b]/g, "")
+      && !first.querySelector("img, table, input, pre");
+    if (!isEmptyBreak && !isEmptyBlock) break;
+    first.remove();
+  }
   return safeContainer.innerHTML;
 }
 
