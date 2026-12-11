@@ -2451,7 +2451,7 @@ function editNote(id, onReturnToViewer = null){
   };
   const handleEditorEscape = (event) => {
     if (event.key !== "Escape") return;
-    closeEditor();
+    editor.closeNoteEditor?.();
     onReturnToViewer?.();
   };
   editor.closeNoteEditor = closeEditor;
@@ -2460,6 +2460,8 @@ function editNote(id, onReturnToViewer = null){
   const linkToggleButton = editor.querySelector(".note-format-link-toggle");
   const definitionButton = editor.querySelector(".note-definition-button");
   const codeLanguageSelect = editor.querySelector(".note-format-code-language");
+  const fontFamilySelect = editor.querySelector(".note-format-font-family");
+  const fontSizeSelect = editor.querySelector(".note-format-font-size");
   const findLinkForRange = (range) => {
     if (!range || !textarea.contains(range.commonAncestorContainer)) return null;
     const startElement = range.startContainer instanceof Element
@@ -2493,16 +2495,92 @@ function editNote(id, onReturnToViewer = null){
     return code && textarea.contains(code) ? code : null;
   };
   let savedSelection = null;
+  const updateFontControls = (range) => {
+    if (!range || !textarea.contains(range.commonAncestorContainer)) return;
+
+    let elements = [];
+    if (range.collapsed) {
+      const anchor = range.startContainer instanceof Element
+        ? range.startContainer
+        : range.startContainer?.parentElement;
+      const leaf = anchor?.closest("span, strong, em, b, i, u, font, code, p, li, h1, h2, h3, h4, h5, h6, div");
+      if (leaf && textarea.contains(leaf)) elements = [leaf];
+    } else {
+      const walker = document.createTreeWalker(textarea, NodeFilter.SHOW_TEXT);
+      let textNode;
+      while ((textNode = walker.nextNode())) {
+        if (!textNode.textContent.trim()) continue;
+        try {
+          if (range.intersectsNode(textNode) && textNode.parentElement) elements.push(textNode.parentElement);
+        } catch {}
+      }
+    }
+    if (!elements.length) {
+      const node = range.startContainer instanceof Element ? range.startContainer : range.startContainer?.parentElement;
+      if (node && textarea.contains(node)) elements = [node];
+    }
+
+    const uniqueValues = getter => [...new Set(elements.map(element => getter(getComputedStyle(element))))];
+    const setCurrentOption = (select, value, display, isMixed = false) => {
+      select.querySelectorAll("option[data-current-format]").forEach(option => option.remove());
+      const matched = Array.from(select.options).find(option =>
+        !option.dataset.currentFormat && option.value.toLowerCase() === value.toLowerCase()
+      );
+      if (matched) {
+        select.value = matched.value;
+        return;
+      }
+      const indicator = document.createElement("option");
+      indicator.value = isMixed ? "__mixed_format__" : "__current_format__";
+      indicator.textContent = display;
+      indicator.disabled = true;
+      indicator.dataset.currentFormat = "true";
+      select.add(indicator, 0);
+      select.value = indicator.value;
+    };
+
+    const families = uniqueValues(style => style.fontFamily.split(",")[0].replace(/[\"']/g, "").trim());
+    if (families.length === 1) setCurrentOption(fontFamilySelect, families[0], families[0]);
+    else if (families.length > 1) setCurrentOption(fontFamilySelect, "", "Mixed", true);
+
+    const sizes = uniqueValues(style => Math.round(parseFloat(style.fontSize) * 10) / 10);
+    if (sizes.length === 1) {
+      const size = sizes[0];
+      const closest = Array.from(fontSizeSelect.options).filter(option => !option.dataset.currentFormat)
+        .map(option => ({ option, size: Number(option.textContent) }))
+        .sort((a, b) => Math.abs(a.size - size) - Math.abs(b.size - size))[0];
+      if (closest && Math.abs(closest.size - size) <= 1) {
+        fontSizeSelect.value = closest.option.value;
+      } else {
+        setCurrentOption(fontSizeSelect, "", `${Number.isInteger(size) ? size : size.toFixed(1)} px`);
+      }
+    } else if (sizes.length > 1) {
+      setCurrentOption(fontSizeSelect, "", "Mixed", true);
+    }
+  };
+  const syncSelectionFormatting = () => {
+    const selection = window.getSelection();
+    if (selection?.rangeCount && selection.anchorNode && textarea.contains(selection.anchorNode)) {
+      rememberSelection();
+    }
+  };
   const rememberSelection = () => {
     const selection = window.getSelection();
     if (selection?.rangeCount && selection.anchorNode && editor.contains(selection.anchorNode)) {
       savedSelection = selection.getRangeAt(0).cloneRange();
       updateLinkToggleButton();
+      updateFontControls(savedSelection);
       const selectionNode = savedSelection.commonAncestorContainer;
       definitionButton.disabled = savedSelection.collapsed || !savedSelection.toString().trim() || !(selectionNode === textarea || textarea.contains(selectionNode));
       const activeCode = findCodeForRange(savedSelection);
       if (activeCode?.dataset.language) codeLanguageSelect.value = activeCode.dataset.language;
     }
+  };
+  document.addEventListener("selectionchange", syncSelectionFormatting);
+  const originalCloseEditor = closeEditor;
+  editor.closeNoteEditor = () => {
+    document.removeEventListener("selectionchange", syncSelectionFormatting);
+    originalCloseEditor();
   };
   const restoreSelection = () => {
     if (!savedSelection || !editor.contains(savedSelection.commonAncestorContainer)) return;
@@ -3580,15 +3658,13 @@ function editNote(id, onReturnToViewer = null){
     button.onclick = () => applySelectionCommand(command);
   });
 
-  const fontFamilySelect = editor.querySelector(".note-format-font-family");
   fontFamilySelect.addEventListener("pointerdown", rememberSelection);
   fontFamilySelect.addEventListener("change", () =>
-    applySelectionCommand("fontName", fontFamilySelect.value));
+    { if (!fontFamilySelect.value.startsWith("__")) applySelectionCommand("fontName", fontFamilySelect.value); });
 
-  const fontSizeSelect = editor.querySelector(".note-format-font-size");
   fontSizeSelect.addEventListener("pointerdown", rememberSelection);
   fontSizeSelect.addEventListener("change", () =>
-    applySelectionCommand("fontSize", fontSizeSelect.value));
+    { if (!fontSizeSelect.value.startsWith("__")) applySelectionCommand("fontSize", fontSizeSelect.value); });
 
   editor.querySelectorAll(".note-format-palette .note-format-swatch").forEach((swatch) => {
     swatch.addEventListener("mousedown", (event) => {
@@ -3628,7 +3704,7 @@ function editNote(id, onReturnToViewer = null){
   rememberSelection();
 
   editor.querySelector(".cancel").onclick = () => {
-    closeEditor();
+    editor.closeNoteEditor?.();
     onReturnToViewer?.();
   };
 
@@ -3636,7 +3712,7 @@ function editNote(id, onReturnToViewer = null){
     pushHistory();
     node.noteHtml = sanitizeNoteHtml(textarea.innerHTML.replace(/\u200B/g, ""));
     node.note = noteHtmlToText(node.noteHtml);
-    closeEditor();
+    editor.closeNoteEditor?.();
     const renderPromise = render();
     onReturnToViewer?.();
     await renderPromise;
