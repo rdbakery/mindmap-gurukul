@@ -1274,6 +1274,12 @@ function getLocalDateKey(date = new Date()) {
 }
 
 async function disableOfflineCaching() {
+  const isServiceWorkerOrigin = location.protocol === "https:" || (
+    location.protocol === "http:" &&
+    ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
+  );
+  if (!isServiceWorkerOrigin) return false;
+
   try {
     const wasControlled = "serviceWorker" in navigator && Boolean(navigator.serviceWorker.controller);
     if ("serviceWorker" in navigator) {
