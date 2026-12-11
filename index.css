@@ -459,6 +459,12 @@ html[data-watermark="off"]::after {
   transform: translateY(-1px);
 }
 
+.toolbar .toolbar-history-icon,
+.toolbar .toolbar-search-icon,
+.toolbar .toolbar-filter-icon {
+  stroke: var(--primary);
+}
+
 .toolbar button:hover,
 .toolbar select:hover,
 .toolbar input[type="search"]:hover,
@@ -2313,6 +2319,7 @@ body.dark-mode .study-review-modal .study-review-actions button.save { backgroun
   .study-review-modal .study-review-actions { padding: 12px 16px 15px; }
   .study-review-header-side { flex-direction: column-reverse; align-items: flex-end; gap: 7px; }
 }
+
 #canvas {
   position: fixed;
   inset: 72px 0 0;
@@ -4427,8 +4434,9 @@ position: absolute;  top: 80px;
 /* ===== DROPDOWN PANEL (FIXED POSITION) ===== */
 .filter-dropdown-menu {
   position: fixed;   /* 🔥 KEY CHANGE */
-
+  box-sizing: border-box;
   width: 220px;
+  max-width: calc(100vw - 16px);
   max-height: 260px;
   overflow-y: auto;
 
@@ -4441,6 +4449,12 @@ position: absolute;  top: 80px;
 
   font-size: 13px;
   animation: slideOutFromNode 0.25s ease-out forwards;
+}
+
+body.dark-mode .filter-dropdown-menu {
+  background: #242a31;
+  border: 1px solid #3c4650;
+  color: #e5e7eb;
 }
 
 /* hidden */
@@ -10761,4 +10775,33 @@ body.dark-mode #nodeQuizEditor .quiz-editor-footer .quiz-editor-danger-button {
     font-size: 14px;
     text-align: left;
   }
+}
+
+/* Keep the canvas flush beneath the responsive toolbar. */
+#canvas {
+  top: 52px;
+}
+
+@media (max-width: 1024px) {
+  #canvas {
+    top: 50px;
+  }
+}
+
+body.dark-mode #pyqFilterBox {
+  background: #242a31;
+  border-color: #3c4650;
+  color: #e5e7eb;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38);
+}
+
+/* Match note action icons to the theme accent in both light and dark modes. */
+.note-viewer .note-viewer-actions > .note-viewer-action-button:not(.close) {
+  color: var(--primary) !important;
+}
+
+.note-viewer .note-viewer-actions > .note-viewer-action-button:not(.close) svg,
+.note-editor-toolbar button svg {
+  color: var(--primary) !important;
+  stroke: var(--primary) !important;
 }

@@ -5990,13 +5990,27 @@ function toggleFilterDropdown(e){
     ? e.currentTarget
     : document.getElementById("filterBtn");
   const box = document.getElementById("pyqFilterBox");
+  if (!box || !btn) return;
 
+  if (!box.classList.contains("hidden")) {
+    box.classList.add("hidden");
+    return;
+  }
+
+  box.classList.remove("hidden");
   const rect = btn.getBoundingClientRect();
+  const dropdownRect = box.getBoundingClientRect();
+  const gutter = 8;
+  const maxLeft = Math.max(gutter, window.innerWidth - dropdownRect.width - gutter);
+  const left = Math.min(Math.max(gutter, rect.left), maxLeft);
+  let top = rect.bottom + 6;
+  if (top + dropdownRect.height > window.innerHeight - gutter) {
+    top = Math.max(gutter, rect.top - dropdownRect.height - 6);
+  }
 
-  box.style.left = rect.left + "px";
-  box.style.top = (rect.bottom + 6) + "px";
-
-  box.classList.toggle("hidden");
+  box.style.left = `${left}px`;
+  box.style.right = "auto";
+  box.style.top = `${top}px`;
 }
 
 document.addEventListener("click", function(e){
