@@ -1495,19 +1495,28 @@ function showImportGuide() {
 
   const steps = [
     {
+      target: () => window.matchMedia("(max-width: 1024px)").matches
+        ? "#toolbarMenuToggle"
+        : "#toolbarMenuItems .nav-menu-group:nth-child(1) .nav-menu-trigger",
+      title: "Find your navigation",
+      description: () => window.matchMedia("(max-width: 1024px)").matches
+        ? "Tap ☰ to open the menu. Manage contains saved maps and pre-imported samples."
+        : "Use Manage to choose saved maps and pre-imported samples."
+    },
+    {
       target: "#importGuideSampleTarget",
       title: "Start with a sample",
       description: "Open this list and choose a map under “PRE-IMPORTED NOTES”."
     },
     {
       target: "#importGuideSingleTarget",
-      title: "Import one mind map",
-      description: "Choose a single mind map backup file (.json)."
+      title: "Import a mind map",
+      description: "Open Import / Export to import one JSON map or a collection of maps."
     },
     {
       target: "#importGuideExportTarget",
       title: "Export this mind map",
-      description: "Save a backup of the map you are viewing."
+      description: "Export JSON from the Export section of Import / Export to save a backup."
     },
     {
       target: ".node[data-depth=\"0\"] .menu-btn",
@@ -1531,6 +1540,7 @@ function showImportGuide() {
     </div>
   `;
   document.body.appendChild(guide);
+  guide.addEventListener("click", event => event.stopPropagation());
 
   let currentTarget = null;
   let isClosing = false;
@@ -1542,9 +1552,46 @@ function showImportGuide() {
     window.removeEventListener("scroll", positionGuide, true);
     document.removeEventListener("keydown", handleGuideKeydown);
     guide.removeEventListener("animationend", onGuideAnimationEnd);
+    closeGuideNavigation();
     guide.remove();
     localStorage.setItem(IMPORT_GUIDE_SEEN_KEY, "true");
     localStorage.removeItem(IMPORT_GUIDE_PENDING_KEY);
+  };
+  const closeGuideNavigation = () => {
+    const menuItems = document.getElementById("toolbarMenuItems");
+    const menuToggle = document.getElementById("toolbarMenuToggle");
+    menuItems?.classList.remove("is-open");
+    menuItems?.querySelectorAll("[data-nav-group]").forEach(group => {
+      group.classList.remove("is-open");
+      group.querySelector(".nav-menu-trigger")?.setAttribute("aria-expanded", "false");
+    });
+    menuToggle?.setAttribute("aria-expanded", "false");
+    menuToggle?.setAttribute("aria-label", "Open navigation menu");
+  };
+  const prepareGuideNavigation = () => {
+    const menuItems = document.getElementById("toolbarMenuItems");
+    const menuToggle = document.getElementById("toolbarMenuToggle");
+    if (!menuItems) return;
+
+    const compact = window.matchMedia("(max-width: 1024px)").matches;
+    const navGroupIndex = stepIndex === 1 ? 0 : (stepIndex === 2 || stepIndex === 3 ? 1 : -1);
+    if (navGroupIndex < 0) {
+      closeGuideNavigation();
+      return;
+    }
+
+    if (compact) {
+      menuItems.classList.add("is-open");
+      menuToggle?.setAttribute("aria-expanded", "true");
+      menuToggle?.setAttribute("aria-label", "Close navigation menu");
+    }
+
+    const groups = [...menuItems.querySelectorAll("[data-nav-group]")];
+    groups.forEach((group, index) => {
+      const open = index === navGroupIndex;
+      group.classList.toggle("is-open", open);
+      group.querySelector(".nav-menu-trigger")?.setAttribute("aria-expanded", String(open));
+    });
   };
   const onGuideAnimationEnd = event => {
     if (event.target === guide && guide.classList.contains("is-exiting")) finishClose();
@@ -1577,7 +1624,11 @@ function showImportGuide() {
   };
   const showStep = () => {
     currentTarget?.classList.remove("import-guide-target");
-    currentTarget = document.querySelector(steps[stepIndex].target);
+    prepareGuideNavigation();
+    const targetSelector = typeof steps[stepIndex].target === "function"
+      ? steps[stepIndex].target()
+      : steps[stepIndex].target;
+    currentTarget = document.querySelector(targetSelector);
     if (!currentTarget) {
       closeGuide();
       return;
@@ -1585,10 +1636,13 @@ function showImportGuide() {
 
     currentTarget.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
     currentTarget.classList.add("import-guide-target");
-    if (stepIndex === 0) highlightPreImportedPicker();
+    if (stepIndex === 1) highlightPreImportedPicker();
     guide.querySelector(".import-guide-step").textContent = `${stepIndex + 1} of ${steps.length}`;
     guide.querySelector(".import-guide-title").textContent = steps[stepIndex].title;
-    guide.querySelector(".import-guide-description").textContent = steps[stepIndex].description;
+    const description = typeof steps[stepIndex].description === "function"
+      ? steps[stepIndex].description()
+      : steps[stepIndex].description;
+    guide.querySelector(".import-guide-description").textContent = description;
     guide.querySelector(".import-guide-next").textContent = stepIndex === steps.length - 1 ? "Done" : "Next";
     window.requestAnimationFrame(positionGuide);
   };
