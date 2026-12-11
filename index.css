@@ -395,6 +395,70 @@ html[data-watermark="off"]::after {
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
 }
 
+.toolbar-search-icon {
+  position: static;
+  inset: auto;
+  display: block;
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.toolbar-filter-icon {
+  position: static;
+  inset: auto;
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  vertical-align: middle;
+  pointer-events: none;
+}
+
+.toolbar-history-icon {
+  position: static;
+  inset: auto;
+  display: block;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  pointer-events: none;
+}
+
+.toolbar .toolbar-history-icon,
+.toolbar .toolbar-search-toggle,
+.toolbar #filterBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toolbar .toolbar-history-icon {
+  vertical-align: middle;
+  transform: translateY(-1px);
+}
+
+.toolbar .toolbar-search-icon,
+.toolbar .toolbar-filter-icon {
+  transform: translateY(-1px);
+}
+
 .toolbar button:hover,
 .toolbar select:hover,
 .toolbar input[type="search"]:hover,
@@ -6576,8 +6640,7 @@ body.dark-mode #nodeQuizEditor .quiz-editor-text-button.quiz-editor-danger-butto
   }
 
   .toolbar-quick-actions #filterBtn::before {
-    content: "🔍";
-    font-size: 17px;
+    content: none;
   }
 
   .toolbar-quick-actions .search-box {

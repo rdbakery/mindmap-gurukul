@@ -39,9 +39,14 @@
 
     <div class="toolbar-quick-actions" aria-label="Quick actions">
       <button type="button" onclick="createMap()">➕ New</button>
-      <button type="button" onclick="undo()" aria-label="Undo" title="Undo">↶</button>
-      <button type="button" onclick="redo()" aria-label="Redo" title="Redo">↷</button>
-      <button type="button" class="toolbar-search-toggle" id="toolbarSearchToggle" aria-expanded="false" aria-controls="searchBox" aria-label="Show search">🔍</button>
+      <button type="button" onclick="undo()" aria-label="Undo" title="Undo"><svg class="toolbar-history-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 14 4 9l5-5"></path><path d="M4 9h9a7 7 0 1 1 0 14h-2"></path></svg></button>
+      <button type="button" onclick="redo()" aria-label="Redo" title="Redo"><svg class="toolbar-history-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 14 5-5-5-5"></path><path d="M20 9h-9a7 7 0 1 0 0 14h2"></path></svg></button>
+      <button type="button" class="toolbar-search-toggle" id="toolbarSearchToggle" aria-expanded="false" aria-controls="searchBox" aria-label="Show search">
+        <svg class="toolbar-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="10.8" cy="10.8" r="6.8"></circle>
+          <path d="m16 16 4.2 4.2"></path>
+        </svg>
+      </button>
       <div class="search-box" id="searchBox">
         <input type="search" placeholder="Search nodes..." minlength="3"
           oninput="searchNodes(this.value)" id="searchInput">
@@ -51,7 +56,7 @@
         <button type="button" onclick="nextSearch()" aria-label="Next result" title="Next result">▼</button>
         <button type="button" onclick="clearSearch()" id="clearSearchBtn" aria-label="Clear search and close search bar" title="Clear search">✖</button>
       </div>
-      <button onclick="toggleFilterDropdown(event)" id="filterBtn" class="filter-trigger" aria-label="Filter">🔍 Filter</button>
+      <button onclick="toggleFilterDropdown(event)" id="filterBtn" class="filter-trigger" aria-label="Filter"><svg class="toolbar-filter-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg><span>Filter</span></button>
     </div>
 
     <div class="toolbar-menu-items" id="toolbarMenuItems">
@@ -106,7 +111,7 @@
       </div>
 
       <div class="toolbar-utilities">
-        <button type="button" class="mobile-filter-toggle filter-trigger" onclick="toggleFilterDropdown(event)">🔍 Filter</button>
+        <button type="button" class="mobile-filter-toggle filter-trigger" onclick="toggleFilterDropdown(event)" aria-label="Filter"><svg class="toolbar-filter-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg><span>Filter</span></button>
         <button type="button" onclick="openUserGuide()" title="View User Guide">🎥 User Guide</button>
         <button type="button" onclick="isAdmin ? disableAdminMode() : enableAdminMode()">🔐 Admin</button>
       </div>
