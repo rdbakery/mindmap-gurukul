@@ -2592,7 +2592,48 @@ function editNote(id, onReturnToViewer = null){
     rememberSelection();
     event.preventDefault();
   });
-  definitionButton.onclick = () => {
+  const showDefinitionPopup = (initialValue, canRemove) => new Promise(resolve => {
+    const popup = document.createElement("div");
+    popup.className = "note-definition-dialog-backdrop";
+    popup.innerHTML = `
+      <section class="note-definition-dialog" role="dialog" aria-modal="true" aria-labelledby="noteDefinitionDialogTitle">
+        <h2 id="noteDefinitionDialogTitle">Short Definition</h2>
+        <textarea class="note-definition-dialog-input" maxlength="500" aria-label="Definition" placeholder="Enter definition"></textarea>
+        <div class="note-definition-dialog-actions">
+          ${canRemove ? '<button type="button" class="note-definition-dialog-remove">Remove</button>' : ""}
+          <button type="button" class="note-definition-dialog-cancel">Cancel</button>
+          <button type="button" class="note-definition-dialog-save">Save</button>
+        </div>
+      </section>`;
+    const input = popup.querySelector(".note-definition-dialog-input");
+    input.value = initialValue;
+    const finish = result => {
+      document.removeEventListener("keydown", onKeydown);
+      popup.remove();
+      resolve(result);
+    };
+    const onKeydown = event => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        finish(null);
+      } else if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        finish({ action: "save", value: input.value });
+      }
+    };
+    popup.addEventListener("click", event => {
+      if (event.target === popup) finish(null);
+    });
+    popup.querySelector(".note-definition-dialog-cancel").onclick = () => finish(null);
+    popup.querySelector(".note-definition-dialog-save").onclick = () =>
+      finish({ action: "save", value: input.value });
+    popup.querySelector(".note-definition-dialog-remove")?.addEventListener("click", () =>
+      finish({ action: "remove", value: "" }));
+    document.addEventListener("keydown", onKeydown);
+    editor.appendChild(popup);
+    requestAnimationFrame(() => input.focus());
+  });
+  definitionButton.onclick = async () => {
     restoreSelection();
     const selection = window.getSelection();
     if (!selection?.rangeCount || !selection.anchorNode || !(selection.anchorNode === textarea || textarea.contains(selection.anchorNode))) return;
@@ -2608,14 +2649,13 @@ function editNote(id, onReturnToViewer = null){
     const endDefinition = findDefinition(range.endContainer);
     const existingDefinition = startDefinition && startDefinition === endDefinition ? startDefinition : null;
     const currentDefinition = existingDefinition?.dataset.noteDefinition || "";
-    const definition = window.prompt(
-      `${currentDefinition ? "Edit" : "Write"} a short definition for “${selectedText.trim().slice(0, 120)}”${currentDefinition ? " (leave blank to remove it)" : ""}:`,
-      currentDefinition
-    );
-    if (definition === null) return;
+    const result = await showDefinitionPopup(currentDefinition, Boolean(existingDefinition));
+    if (!result) return;
+    const definition = result.action === "remove" ? "" : result.value;
+    restoreSelection();
 
     if (existingDefinition) {
-      if (!definition.trim()) {
+      if (result.action === "remove" || !definition.trim()) {
         const clearDefinitionMarker = element => {
           element.classList.remove("note-definition");
           delete element.dataset.noteDefinition;
