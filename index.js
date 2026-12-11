@@ -5530,7 +5530,10 @@ function initializeToolbarNavigation() {
     toolbar.classList.toggle("search-open", open);
     searchToggle.setAttribute("aria-expanded", String(open));
     searchToggle.setAttribute("aria-label", open ? "Hide search" : "Show search");
-    if (open) closeMobileMenu();
+    if (open) {
+      closeMobileMenu();
+      window.requestAnimationFrame(() => document.getElementById("searchInput")?.focus({ preventScroll: true }));
+    }
   });
 
   searchClose?.addEventListener("click", () => {
