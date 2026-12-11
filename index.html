@@ -95,7 +95,7 @@
     <button id="progressDashboardBtn" onclick="openProgressDashboard()">📊 Progress</button>
     <button id="flashcardsBtn" onclick="startFlashcards(currentMap.id)">🃏 Flashcards</button>
 
-    <button onclick="window.open('https://youtu.be/5iraDyHm6WY', '_blank')" title="View User Guide">🎥 User Guide</button>
+    <button onclick="openUserGuide()" title="View User Guide">🎥 User Guide</button>
     <button onclick="isAdmin ? disableAdminMode() : enableAdminMode()">🔐 Admin</button>
   </div>
 </div>
@@ -106,9 +106,24 @@
 <div id="canvas">
   <svg id="svg"></svg>
 </div>
+<dialog id="userGuideModal" class="user-guide-modal" aria-labelledby="userGuideTitle">
+  <header class="user-guide-modal-header">
+    <h2 id="userGuideTitle">Mindmap Learners User Guide</h2>
+    <button type="button" class="user-guide-modal-close" onclick="closeUserGuide()" aria-label="Close user guide">×</button>
+  </header>
+  <div class="user-guide-video">
+    <iframe data-src="https://www.youtube-nocookie.com/embed/5iraDyHm6WY"
+      title="Mindmap Learners User Guide video" loading="lazy"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  </div>
+  <footer class="user-guide-modal-footer">
+    © <span data-current-year>2026</span> Mindmap Learners. All Rights Reserved.
+  </footer>
+</dialog>
 <script>
   (async () => {
-    for (const source of ["config.js", "index.js", "prevent.js"]) {
+    for (const source of ["config.js", "index.js", "copyright.js", "prevent.js"]) {
       await new Promise((resolve, reject) => {
         const script = document.createElement("script");
         script.src = `${source}?refresh=${window.APP_REFRESH_TOKEN}`;
