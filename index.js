@@ -4277,6 +4277,10 @@ async function render(){
   if (filterBtn) {
     filterBtn.style.display = APP_CONFIG.features.pyq ? "" : "none";
   }
+  const mobileFilterBtn = document.querySelector(".mobile-filter-toggle");
+  if (mobileFilterBtn) {
+    mobileFilterBtn.style.display = APP_CONFIG.features.pyq ? "" : "none";
+  }
 
   const exportPngBtn = document.getElementById("exportPngBtn");
   if (exportPngBtn) {
@@ -5487,10 +5491,13 @@ function initializeToolbarNavigation() {
   const toolbar = document.querySelector(".toolbar");
   const menuItems = document.getElementById("toolbarMenuItems");
   const menuToggle = document.getElementById("toolbarMenuToggle");
+  const searchToggle = document.getElementById("toolbarSearchToggle");
+  const searchClose = document.getElementById("clearSearchBtn");
   if (!toolbar || !menuItems || !menuToggle || toolbar.dataset.navigationReady) return;
   toolbar.dataset.navigationReady = "true";
+  if (searchToggle && APP_CONFIG.features.search === false) searchToggle.style.display = "none";
 
-  const isMobile = () => window.matchMedia("(max-width: 768px)").matches;
+  const isMobile = () => window.matchMedia("(max-width: 1024px)").matches;
   const closeGroups = except => {
     menuItems.querySelectorAll("[data-nav-group]").forEach(group => {
       if (group === except) return;
@@ -5510,7 +5517,26 @@ function initializeToolbarNavigation() {
     menuItems.classList.toggle("is-open", open);
     menuToggle.setAttribute("aria-expanded", String(open));
     menuToggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    if (open && isMobile()) {
+      toolbar.classList.remove("search-open");
+      searchToggle?.setAttribute("aria-expanded", "false");
+      searchToggle?.setAttribute("aria-label", "Show search");
+    }
     if (!open) closeGroups();
+  });
+
+  searchToggle?.addEventListener("click", () => {
+    const open = !toolbar.classList.contains("search-open");
+    toolbar.classList.toggle("search-open", open);
+    searchToggle.setAttribute("aria-expanded", String(open));
+    searchToggle.setAttribute("aria-label", open ? "Hide search" : "Show search");
+    if (open) closeMobileMenu();
+  });
+
+  searchClose?.addEventListener("click", () => {
+    toolbar.classList.remove("search-open");
+    searchToggle?.setAttribute("aria-expanded", "false");
+    searchToggle?.setAttribute("aria-label", "Show search");
   });
 
   menuItems.addEventListener("click", event => {
@@ -5546,6 +5572,12 @@ function initializeToolbarNavigation() {
     }
   });
 
+  menuItems.querySelector(".mobile-filter-toggle")?.addEventListener("click", () => {
+    window.setTimeout(() => {
+      if (isMobile()) closeMobileMenu();
+    }, 80);
+  }, true);
+
   document.addEventListener("click", event => {
     if (!toolbar.contains(event.target)) {
       closeGroups();
@@ -5561,7 +5593,12 @@ function initializeToolbarNavigation() {
   });
 
   window.addEventListener("resize", () => {
-    if (!isMobile()) closeMobileMenu();
+    if (!isMobile()) {
+      closeMobileMenu();
+      toolbar.classList.remove("search-open");
+      searchToggle?.setAttribute("aria-expanded", "false");
+      searchToggle?.setAttribute("aria-label", "Show search");
+    }
   });
 
   menuItems.querySelectorAll("[data-nav-group]").forEach(group => {
@@ -5892,7 +5929,9 @@ function filterTree(node) {
 function toggleFilterDropdown(e){
   e.stopPropagation();
 
-  const btn = document.getElementById("filterBtn");
+  const btn = e.currentTarget?.classList.contains("filter-trigger")
+    ? e.currentTarget
+    : document.getElementById("filterBtn");
   const box = document.getElementById("pyqFilterBox");
 
   const rect = btn.getBoundingClientRect();
@@ -5926,7 +5965,7 @@ document.addEventListener("click", function(e){
   const box = document.getElementById("pyqFilterBox");
   const btn = document.getElementById("filterBtn");
 
-  if (!box.contains(e.target) && !btn.contains(e.target)) {
+  if (!box.contains(e.target) && !e.target.closest(".filter-trigger")) {
     box.classList.add("hidden");
   }
 });

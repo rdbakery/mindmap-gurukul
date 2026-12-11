@@ -41,16 +41,17 @@
       <button type="button" onclick="createMap()">➕ New</button>
       <button type="button" onclick="undo()" aria-label="Undo" title="Undo">↶</button>
       <button type="button" onclick="redo()" aria-label="Redo" title="Redo">↷</button>
-      <div class="search-box">
-        <input type="search" placeholder="Search node…" minlength="3"
+      <button type="button" class="toolbar-search-toggle" id="toolbarSearchToggle" aria-expanded="false" aria-controls="searchBox" aria-label="Show search">🔍</button>
+      <div class="search-box" id="searchBox">
+        <input type="search" placeholder="Search nodes..." minlength="3"
           oninput="searchNodes(this.value)" id="searchInput">
         <button id="searchScopeBtn" type="button" aria-pressed="false" title="Search only the current map">This map</button>
         <span id="searchCount">0/0</span>
         <button type="button" onclick="prevSearch()" aria-label="Previous result" title="Previous result">▲</button>
         <button type="button" onclick="nextSearch()" aria-label="Next result" title="Next result">▼</button>
-        <button type="button" onclick="clearSearch()" aria-label="Clear search" title="Clear search">✖</button>
+        <button type="button" onclick="clearSearch()" id="clearSearchBtn" aria-label="Clear search and close search bar" title="Clear search">✖</button>
       </div>
-      <button onclick="toggleFilterDropdown(event)" id="filterBtn" aria-label="Filter">🔍 Filter</button>
+      <button onclick="toggleFilterDropdown(event)" id="filterBtn" class="filter-trigger" aria-label="Filter">🔍 Filter</button>
     </div>
 
     <div class="toolbar-menu-items" id="toolbarMenuItems">
@@ -105,6 +106,7 @@
       </div>
 
       <div class="toolbar-utilities">
+        <button type="button" class="mobile-filter-toggle filter-trigger" onclick="toggleFilterDropdown(event)">🔍 Filter</button>
         <button type="button" onclick="openUserGuide()" title="View User Guide">🎥 User Guide</button>
         <button type="button" onclick="isAdmin ? disableAdminMode() : enableAdminMode()">🔐 Admin</button>
       </div>
