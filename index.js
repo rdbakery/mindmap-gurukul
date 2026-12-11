@@ -1348,13 +1348,13 @@ currentMap={
     masteryByMap = savedStudyProgress.mastery;
 
   if (APP_CONFIG.features.darkMode) {
-    const toolbarInner = document.querySelector('.toolbar-inner');
-    if (toolbarInner && !document.getElementById('darkModeBtn')) {
+    const toolbarUtilities = document.querySelector('.toolbar-utilities');
+    if (toolbarUtilities && !document.getElementById('darkModeBtn')) {
       const darkModeBtn = document.createElement('button');
       darkModeBtn.id = 'darkModeBtn';
       darkModeBtn.textContent = '🌙 Dark Mode';
       darkModeBtn.onclick = toggleDarkMode;
-      toolbarInner.prepend(darkModeBtn);
+      toolbarUtilities.appendChild(darkModeBtn);
     }
 
     const savedTheme = localStorage.getItem('appTheme') === 'default' ? 'default' : 'study';
@@ -5482,6 +5482,101 @@ function closeMenus(){
   document.querySelectorAll(".node-quiz-menu").forEach(menu=>menu.remove());
 }
 document.body.onclick=closeMenus;
+
+function initializeToolbarNavigation() {
+  const toolbar = document.querySelector(".toolbar");
+  const menuItems = document.getElementById("toolbarMenuItems");
+  const menuToggle = document.getElementById("toolbarMenuToggle");
+  if (!toolbar || !menuItems || !menuToggle || toolbar.dataset.navigationReady) return;
+  toolbar.dataset.navigationReady = "true";
+
+  const isMobile = () => window.matchMedia("(max-width: 768px)").matches;
+  const closeGroups = except => {
+    menuItems.querySelectorAll("[data-nav-group]").forEach(group => {
+      if (group === except) return;
+      group.classList.remove("is-open");
+      group.querySelector(".nav-menu-trigger")?.setAttribute("aria-expanded", "false");
+    });
+  };
+  const closeMobileMenu = () => {
+    menuItems.classList.remove("is-open");
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Open navigation menu");
+    closeGroups();
+  };
+
+  menuToggle.addEventListener("click", () => {
+    const open = !menuItems.classList.contains("is-open");
+    menuItems.classList.toggle("is-open", open);
+    menuToggle.setAttribute("aria-expanded", String(open));
+    menuToggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    if (!open) closeGroups();
+  });
+
+  menuItems.addEventListener("click", event => {
+    const trigger = event.target.closest(".nav-menu-trigger");
+    if (trigger) {
+      const group = trigger.closest("[data-nav-group]");
+      if (isMobile()) {
+        const open = !group.classList.contains("is-open");
+        closeGroups(group);
+        group.classList.toggle("is-open", open);
+        trigger.setAttribute("aria-expanded", String(open));
+      } else {
+        const open = !group.classList.contains("is-open");
+        closeGroups(group);
+        group.classList.toggle("is-open", open);
+        trigger.setAttribute("aria-expanded", String(open));
+      }
+      return;
+    }
+
+    if (event.target.closest(".nav-menu-panel button, .nav-menu-panel .import-btn, .toolbar-utilities button")) {
+      window.setTimeout(() => {
+        closeGroups();
+        if (isMobile()) closeMobileMenu();
+      }, 80);
+    }
+  });
+
+  menuItems.addEventListener("change", event => {
+    if (event.target.closest(".nav-menu-panel")) {
+      closeGroups();
+      if (isMobile()) closeMobileMenu();
+    }
+  });
+
+  document.addEventListener("click", event => {
+    if (!toolbar.contains(event.target)) {
+      closeGroups();
+      if (isMobile()) closeMobileMenu();
+    }
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      closeGroups();
+      if (isMobile()) closeMobileMenu();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (!isMobile()) closeMobileMenu();
+  });
+
+  menuItems.querySelectorAll("[data-nav-group]").forEach(group => {
+    group.addEventListener("pointerenter", () => {
+      if (!isMobile()) group.querySelector(".nav-menu-trigger")?.setAttribute("aria-expanded", "true");
+    });
+    group.addEventListener("pointerleave", () => {
+      if (!isMobile() && !group.classList.contains("is-open")) {
+        group.querySelector(".nav-menu-trigger")?.setAttribute("aria-expanded", "false");
+      }
+    });
+  });
+}
+
+initializeToolbarNavigation();
 
 
 

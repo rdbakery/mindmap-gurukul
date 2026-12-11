@@ -35,68 +35,80 @@
 
 <div class="toolbar">
   <div class="toolbar-inner">
-  <div class="preimported-picker" id="importGuideSampleTarget">
-    <select id="mapSelector" aria-label="Choose a saved mind map or pre-imported note" title="Choose a pre-imported note to import it"></select>
-  </div>
+    <button type="button" class="toolbar-menu-toggle" id="toolbarMenuToggle" aria-expanded="false" aria-controls="toolbarMenuItems" aria-label="Open navigation menu">☰</button>
 
-    <!-- Map management -->
-    <button onclick="createMap()">➕ New</button>
-    <button onclick="renameMap()">✏️ Rename</button>
-    <button onclick="deleteMap()">🗑 Delete</button>
-    <label class="import-btn" id="importGuideSingleTarget">
-      📥 Import Mind Map
-      <input type="file" accept=".json" onchange="importJSON(event)" hidden>
-    </label>
-    <label class="import-btn" id="importGuideAllTarget">
-      📦 Import All Maps
-      <input type="file" accept=".json" onchange="importAllMaps(event)" hidden>
-    </label>
-
-    <!-- Export / Share -->
-    <button id="importGuideExportTarget" onclick="exportJSON()">📄 Export JSON</button>
-    <button onclick="exportAllMaps()">📦 Export All Maps</button>
-    <button onclick="exportPNG()" id="exportPngBtn">🖼 Export PNG</button>
-    <button onclick="exportPDF()" id="exportPdfBtn">📕 Export PDF</button>
-
-    <!-- Edit actions -->
-    <button onclick="undo()">↶ Undo</button>
-    <button onclick="redo()">↷ Redo</button>
-
-    <!-- Search -->
-    <div class="search-box">
-      <input type="search" placeholder="Search node…" minlength="3"
-        oninput="searchNodes(this.value)" id="searchInput">
-
-      <button id="searchScopeBtn" type="button" aria-pressed="false" title="Search only the current map">This map</button>
-      <span id="searchCount">0/0</span>
-
-      <button onclick="prevSearch()">▲</button>
-      <button onclick="nextSearch()">▼</button>
-      <button onclick="clearSearch()">✖</button>
+    <div class="toolbar-quick-actions" aria-label="Quick actions">
+      <button type="button" onclick="createMap()">➕ New</button>
+      <button type="button" onclick="undo()" aria-label="Undo" title="Undo">↶</button>
+      <button type="button" onclick="redo()" aria-label="Redo" title="Redo">↷</button>
+      <div class="search-box">
+        <input type="search" placeholder="Search node…" minlength="3"
+          oninput="searchNodes(this.value)" id="searchInput">
+        <button id="searchScopeBtn" type="button" aria-pressed="false" title="Search only the current map">This map</button>
+        <span id="searchCount">0/0</span>
+        <button type="button" onclick="prevSearch()" aria-label="Previous result" title="Previous result">▲</button>
+        <button type="button" onclick="nextSearch()" aria-label="Next result" title="Next result">▼</button>
+        <button type="button" onclick="clearSearch()" aria-label="Clear search" title="Clear search">✖</button>
+      </div>
+      <button onclick="toggleFilterDropdown(event)" id="filterBtn" aria-label="Filter">🔍 Filter</button>
     </div>
 
-    <!-- View controls -->
-    <button id="toggleAllBtn" class="expand-collapse-btn"
-      title="Collapse All" onclick="toggleAllNodes()"></button>
-    <button onclick="toggleFilterDropdown(event)" id="filterBtn">🔍 Filter</button>
+    <div class="toolbar-menu-items" id="toolbarMenuItems">
+      <div class="nav-menu-group" data-nav-group>
+        <button type="button" class="nav-menu-trigger" aria-expanded="false">⚙ Manage <span aria-hidden="true">▾</span></button>
+        <div class="nav-menu-panel">
+          <div class="preimported-picker" id="importGuideSampleTarget">
+            <select id="mapSelector" aria-label="Choose a saved mind map or pre-imported note" title="Choose a pre-imported note to import it"></select>
+          </div>
+          <button id="toggleAllBtn" class="expand-collapse-btn" title="Collapse All" onclick="toggleAllNodes()">Expand / Collapse All</button>
+          <button type="button" onclick="renameMap()">✏️ Rename</button>
+          <button type="button" onclick="deleteMap()">🗑 Delete</button>
+        </div>
+      </div>
 
-    <!-- Tests -->
-    <select id="testSelector" onchange="startSelectedTest(this.value)">
-      <option value="">📝 Start Test...</option>
-    </select>
-    <label class="import-btn">
-      📥 Import Test
-      <input type="file" accept=".json" onchange="importTestJSON(event)" hidden>
-    </label>
+      <div class="nav-menu-group" data-nav-group>
+        <button type="button" class="nav-menu-trigger" aria-expanded="false">⇄ Import / Export <span aria-hidden="true">▾</span></button>
+        <div class="nav-menu-panel">
+          <div class="nav-menu-section-label">Import</div>
+          <label class="import-btn" id="importGuideSingleTarget">
+            📥 Import Mind Map
+            <input type="file" accept=".json" onchange="importJSON(event)" hidden>
+          </label>
+          <label class="import-btn" id="importGuideAllTarget">
+            📦 Import All Maps
+            <input type="file" accept=".json" onchange="importAllMaps(event)" hidden>
+          </label>
+          <div class="nav-menu-divider" role="separator"></div>
+          <div class="nav-menu-section-label">Export</div>
+          <button id="importGuideExportTarget" onclick="exportJSON()">📄 Export JSON</button>
+          <button onclick="exportAllMaps()">📦 Export All Maps</button>
+          <button onclick="exportPNG()" id="exportPngBtn">🖼 Export PNG</button>
+          <button onclick="exportPDF()" id="exportPdfBtn">📕 Export PDF</button>
+        </div>
+      </div>
 
-    <!-- Quiz & utilities -->
-    <button id="quizModeBtn" onclick="toggleQuizMode()">🧠 Quiz Mode</button>
-    <button id="revealQuizBtn" onclick="revealAllQuizAnswers()" hidden>Reveal All</button>
-    <button id="progressDashboardBtn" onclick="openProgressDashboard()">📊 Progress</button>
-    <button id="flashcardsBtn" onclick="startFlashcards(currentMap.id)">🃏 Flashcards</button>
+      <div class="nav-menu-group" data-nav-group>
+        <button type="button" class="nav-menu-trigger" aria-expanded="false">🧠 Study &amp; Test <span aria-hidden="true">▾</span></button>
+        <div class="nav-menu-panel">
+          <select id="testSelector" onchange="startSelectedTest(this.value)">
+            <option value="">📝 Start Test...</option>
+          </select>
+          <label class="import-btn">
+            📥 Import Test
+            <input type="file" accept=".json" onchange="importTestJSON(event)" hidden>
+          </label>
+          <button id="quizModeBtn" onclick="toggleQuizMode()">🧠 Quiz Mode</button>
+          <button id="flashcardsBtn" onclick="startFlashcards(currentMap.id)">🃏 Flashcards</button>
+          <button id="revealQuizBtn" onclick="revealAllQuizAnswers()" hidden>Reveal All</button>
+          <button id="progressDashboardBtn" onclick="openProgressDashboard()">📊 Progress</button>
+        </div>
+      </div>
 
-    <button onclick="openUserGuide()" title="View User Guide">🎥 User Guide</button>
-    <button onclick="isAdmin ? disableAdminMode() : enableAdminMode()">🔐 Admin</button>
+      <div class="toolbar-utilities">
+        <button type="button" onclick="openUserGuide()" title="View User Guide">🎥 User Guide</button>
+        <button type="button" onclick="isAdmin ? disableAdminMode() : enableAdminMode()">🔐 Admin</button>
+      </div>
+    </div>
   </div>
 </div>
 
