@@ -396,6 +396,7 @@ function normalizeNoteCodeLanguage(value) {
   const aliases = new Map([
     ["", "plaintext"], ["plain", "plaintext"], ["text", "plaintext"], ["plaintext", "plaintext"],
     ["java", "java"], ["cpp", "cpp"], ["c++", "cpp"], ["cxx", "cpp"], ["cc", "cpp"],
+    ["sql", "sql"], ["mysql", "sql"], ["postgres", "sql"], ["postgresql", "sql"], ["sqlite", "sql"],
     ["json", "json"], ["xml", "xml"]
   ]);
   return aliases.get(language) || "plaintext";
@@ -2223,6 +2224,7 @@ function editNote(id, onReturnToViewer = null){
         <option value="plaintext">Plain text</option>
         <option value="java">Java</option>
         <option value="cpp">C++</option>
+        <option value="sql">SQL</option>
         <option value="json">JSON</option>
         <option value="xml">XML</option>
       </select>
@@ -4008,8 +4010,11 @@ function highlightNoteCodeElement(codeElement) {
   const source = codeElement.textContent || "";
   const javaKeywords = new Set("abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while var record sealed permits yield".split(" "));
   const cppKeywords = new Set("alignas alignof and asm auto bitand bitor bool break case catch char class compl concept const constexpr const_cast continue co_await co_return co_yield decltype default delete do double dynamic_cast else enum explicit export extern false float for friend goto if inline int long mutable namespace new noexcept not nullptr operator or private protected public register reinterpret_cast requires return short signed sizeof static static_assert static_cast struct switch template this thread_local throw true try typedef typeid typename union unsigned using virtual void volatile wchar_t while".split(" "));
+  const sqlKeywords = new Set("add all alter and any as asc between by case cast check column constraint create cross current_date current_time current_timestamp database default delete desc distinct drop else end escape except exists fetch from full foreign group having in index inner insert intersect into is join key left like limit not null offset on or order outer primary references right select set table then top trigger union unique update use values view when where with count sum avg min max group_concat lower upper coalesce nullif".split(" "));
   let pattern;
-  if (language === "json") {
+  if (language === "sql") {
+    pattern = /--[^\n]*|\/\*[\s\S]*?\*\/|'(?:''|\\.|[^'\\])*'|"(?:""|\\.|[^"\\])*"|`[^`]*`|\b(?:0[xX][\da-fA-F]+|\d+(?:\.\d+)?)(?:[eE][+-]?\d+)?\b|\b[A-Za-z_][\w$]*\b|<=|>=|<>|!=|:=|\|\||[-+*/%<>=(),.;]/g;
+  } else if (language === "json") {
     pattern = /"(?:\\.|[^"\\])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|\b(?:true|false|null)\b|[{}\[\],:]/g;
   } else if (language === "xml") {
     pattern = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<!DOCTYPE[^>]*>|<\/?[A-Za-z_][\w:.-]*|\/?>|[A-Za-z_:][\w:.-]*(?=\s*=)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|&(?:#x[\da-f]+|#\d+|[a-z][\w.-]*);|=/gi;
@@ -4037,13 +4042,13 @@ function highlightNoteCodeElement(codeElement) {
       else if (/^["']/.test(token)) tokenClass = "code-token-string";
       else if (token.startsWith("&")) tokenClass = "code-token-entity";
       else tokenClass = "code-token-punctuation";
-    } else if (token.startsWith("//") || token.startsWith("/*")) tokenClass = "code-token-comment";
-    else if (token.startsWith('"') || token.startsWith("'")) tokenClass = "code-token-string";
+    } else if (token.startsWith("//") || token.startsWith("/*") || (language === "sql" && token.startsWith("--"))) tokenClass = "code-token-comment";
+    else if (token.startsWith('"') || token.startsWith("'") || (language === "sql" && token.startsWith("`"))) tokenClass = "code-token-string";
     else if (token.startsWith("#")) tokenClass = "code-token-preprocessor";
     else if (token.startsWith("@")) tokenClass = "code-token-annotation";
     else if (/^\d/.test(token)) tokenClass = "code-token-number";
     else if (/^(?:true|false|null|nullptr)$/.test(token)) tokenClass = "code-token-literal";
-    else if ((language === "java" ? javaKeywords : cppKeywords).has(token)) tokenClass = "code-token-keyword";
+    else if ((language === "java" ? javaKeywords : language === "sql" ? sqlKeywords : cppKeywords).has(token.toLowerCase())) tokenClass = "code-token-keyword";
     else if (/^[{}()[\].,;]$/.test(token)) tokenClass = "code-token-punctuation";
     else if (/^[=+\-*/%<>!&|^~?:]|^(?:==|!=|<=|>=|->|::|&&|\|\||\+\+|--)$/.test(token)) tokenClass = "code-token-operator";
 
@@ -4068,7 +4073,7 @@ function addCodeBlockCopyButtons(container, onCollapseChange = null) {
     wrapper.className = "note-code-block";
     const language = normalizeNoteCodeLanguage(pre.querySelector("code")?.dataset.language);
     if (language !== "plaintext") {
-      wrapper.dataset.language = ({ cpp: "C++", java: "Java", json: "JSON", xml: "XML" })[language];
+      wrapper.dataset.language = ({ cpp: "C++", java: "Java", sql: "SQL", json: "JSON", xml: "XML" })[language];
     }
     pre.parentNode.insertBefore(wrapper, pre);
     wrapper.appendChild(pre);
