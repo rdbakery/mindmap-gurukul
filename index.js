@@ -3786,16 +3786,16 @@ function editYoutube(id){
   editor.dataset.id = id;
 
   editor.innerHTML = `
-    <div class="youtube-editor-header">Video Explanation</div>
+    <div class="youtube-editor-header">PDF Notes</div>
 
     <input type="text"
       class="youtube-input"
-      placeholder="Paste video explanation URL..."
+      placeholder="Paste PDF notes URL..."
       value="${node.youtube || ""}"
     />
 
     <div class="youtube-editor-actions">
-      <button class="open">▶ Open</button>
+      <button class="open">↗ Open PDF</button>
       <button class="remove">Remove</button>
       <button class="cancel">Cancel</button>
       <button class="save">Save</button>
@@ -3834,7 +3834,7 @@ function editYoutube(id){
   };
 
   editor.querySelector(".remove").onclick = () => {
-    if (confirm("Remove video explanation?")) {
+    if (confirm("Remove PDF notes?")) {
       pushHistory();
       node.youtube = "";
       editor.remove();
@@ -3870,16 +3870,16 @@ function editViewMap(id) {
   editor.dataset.id = id;
 
   editor.innerHTML = `
-    <div class="youtube-editor-header">Map Explanation</div>
+    <div class="youtube-editor-header">Videos Explanation</div>
 
     <input type="text"
       class="youtube-input"
-      placeholder="Paste map explanation URL..."
+      placeholder="Paste video explanation URL..."
       value="${node.viewMap || ""}"
     />
 
     <div class="youtube-editor-actions">
-      <button class="open">▶ Open</button>
+      <button class="open">▶ Open Video</button>
       ${node.viewMap ? `<button class="remove">Remove</button>` : ""}
       <button class="cancel">Cancel</button>
       <button class="save">Save</button>
@@ -3917,7 +3917,7 @@ function editViewMap(id) {
   const removeBtn = editor.querySelector(".remove");
   if (removeBtn) {
     removeBtn.onclick = () => {
-      if (confirm("Remove map explanation?")) {
+      if (confirm("Remove video explanation?")) {
         pushHistory();
         node.viewMap = "";
         editor.remove();
@@ -4736,13 +4736,13 @@ ${(isAdmin && APP_CONFIG.features.pyq) ? `
 ${APP_CONFIG.features.youtube ? (isAdmin 
   ? `
     <button onclick="editYoutube('${n.id}')">
-      ${n.youtube ? "🎬 Edit Explanation" : "➕ Add Explanation"}
+      ${n.youtube ? "📄 Edit PDF Notes" : "➕ Add PDF Notes"}
     </button>
   `
   : (n.youtube 
       ? `
         <button onclick="openYoutube('${n.id}')">
-          🎬 View Explanation
+          📄 PDF Notes
         </button>
       `
       : ""
@@ -4750,13 +4750,13 @@ ${APP_CONFIG.features.youtube ? (isAdmin
   ${isAdmin 
     ? `
       <button onclick="editViewMap('${n.id}')">
-        ${n.viewMap ? "🗺️ Edit View Map" : "➕ Add View Map"}
+        ${n.viewMap ? "🎥 Edit Videos Explanation" : "➕ Add Videos Explanation"}
       </button>
     `
     : (n.viewMap 
         ? `
           <button onclick="openViewMap('${n.id}')">
-            🗺️ View Map
+            🎥 Videos Explanation
           </button>
         `
         : ""
@@ -4798,8 +4798,8 @@ if (hasExplanation || hasViewMap) {
     linkIcon.className = "node-attachment-icon node-link-icon";
     if (hasViewMap) linkIcon.classList.add("node-link-icon-paired");
     linkIcon.type = "button";
-    linkIcon.setAttribute("aria-label", "Open video explanation");
-    linkIcon.title = "Video explanation";
+    linkIcon.setAttribute("aria-label", "Open PDF notes");
+    linkIcon.title = "PDF notes";
     linkIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4 11 13"></path><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"></path></svg>';
     linkIcon.onclick = (event) => {
       event.stopPropagation();
@@ -4812,9 +4812,9 @@ if (hasExplanation || hasViewMap) {
     const mapIcon = document.createElement("button");
     mapIcon.className = "node-attachment-icon node-map-icon";
     mapIcon.type = "button";
-    mapIcon.setAttribute("aria-label", "Open map explanation");
-    mapIcon.title = "Map explanation";
-    mapIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"></path><path d="M9 3v15M15 6v15"></path></svg>';
+    mapIcon.setAttribute("aria-label", "Open videos explanation");
+    mapIcon.title = "Videos explanation";
+    mapIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"></rect><path d="m16 10 5-3v10l-5-3z"></path></svg>';
     mapIcon.onclick = (event) => {
       event.stopPropagation();
       openViewMap(n.id);
