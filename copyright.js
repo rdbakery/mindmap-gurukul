@@ -12,8 +12,31 @@
     : "app-copyright app-page-footer";
 
   const notice = document.createElement("span");
+  notice.className = "app-copyright-text";
   notice.textContent = `© ${year} Mindmap Learners. All Rights Reserved.`;
   footer.appendChild(notice);
+
+  let adminTapCount = 0;
+  let adminTapTimer = 0;
+  const handleCopyrightTap = () => {
+    adminTapCount += 1;
+    window.clearTimeout(adminTapTimer);
+
+    if (adminTapCount >= 5) {
+      adminTapCount = 0;
+      if (typeof isAdmin !== "undefined" && isAdmin) {
+        if (typeof disableAdminMode === "function") disableAdminMode();
+      } else if (typeof enableAdminMode === "function") {
+        enableAdminMode();
+      }
+      return;
+    }
+
+    adminTapTimer = window.setTimeout(() => {
+      adminTapCount = 0;
+    }, 2500);
+  };
+  notice.addEventListener("click", handleCopyrightTap);
 
   if (!currentPageIsWorkspace) {
     const links = document.createElement("nav");
@@ -49,9 +72,10 @@
   const addOverlayCopyright = overlay => {
     if (overlay === document.getElementById("userGuideModal") || overlay.querySelector(":scope > .app-copyright--overlay")) return;
     const overlayNotice = document.createElement("span");
-    overlayNotice.className = "app-copyright app-copyright--overlay";
+    overlayNotice.className = "app-copyright app-copyright--overlay app-copyright-text";
     overlayNotice.textContent = copyrightText;
     overlayNotice.setAttribute("aria-label", copyrightText);
+    overlayNotice.addEventListener("click", handleCopyrightTap);
     overlay.appendChild(overlayNotice);
   };
 

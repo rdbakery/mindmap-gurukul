@@ -6580,6 +6580,12 @@ body.dark-mode #nodeQuizEditor .quiz-editor-text-button.quiz-editor-danger-butto
   text-align: center;
 }
 
+.app-copyright-text {
+  pointer-events: auto;
+  user-select: none;
+  cursor: default;
+}
+
 .app-copyright--overlay {
   position: absolute !important;
   z-index: 2147483647 !important;
@@ -6595,6 +6601,24 @@ body.dark-mode #nodeQuizEditor .quiz-editor-text-button.quiz-editor-danger-butto
   pointer-events: none;
   text-align: center;
   white-space: nowrap;
+}
+
+.app-copyright--overlay.app-copyright-text {
+  pointer-events: auto;
+}
+
+#toolbarMenuItems .toolbar-utilities > button[onclick*="isAdmin"] {
+  display: none !important;
+}
+
+#adminPasswordModal {
+  left: 50% !important;
+  top: 50% !important;
+  width: min(380px, calc(100vw - 32px)) !important;
+  max-width: calc(100vw - 32px) !important;
+  max-height: calc(100dvh - 32px) !important;
+  overflow: auto !important;
+  transform: translate(-50%, -50%) !important;
 }
 
 /* ===== Grouped workspace navigation ===== */
