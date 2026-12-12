@@ -8117,12 +8117,19 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
     if (overlay.open) overlay.close();
     overlay.remove();
   };
-  overlay.oncancel = event => {
-    event.preventDefault();
+  const requestQuizClose = () => {
+    if (!isSubmitted && !confirm("Are you sure you want to close this quiz? Your answers will be lost.")) return;
     closeQuizModal();
   };
+  overlay.oncancel = event => {
+    event.preventDefault();
+    requestQuizClose();
+  };
   const handleQuizEscape = event => {
-    if (event.key === "Escape") closeQuizModal();
+    if (event.key === "Escape") {
+      event.preventDefault();
+      requestQuizClose();
+    }
   };
   document.addEventListener("keydown", handleQuizEscape);
   
@@ -8153,7 +8160,7 @@ async function showAIQuizModal(quizData, isRetake = false, savedQuizId = null, t
   });
 
   document.getElementById('closeAiQuizBtn').onclick = () => {
-    closeQuizModal();
+    requestQuizClose();
   };
 
   if (savedQuizId || nodeId) {
