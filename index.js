@@ -2539,8 +2539,11 @@ function editNote(id, onReturnToViewer = null){
       select.value = indicator.value;
     };
 
+    const isCodeSelection = elements.length > 0 && elements.every(element => element.closest("pre > code"));
     const families = uniqueValues(style => style.fontFamily.split(",")[0].replace(/[\"']/g, "").trim());
-    if (families.length === 1) setCurrentOption(fontFamilySelect, families[0], families[0]);
+    if (isCodeSelection && families.length === 1 && /^(ui-monospace|monospace|sfmono-regular)$/i.test(families[0])) {
+      setCurrentOption(fontFamilySelect, "__monospace__", "Monospace");
+    } else if (families.length === 1) setCurrentOption(fontFamilySelect, families[0], families[0]);
     else if (families.length > 1) setCurrentOption(fontFamilySelect, "", "Mixed", true);
 
     const sizes = uniqueValues(style => Math.round(parseFloat(style.fontSize) * 10) / 10);
@@ -2549,10 +2552,10 @@ function editNote(id, onReturnToViewer = null){
       const closest = Array.from(fontSizeSelect.options).filter(option => !option.dataset.currentFormat)
         .map(option => ({ option, size: Number(option.textContent) }))
         .sort((a, b) => Math.abs(a.size - size) - Math.abs(b.size - size))[0];
-      if (closest && Math.abs(closest.size - size) <= 1) {
+      if (closest && Math.abs(closest.size - size) <= 0.25) {
         fontSizeSelect.value = closest.option.value;
       } else {
-        setCurrentOption(fontSizeSelect, "", `${Number.isInteger(size) ? size : size.toFixed(1)} px`);
+        setCurrentOption(fontSizeSelect, "", `${size.toFixed(1)} px`);
       }
     } else if (sizes.length > 1) {
       setCurrentOption(fontSizeSelect, "", "Mixed", true);
@@ -2573,7 +2576,7 @@ function editNote(id, onReturnToViewer = null){
       const selectionNode = savedSelection.commonAncestorContainer;
       definitionButton.disabled = savedSelection.collapsed || !savedSelection.toString().trim() || !(selectionNode === textarea || textarea.contains(selectionNode));
       const activeCode = findCodeForRange(savedSelection);
-      if (activeCode?.dataset.language) codeLanguageSelect.value = activeCode.dataset.language;
+      if (activeCode) codeLanguageSelect.value = normalizeNoteCodeLanguage(activeCode.dataset.language);
     }
   };
   document.addEventListener("selectionchange", syncSelectionFormatting);
