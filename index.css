@@ -11034,6 +11034,127 @@ body.dark-mode #nodeQuizEditor .quiz-editor-footer .quiz-editor-danger-button {
   }
 }
 
+/* Right-side community menu, using the existing navigation dropdown behavior. */
+.join-us-group {
+  display: none;
+}
+
+.join-us-panel {
+  right: 0;
+  left: auto;
+  box-sizing: border-box;
+  width: 300px;
+  min-width: 220px;
+  max-width: calc(100vw - 24px);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.join-us-panel > .join-us-link,
+.join-us-email-row {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.35;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.join-us-panel > .join-us-link:hover,
+.join-us-email-row:hover {
+  background: var(--bg-muted);
+}
+
+.join-us-email-row {
+  padding: 8px 10px;
+}
+
+.join-us-email-row > .join-us-link {
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.35;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (min-width: 1025px) {
+  .join-us-group {
+    display: block;
+    flex: 0 0 auto;
+  }
+
+  .toolbar-utilities > .join-us-group {
+    order: 9;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .toolbar-utilities > [title="View User Guide"] {
+    order: 10;
+    flex-shrink: 0;
+    margin-left: 0;
+  }
+
+  .toolbar-utilities > button[onclick*="isAdmin"] {
+    order: 11;
+    flex-shrink: 0;
+  }
+
+  .toolbar-utilities > #darkModeBtn {
+    order: 12;
+    flex-shrink: 0;
+  }
+
+  .toolbar .join-us-panel::before,
+  .toolbar .join-us-panel::after {
+    right: 24px;
+    left: auto;
+  }
+
+  .toolbar .join-us-panel::after {
+    right: 25px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .join-us-group {
+    display: block;
+    width: 100%;
+    flex: 0 0 auto;
+  }
+
+  .join-us-group.is-open > .join-us-panel {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .join-us-panel {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .join-us-panel > .join-us-link,
+  .join-us-email-row {
+    min-height: 36px;
+    border: 0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .join-us-panel > .join-us-link,
+  .join-us-email-row {
+    padding-right: 4px;
+    padding-left: 4px;
+  }
+}
+
 body.dark-mode #pyqFilterBox {
   background: #242a31;
   border-color: #3c4650;
@@ -11210,5 +11331,15 @@ body.dark-mode #pyqFilterBox {
     border-right-width: 7px;
     border-bottom: 8px solid var(--bg-elevated);
     border-left-width: 7px;
+  }
+
+  .toolbar .join-us-panel::before {
+    right: 68px;
+    left: auto;
+  }
+
+  .toolbar .join-us-panel::after {
+    right: 69px;
+    left: auto;
   }
 }

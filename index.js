@@ -5733,7 +5733,7 @@ function initializeToolbarNavigation() {
       return;
     }
 
-    if (event.target.closest(".nav-menu-panel button, .nav-menu-panel .import-btn, .toolbar-utilities button")) {
+    if (event.target.closest(".nav-menu-panel button, .nav-menu-panel .import-btn, .toolbar-utilities button, .nav-menu-panel a")) {
       window.setTimeout(() => {
         closeGroups();
         if (isMobile()) closeMobileMenu();

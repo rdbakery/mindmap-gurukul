@@ -87,4 +87,5 @@
   document.getElementById("userGuideModal")?.addEventListener("close", event => {
     event.currentTarget.querySelector("iframe[data-src]")?.removeAttribute("src");
   });
+
 })();
