@@ -9384,19 +9384,57 @@ body.dark-mode .study-weak-area-row strong {
   }
 
   #aiQuizModal > .note-editor-actions {
+    position: relative;
+    z-index: 2;
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     align-items: stretch !important;
-    flex-direction: column;
-    padding: 12px !important;
-    max-height: 32dvh;
+    gap: 8px !important;
+    padding: 10px 12px calc(28px + env(safe-area-inset-bottom)) !important;
+    max-height: none;
+    overflow: visible;
+    background: var(--bg-elevated, #ffffff) !important;
   }
 
   #aiQuizModal > .note-editor-actions > div {
-    flex-wrap: wrap;
-    justify-content: flex-start !important;
+    display: contents !important;
+  }
+
+  #aiQuizModal #quizActionButtons {
+    display: contents !important;
+  }
+
+  #aiQuizModal #prevQuizBtn,
+  #aiQuizModal #nextQuizBtn,
+  #aiQuizModal #closeAiQuizBtn,
+  #aiQuizModal #submitAiQuizBtn {
+    grid-column: span 3;
+  }
+
+  #aiQuizModal #editAiQuizBtn,
+  #aiQuizModal #deleteAiQuizBtn,
+  #aiQuizModal #exportAiQuizBtn {
+    grid-column: span 2;
+    padding-inline: 4px;
+    font-size: 12px;
   }
 
   #aiQuizModal .note-editor-actions button {
-    min-height: 40px;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    margin: 0;
+  }
+
+  #aiQuizOverlay > .app-copyright--overlay {
+    z-index: 3 !important;
+    bottom: calc(5px + env(safe-area-inset-bottom));
+    width: 100%;
+    white-space: normal;
+  }
+
+  body.dark-mode #aiQuizModal > .note-editor-actions {
+    background: var(--bg-elevated, #262626) !important;
   }
 }
 
