@@ -2700,11 +2700,57 @@ function editNote(id, onReturnToViewer = null){
     textarea.focus();
     rememberSelection();
   };
-  const applyTextColor = (color) => {
+  const wrapSelectedText = (className, color = null, fontSize = null) => {
     restoreSelection();
-    document.execCommand("foreColor", false, color);
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || !selection.anchorNode || !textarea.contains(selection.anchorNode)) return false;
+
+    const range = selection.getRangeAt(0).cloneRange();
+    if (range.collapsed || !range.toString()) return false;
+
+    // execCommand("foreColor") can restructure or partially style blocks when
+    // the selection covers a whole paragraph. Apply color to the intersecting
+    // text nodes instead, preserving their existing block and inline markup.
+    const textNodes = [];
+    const walker = document.createTreeWalker(textarea, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.length && range.intersectsNode(node)) textNodes.push(node);
+    }
+
+    const coloredSpans = [];
+    textNodes.forEach(node => {
+      if (!node.parentNode) return;
+      const startOffset = range.startContainer === node ? range.startOffset : 0;
+      const endOffset = range.endContainer === node ? range.endOffset : node.length;
+      if (endOffset <= startOffset) return;
+
+      let selectedNode = node;
+      if (endOffset < selectedNode.length) selectedNode.splitText(endOffset);
+      if (startOffset > 0) selectedNode = selectedNode.splitText(startOffset);
+
+      const formatSpan = document.createElement("span");
+      if (className) formatSpan.className = className;
+      if (color) formatSpan.style.color = color;
+      if (fontSize) formatSpan.style.fontSize = fontSize;
+      selectedNode.parentNode.insertBefore(formatSpan, selectedNode);
+      formatSpan.appendChild(selectedNode);
+      coloredSpans.push(formatSpan);
+    });
+
+    if (coloredSpans.length) {
+      const updatedRange = document.createRange();
+      updatedRange.setStartBefore(coloredSpans[0]);
+      updatedRange.setEndAfter(coloredSpans[coloredSpans.length - 1]);
+      selection.removeAllRanges();
+      selection.addRange(updatedRange);
+    }
     textarea.focus();
     rememberSelection();
+    return coloredSpans.length > 0;
+  };
+  const applyTextColor = (color) => {
+    wrapSelectedText("", color);
   };
 
   codeLanguageSelect.addEventListener("pointerdown", rememberSelection);
@@ -2769,23 +2815,7 @@ function editNote(id, onReturnToViewer = null){
     event.preventDefault();
   });
   defaultColorButton.onclick = () => {
-    restoreSelection();
-    const selection = window.getSelection();
-    if (!selection?.rangeCount || !textarea.contains(selection.anchorNode)) return;
-
-    const range = selection.getRangeAt(0);
-    if (range.collapsed) return;
-
-    const defaultColorSpan = document.createElement("span");
-    defaultColorSpan.className = "note-default-font-color";
-    defaultColorSpan.appendChild(range.extractContents());
-    range.insertNode(defaultColorSpan);
-    const defaultColorRange = document.createRange();
-    defaultColorRange.selectNodeContents(defaultColorSpan);
-    selection.removeAllRanges();
-    selection.addRange(defaultColorRange);
-    textarea.focus();
-    rememberSelection();
+    wrapSelectedText("note-default-font-color");
     colorPopover.hidden = true;
     colorToggle.setAttribute("aria-expanded", "false");
   };
@@ -3706,8 +3736,11 @@ function editNote(id, onReturnToViewer = null){
     { if (!fontFamilySelect.value.startsWith("__")) applySelectionCommand("fontName", fontFamilySelect.value); });
 
   fontSizeSelect.addEventListener("pointerdown", rememberSelection);
-  fontSizeSelect.addEventListener("change", () =>
-    { if (!fontSizeSelect.value.startsWith("__")) applySelectionCommand("fontSize", fontSizeSelect.value); });
+  fontSizeSelect.addEventListener("change", () => {
+    if (fontSizeSelect.value.startsWith("__")) return;
+    const exactSize = Number.parseFloat(fontSizeSelect.selectedOptions[0]?.textContent || "");
+    if (Number.isFinite(exactSize)) wrapSelectedText("", null, `${exactSize}px`);
+  });
 
   editor.querySelectorAll(".note-format-palette .note-format-swatch").forEach((swatch) => {
     swatch.addEventListener("mousedown", (event) => {
