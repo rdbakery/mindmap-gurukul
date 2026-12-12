@@ -9250,7 +9250,7 @@ body.dark-mode .study-weak-area-row strong {
   }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 340px) {
   .flashcard-controls > button span {
     display: none;
   }
@@ -11440,4 +11440,303 @@ body.dark-mode #pyqFilterBox {
     right: 69px;
     left: auto;
   }
+}
+
+@media (min-width: 701px) {
+  .note-editor-fullscreen .note-editor-toolbar {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  .note-editor-fullscreen .note-toolbar-group {
+    min-height: 36px;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 10px;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar button,
+  .note-editor-fullscreen .note-editor-toolbar select {
+    min-height: 36px;
+    border-radius: 8px;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar button {
+    width: 36px;
+    padding: 5px;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar select {
+    padding: 5px 24px 5px 9px;
+    font-size: 13px;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar .note-format-table,
+  .note-editor-fullscreen .note-editor-toolbar .note-format-image {
+    min-width: 82px;
+    padding-inline: 10px;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar .note-format-code-language {
+    width: 118px;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar .note-format-font-family {
+    width: 136px;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar .note-format-font-size {
+    width: 80px;
+    min-width: 80px;
+    padding-left: 9px;
+    padding-right: 26px;
+  }
+
+  .note-editor-fullscreen .note-toolbar-group .note-history-undo,
+  .note-editor-fullscreen .note-toolbar-group .note-format-link-toggle,
+  .note-editor-fullscreen .note-toolbar-group .note-format-code,
+  .note-editor-fullscreen .note-toolbar-group .note-format-font-family {
+    margin-left: 4px;
+  }
+}
+
+@media (max-width: 700px) {
+  .note-editor-fullscreen .note-editor-toolbar {
+    display: grid;
+    grid-template-columns: max-content max-content;
+    align-content: start;
+    justify-content: start;
+    gap: 6px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 7px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    overscroll-behavior-inline: contain;
+  }
+
+  .note-editor-fullscreen .note-toolbar-group {
+    min-height: 40px;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 10px;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar button {
+    width: 38px;
+    min-height: 40px;
+    padding: 5px;
+    border-radius: 8px;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar select {
+    min-height: 40px;
+    padding: 6px 22px 6px 8px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar .note-format-code-language {
+    width: 104px;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar .note-format-font-family {
+    width: 116px;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar .note-format-font-size {
+    width: 68px;
+    min-width: 68px;
+    padding: 6px 20px 6px 8px;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar .note-format-table,
+  .note-editor-fullscreen .note-editor-toolbar .note-format-image {
+    min-width: 72px;
+    min-height: 40px;
+    gap: 4px;
+    padding-inline: 7px;
+    font-size: 11px;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar .note-format-table svg,
+  .note-editor-fullscreen .note-editor-toolbar .note-format-image svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .note-editor-fullscreen .note-toolbar-group .note-history-undo,
+  .note-editor-fullscreen .note-toolbar-group .note-format-link-toggle,
+  .note-editor-fullscreen .note-toolbar-group .note-format-code,
+  .note-editor-fullscreen .note-toolbar-group .note-format-font-family {
+    margin-left: 0;
+  }
+
+  .note-editor-fullscreen .note-toolbar-group[aria-label="Font settings"] {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 380px) {
+  .note-editor-fullscreen .note-editor-toolbar {
+    grid-template-columns: max-content;
+  }
+
+  .note-editor-fullscreen .note-toolbar-group[aria-label="Font settings"] {
+    grid-column: auto;
+  }
+}
+
+/* Keep the rich-text editor usable on phones and tablets without letting its
+   formatting controls consume the reading/editing area. */
+@media (max-width: 1024px) {
+  .note-editor-fullscreen {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2000 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    min-height: 0 !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+    padding: 10px 12px !important;
+    overflow: hidden !important;
+  }
+
+  .note-editor-fullscreen .note-editor-header,
+  .note-editor-fullscreen .note-editor-hint,
+  .note-editor-fullscreen .note-editor-toolbar,
+  .note-editor-fullscreen .note-editor-actions {
+    flex: 0 0 auto !important;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px !important;
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    padding: 4px 6px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap;
+    scrollbar-width: none;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .note-editor-fullscreen .note-toolbar-group {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    gap: 4px !important;
+    min-height: 30px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar button,
+  .note-editor-fullscreen .note-editor-toolbar select {
+    flex: 0 0 auto;
+    height: 30px !important;
+    min-height: 30px !important;
+    min-width: 30px !important;
+    box-sizing: border-box;
+    padding: 0 6px !important;
+    border-radius: 7px !important;
+    font-size: 13px !important;
+    line-height: 1;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar button {
+    width: auto !important;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar .note-format-table,
+  .note-editor-fullscreen .note-editor-toolbar .note-format-image {
+    min-width: 30px !important;
+    padding-inline: 6px !important;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar select {
+    max-width: 90px !important;
+    padding-right: 18px !important;
+    font-size: 12px !important;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar .note-format-code-language,
+  .note-editor-fullscreen .note-editor-toolbar .note-format-font-family {
+    width: 90px !important;
+    max-width: 90px !important;
+  }
+
+  .note-editor-fullscreen .note-editor-toolbar .note-format-font-size {
+    width: 54px !important;
+    min-width: 54px !important;
+    max-width: 54px !important;
+    padding-right: 16px !important;
+  }
+
+  .note-editor-fullscreen .note-editor-content {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column;
+    min-height: 0 !important;
+    overflow: hidden;
+  }
+
+  .note-editor-fullscreen .note-editor-textarea {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+  }
+
+  .note-editor-fullscreen .note-editor-actions {
+    position: relative;
+    z-index: 1;
+    min-height: 68px;
+    box-sizing: border-box;
+    padding: 8px 0 calc(22px + env(safe-area-inset-bottom));
+    background: #ffffff !important;
+  }
+
+  .note-editor-fullscreen > .app-copyright--overlay {
+    z-index: 2 !important;
+    bottom: calc(5px + env(safe-area-inset-bottom));
+    width: 100%;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 1024px) and (prefers-color-scheme: dark) {
+  .note-editor-fullscreen .note-editor-actions {
+    background: var(--note-container-bg, #202a30) !important;
+  }
+}
+
+body.dark-mode .note-editor-fullscreen .note-editor-actions {
+  background: var(--note-container-bg, #202a30) !important;
+}
+
+.app-copyright--workspace {
+  z-index: 10;
 }
