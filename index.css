@@ -426,6 +426,7 @@ html[data-watermark="off"]::after {
   pointer-events: none;
 }
 
+
 .toolbar-history-icon {
   position: static;
   inset: auto;
@@ -6846,6 +6847,45 @@ body.dark-mode .toolbar-menu-items {
 }
 
 @media (max-width: 1024px) {
+  .toolbar .nav-menu-group.is-open > .nav-menu-panel {
+    box-sizing: border-box;
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .toolbar .nav-menu-group.is-open > .nav-menu-trigger {
+    border: 1px solid var(--primary) !important;
+    border-radius: 8px;
+    box-shadow: 0 0 0 2px var(--primary-soft);
+  }
+
+  .toolbar .nav-menu-group.is-open > .nav-menu-panel {
+    position: relative;
+  }
+
+  .toolbar .nav-menu-group.is-open > .nav-menu-panel::before {
+    position: relative;
+    top: auto;
+    left: auto;
+    display: block;
+    width: 8px;
+    height: 8px;
+    margin: 0 0 -8px 14px;
+    border: 0;
+    border-top: 1px solid var(--primary);
+    border-left: 1px solid var(--primary);
+    content: "";
+    transform: rotate(45deg);
+  }
+
+  .toolbar .nav-menu-group.is-open > .nav-menu-panel::after {
+    display: none;
+  }
+}
+
+@media (max-width: 1024px) {
   html,
   body {
     overflow-x: hidden;
@@ -10930,5 +10970,39 @@ body.dark-mode #pyqFilterBox {
 @media (max-width: 520px) {
   .note-definition-dialog {
     padding: 18px;
+  }
+}
+
+@media (min-width: 1025px) {
+  .toolbar .nav-menu-group:hover > .nav-menu-trigger,
+  .toolbar .nav-menu-group:focus-within > .nav-menu-trigger,
+  .toolbar .nav-menu-group.is-open > .nav-menu-trigger {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--primary-soft);
+  }
+
+  .toolbar .nav-menu-panel::before,
+  .toolbar .nav-menu-panel::after {
+    position: absolute;
+    left: 24px;
+    width: 0;
+    height: 0;
+    border-right: 8px solid transparent;
+    border-left: 8px solid transparent;
+    content: "";
+    pointer-events: none;
+  }
+
+  .toolbar .nav-menu-panel::before {
+    top: -9px;
+    border-bottom: 9px solid var(--border-soft);
+  }
+
+  .toolbar .nav-menu-panel::after {
+    top: -7px;
+    left: 25px;
+    border-right-width: 7px;
+    border-bottom: 8px solid var(--bg-elevated);
+    border-left-width: 7px;
   }
 }
