@@ -3772,14 +3772,50 @@ function closeNoteEditors(){
 }
 
 
+function positionYoutubeEditor(editor, nodeEl) {
+  const controller = new AbortController();
+  editor._positionController = controller;
+
+  const updatePosition = () => {
+    if (!editor.isConnected) {
+      controller.abort();
+      return;
+    }
+    if (!nodeEl.isConnected) {
+      closeYoutubeEditor(editor);
+      return;
+    }
+
+    const rect = nodeEl.getBoundingClientRect();
+    const width = editor.offsetWidth;
+    const height = editor.offsetHeight;
+    let left = rect.right + 12;
+    let top = rect.top;
+    if (left + width > window.innerWidth - 12) left = rect.left - width - 12;
+    left = Math.max(12, Math.min(left, window.innerWidth - width - 12));
+    if (top + height > window.innerHeight - 12) top = window.innerHeight - height - 12;
+    top = Math.max(12, top);
+
+    editor.style.left = `${left}px`;
+    editor.style.top = `${top}px`;
+  };
+
+  window.addEventListener("scroll", updatePosition, { capture: true, passive: true, signal: controller.signal });
+  window.addEventListener("resize", updatePosition, { passive: true, signal: controller.signal });
+  updatePosition();
+}
+
+function closeYoutubeEditor(editor) {
+  editor?._positionController?.abort();
+  editor?.remove();
+}
+
 function editYoutube(id){
   const node = find(currentMap, id);
   const nodeEl = document.querySelector(`.node[data-id="${id}"]`);
   if (!nodeEl) return;
 
   closeYoutubeEditors(); // only one open
-
-  const rect = nodeEl.getBoundingClientRect();
 
   const editor = document.createElement("div");
   editor.className = "youtube-editor";
@@ -3803,24 +3839,7 @@ function editYoutube(id){
   `;
 
   document.body.appendChild(editor);
-
-  /* 📍 POSITION */
-  let left = rect.right + 12;
-  let top = rect.top;
-
-  if (left + 320 > window.innerWidth) {
-    left = rect.left - 332;
-  }
-
-  if (top + 180 > window.innerHeight) {
-    top = window.innerHeight - 200;
-  }
-
-  if (left < 10) left = 10;
-  if (top < 10) top = 10;
-
-  editor.style.left = left + "px";
-  editor.style.top = top + "px";
+  positionYoutubeEditor(editor, nodeEl);
 
   const input = editor.querySelector(".youtube-input");
   input.focus();
@@ -3837,24 +3856,24 @@ function editYoutube(id){
     if (confirm("Remove PDF notes?")) {
       pushHistory();
       node.youtube = "";
-      editor.remove();
+      closeYoutubeEditor(editor);
       render();
     }
   };
 
-  editor.querySelector(".cancel").onclick = () => editor.remove();
+  editor.querySelector(".cancel").onclick = () => closeYoutubeEditor(editor);
 
   editor.querySelector(".save").onclick = () => {
     pushHistory();
     node.youtube = input.value.trim();
-    editor.remove();
+    closeYoutubeEditor(editor);
     render();
   };
 
 }
 
 function closeYoutubeEditors(){
-  document.querySelectorAll(".youtube-editor").forEach(e => e.remove());
+  document.querySelectorAll(".youtube-editor").forEach(closeYoutubeEditor);
 }
 
 function editViewMap(id) {
@@ -3864,17 +3883,16 @@ function editViewMap(id) {
 
   closeYoutubeEditors(); // reuse same editor overlay style
 
-  const rect = nodeEl.getBoundingClientRect();
   const editor = document.createElement("div");
   editor.className = "youtube-editor";
   editor.dataset.id = id;
 
   editor.innerHTML = `
-    <div class="youtube-editor-header">Videos Explanation</div>
+    <div class="youtube-editor-header">Video Notes</div>
 
     <input type="text"
       class="youtube-input"
-      placeholder="Paste video explanation URL..."
+      placeholder="Paste video notes URL..."
       value="${node.viewMap || ""}"
     />
 
@@ -3887,23 +3905,7 @@ function editViewMap(id) {
   `;
 
   document.body.appendChild(editor);
-
-  let left = rect.right + 12;
-  let top = rect.top;
-
-  if (left + 320 > window.innerWidth) {
-    left = rect.left - 332;
-  }
-
-  if (top + 180 > window.innerHeight) {
-    top = window.innerHeight - 200;
-  }
-
-  if (left < 10) left = 10;
-  if (top < 10) top = 10;
-
-  editor.style.left = left + "px";
-  editor.style.top = top + "px";
+  positionYoutubeEditor(editor, nodeEl);
 
   const input = editor.querySelector(".youtube-input");
   input.focus();
@@ -3917,21 +3919,21 @@ function editViewMap(id) {
   const removeBtn = editor.querySelector(".remove");
   if (removeBtn) {
     removeBtn.onclick = () => {
-      if (confirm("Remove video explanation?")) {
+      if (confirm("Remove video notes?")) {
         pushHistory();
         node.viewMap = "";
-        editor.remove();
+        closeYoutubeEditor(editor);
         render();
       }
     };
   }
 
-  editor.querySelector(".cancel").onclick = () => editor.remove();
+  editor.querySelector(".cancel").onclick = () => closeYoutubeEditor(editor);
 
   editor.querySelector(".save").onclick = () => {
     pushHistory();
     node.viewMap = input.value.trim();
-    editor.remove();
+    closeYoutubeEditor(editor);
     render();
   };
 }
@@ -4750,13 +4752,13 @@ ${APP_CONFIG.features.youtube ? (isAdmin
   ${isAdmin 
     ? `
       <button onclick="editViewMap('${n.id}')">
-        ${n.viewMap ? "🎥 Edit Videos Explanation" : "➕ Add Videos Explanation"}
+        ${n.viewMap ? "🎥 Edit Video Notes" : "➕ Add Video Notes"}
       </button>
     `
     : (n.viewMap 
         ? `
           <button onclick="openViewMap('${n.id}')">
-            🎥 Videos Explanation
+            🎥 Video Notes
           </button>
         `
         : ""
@@ -4812,8 +4814,8 @@ if (hasExplanation || hasViewMap) {
     const mapIcon = document.createElement("button");
     mapIcon.className = "node-attachment-icon node-map-icon";
     mapIcon.type = "button";
-    mapIcon.setAttribute("aria-label", "Open videos explanation");
-    mapIcon.title = "Videos explanation";
+    mapIcon.setAttribute("aria-label", "Open video notes");
+    mapIcon.title = "Video notes";
     mapIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"></rect><path d="m16 10 5-3v10l-5-3z"></path></svg>';
     mapIcon.onclick = (event) => {
       event.stopPropagation();
