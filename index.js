@@ -5671,6 +5671,7 @@ function initializeToolbarNavigation() {
   const closeGroups = except => {
     menuItems.querySelectorAll("[data-nav-group]").forEach(group => {
       if (group === except) return;
+      if (group.contains(document.activeElement)) document.activeElement.blur();
       group.classList.remove("is-open");
       group.querySelector(".nav-menu-trigger")?.setAttribute("aria-expanded", "false");
     });
@@ -5776,7 +5777,10 @@ function initializeToolbarNavigation() {
 
   menuItems.querySelectorAll("[data-nav-group]").forEach(group => {
     group.addEventListener("pointerenter", () => {
-      if (!isMobile()) group.querySelector(".nav-menu-trigger")?.setAttribute("aria-expanded", "true");
+      if (!isMobile()) {
+        closeGroups(group);
+        group.querySelector(".nav-menu-trigger")?.setAttribute("aria-expanded", "true");
+      }
     });
     group.addEventListener("pointerleave", () => {
       if (!isMobile() && !group.classList.contains("is-open")) {
