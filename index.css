@@ -6621,6 +6621,32 @@ body.dark-mode #nodeQuizEditor .quiz-editor-text-button.quiz-editor-danger-butto
   transform: translate(-50%, -50%) !important;
 }
 
+.toolbar-brand {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.toolbar-brand img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (max-width: 1024px) {
+  .toolbar-brand {
+    width: 26px;
+    height: 26px;
+    flex-basis: 26px;
+  }
+}
+
 /* ===== Grouped workspace navigation ===== */
 .toolbar {
   overflow: visible;
