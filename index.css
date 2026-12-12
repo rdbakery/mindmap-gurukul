@@ -4452,10 +4452,52 @@ position: absolute;  top: 80px;
   animation: slideOutFromNode 0.25s ease-out forwards;
 }
 
+.filter-dropdown-pointer {
+  position: fixed;
+  z-index: 10021;
+  width: 18px;
+  height: 9px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.filter-dropdown-pointer[hidden] {
+  display: none;
+}
+
+.filter-dropdown-pointer::before,
+.filter-dropdown-pointer::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-right: 9px solid transparent;
+  border-left: 9px solid transparent;
+  content: "";
+  pointer-events: none;
+}
+
+.filter-dropdown-pointer::before {
+  border-bottom: 9px solid var(--border-soft);
+}
+
+.filter-dropdown-pointer::after {
+  top: 2px;
+  left: 1px;
+  border-right-width: 8px;
+  border-bottom: 7px solid #ffffff;
+  border-left-width: 8px;
+}
+
 body.dark-mode .filter-dropdown-menu {
   background: #242a31;
   border: 1px solid #3c4650;
   color: #e5e7eb;
+}
+
+body.dark-mode .filter-dropdown-pointer::after {
+  border-bottom-color: #242a31;
 }
 
 /* hidden */

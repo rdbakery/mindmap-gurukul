@@ -6110,10 +6110,12 @@ function toggleFilterDropdown(e){
     ? e.currentTarget
     : document.getElementById("filterBtn");
   const box = document.getElementById("pyqFilterBox");
+  const pointer = document.getElementById("pyqFilterPointer");
   if (!box || !btn) return;
 
   if (!box.classList.contains("hidden")) {
     box.classList.add("hidden");
+    if (pointer) pointer.hidden = true;
     return;
   }
 
@@ -6123,6 +6125,7 @@ function toggleFilterDropdown(e){
   const gutter = 8;
   const maxLeft = Math.max(gutter, window.innerWidth - dropdownRect.width - gutter);
   const left = Math.min(Math.max(gutter, rect.left), maxLeft);
+  const pointerLeft = rect.left + rect.width / 2;
   let top = rect.bottom + 6;
   if (top + dropdownRect.height > window.innerHeight - gutter) {
     top = Math.max(gutter, rect.top - dropdownRect.height - 6);
@@ -6131,6 +6134,11 @@ function toggleFilterDropdown(e){
   box.style.left = `${left}px`;
   box.style.right = "auto";
   box.style.top = `${top}px`;
+  if (pointer) {
+    pointer.style.left = `${pointerLeft}px`;
+    pointer.style.top = `${top - 9}px`;
+    pointer.hidden = false;
+  }
 }
 
 document.addEventListener("click", function(e){
@@ -6158,6 +6166,8 @@ document.addEventListener("click", function(e){
 
   if (!box.contains(e.target) && !e.target.closest(".filter-trigger")) {
     box.classList.add("hidden");
+    const pointer = document.getElementById("pyqFilterPointer");
+    if (pointer) pointer.hidden = true;
   }
 });
 
